@@ -408,3 +408,12 @@ test('Slack: members ask for their own test; only admins check the connection; l
   await assertFails(setDoc(doc(as('carol'), 'slackStatus/state'), { ok: true }));
   await assertSucceeds(setDoc(doc(as('alice'), 'memberPrefs/alice'), { notify: 'slack' }, { merge: true }));
 });
+
+test('View as: only admins write the log, in their own name, and it can’t be edited', async () => {
+  await assertSucceeds(setDoc(doc(as('carol'), 'viewAsLog/v1'), { by: 'carol', memberId: 'm_alice', name: 'Alice', at: 'now' }));
+  await assertFails(setDoc(doc(as('carol'), 'viewAsLog/v2'), { by: 'dave', memberId: 'm_alice', name: 'Alice', at: 'now' }));
+  await assertFails(setDoc(doc(as('alice'), 'viewAsLog/v3'), { by: 'alice', memberId: 'm_bob', name: 'Bob', at: 'now' }));
+  await assertFails(updateDoc(doc(as('carol'), 'viewAsLog/v1'), { name: 'x' }));
+  await assertFails(deleteDoc(doc(as('carol'), 'viewAsLog/v1')));
+  await assertFails(getDoc(doc(as('alice'), 'viewAsLog/v1')));
+});

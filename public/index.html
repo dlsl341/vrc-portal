@@ -431,6 +431,9 @@ tr.inact td{opacity:.55}
 ol.steps{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5}
 ol.steps li{margin-bottom:8px}
 
+#vabar{position:sticky;top:0;z-index:60;background:#2a5d9c;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 12px;font-size:13.5px}
+#vabar b{font-weight:600}#vabar .btn{background:#fff;color:#231f20;border:0;padding:4px 12px;font-size:12.5px}
+body.va .role{background:#2a5d9c;color:#fff}
 </style>
 </head>
 <body>
@@ -536,7 +539,7 @@ async function resolveProfiles(){
   if(!need.length)return;
   try{const ps=await S.user.profiles(need);for(const id of need)S.profiles[id]=ps&&ps[id]||{};render()}catch(e){}
 }
-function subDoc(path,key,onData){S.db.doc(path).onSnapshot(snap=>{S[key]=snap.exists?{[snap.id]:snap.data()}:{};if(onData)onData(snap);render()},()=>{})}
+function subDoc(path,key,onData){S.db.doc(path).onSnapshot(snap=>{const o={...(S[key]||{})};if(snap.exists)o[snap.id]=snap.data();else delete o[snap.id];S[key]=o;if(onData)onData(snap);render()},()=>{})}
 function sub(col,key,optional){
   S.db.collection(col).onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[key]=o;
@@ -566,7 +569,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('feeRules','feeRules',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin)sub('mailLog','mailLog',true);sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('feeRules','feeRules',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true);sub('viewAsLog','vaLog',true)}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -581,6 +584,7 @@ const canAdmin=()=>!!S.db&&S.isAdmin;
 async function guarded(fn,okMsg){
   try{await fn();if(okMsg)toast(okMsg);return true}
   catch(e){
+    if(e&&e.code==='viewas'){toast(`View only – you’re viewing as ${S.va?S.va.name:'a member'}. Nothing was changed.`);return false}
     if(e&&e.code==='invalid_argument'&&!S.isAdmin){S.readOnly=true;render();toast('You have view-only access')}
     else if(e&&e.code==='photo')toast(e.message);
     else if(e&&e.code==='quota_exceeded')toast('Storage is full – ask an admin to tidy old records');
@@ -622,11 +626,13 @@ function render(){
   document.querySelectorAll('.tabbar [data-tab]').forEach(a=>a.classList.toggle('on',TAB[S.view]===a.dataset.tab));
   const role=$('#role');
   if(!S.db&&S.error!=='nodb')role.textContent='Connecting…';
+  else if(S.va)role.innerHTML=`<b>👁 Viewing as</b> ${esc(S.va.name)}`;
   else role.innerHTML=S.isAdmin?'<b>Admin</b> · full access':(canMember()?'<b>Member</b>':'<b>Welcome</b> · link your profile');
   const openIss=Object.values(S.issues).filter(i=>i.status!=='resolved').length;
   document.querySelectorAll('.nb-issues').forEach(x=>{x.hidden=!openIss;x.textContent=openIss});
   {const pc=S.isAdmin?pendingClaims().length:0;document.querySelectorAll('[data-admin]').forEach(x=>x.hidden=!S.isAdmin);document.querySelectorAll('[data-fb]').forEach(x=>x.hidden=!fbVisible());document.querySelectorAll('[data-reg]').forEach(x=>x.hidden=S.guest||!(canRegatta()||myMemberId()));document.querySelectorAll('.nb-claims').forEach(x=>{x.hidden=!pc;x.textContent=pc})}
   {const mr=$('#mnRole');if(mr)mr.textContent=$('#role').textContent}
+  vaBar();
   const m=$('#main');
   if(S.error==='nodb'){m.innerHTML=`<div class="banner"><h3>Club data isn't available</h3>Please sign in again to see the fleet and members.</div>`;return}
   if(S.error==='revoked'){m.innerHTML=`<div class="banner"><h3>Access has changed</h3>This page can no longer load fleet data.</div>`;return}
@@ -970,7 +976,7 @@ Object.assign(S,{members:{},activity:{},crews:{},claims:{},mpriv:{},mprefs:{},op
 Object.assign(S.loaded,{members:false,activity:false,crews:false});
 
 const mKey=id=>{const m=S.members[id];return (m&&m.linkedUser)||id};
-const myMemberId=()=>{if(!S.me)return null;for(const [id,m] of Object.entries(S.members))if(m.linkedUser===S.me)return id;return null};
+const myMemberId=()=>{if(S.va)return S.va.mid;if(!S.me)return null;for(const [id,m] of Object.entries(S.members))if(m.linkedUser===S.me)return id;return null};
 const canSeePrivate=id=>canAdmin()||(!!S.me&&!!S.members[id]&&S.members[id].linkedUser===S.me);
 function mName(id){const m=S.members[id];return m?(m.displayName||'Member'):'(removed member)'}
 function initials(n){return (n||'?').replace(/[^\p{L}\s-]/gu,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?'}
@@ -1076,7 +1082,7 @@ function memberDetail(id,inPage){
    <div class="sec"><h4>Sessions</h4>${acts.length?acts.map(([a,up])=>`<div class="item act"><div><b>${fmtDate(a.date)}</b> ${up?'<span class="pill s-dnr" style="background:#ece8f6;color:#5b4b96">Booked</span>':''}${a.sessionId?(mk=>mk?`<span class="pill att-${mk}">${MARKS[mk][0]} ${MARKS[mk][1]}</span>`:'')(markOf(a.sessionId,a.date,id)):''}${a.walkIn?' <span class="tag">walk-in</span>':''}<div class="when">${a.sessionId?`<span class="lnk" data-gosess="${esc(a.sessionId)}|${a.date}">${esc(a.session)}</span>`:esc(a.session||a.program||'')}</div></div><div>${a.boatId&&S.boats[a.boatId]?`<span class="bchip" data-boat="${esc(a.boatId)}">${esc(a.rig||S.boats[a.boatId].currentRig||'')} ${esc(S.boats[a.boatId].name)}</span>`:a.type==='erg'?'<span class="tag">Erg</span>':esc(a.boatText||'')}</div></div>`).join(''):'<div class="empty">No sessions recorded yet.</div>'}</div>
    <div class="sec"><h4>Boats rowed</h4>${st.topBoats.length?st.topBoats.map(([b,n])=>`<span class="bchip" data-boat="${esc(b)}">${esc(S.boats[b]?S.boats[b].name:b)} <b>${n}</b></span>`).join(''):'<div class="empty">No boat history yet.</div>'}</div>
    ${reported.length?`<div class="sec"><h4>Damage reports filed</h4>${reported.map(([,i])=>`<div class="item"><span class="bchip" data-boat="${esc(i.boatId)}">${esc(S.boats[i.boatId]?S.boats[i.boatId].name:'Boat')}</span> ${esc(i.description)}<div class="when">${fmtDate(i.at)} · ${i.status==='resolved'?'resolved':'open'}</div></div>`).join('')}</div>`:''}
-   <div class="actions">${self?`<button class="btn pri" data-act="editSelf">Edit my details</button>`:''}${canAdmin()?`<button class="btn" data-act="edit">Edit member</button>${m.status!=='inactive'?`<button class="btn" data-act="inactive">Mark inactive</button>`:`<button class="btn" data-act="active">Reactivate</button>`}${m.siteAdmin?(S.me&&m.linkedUser===S.me?'':`<button class="btn" data-act="unadmin">Remove admin</button>`):`<button class="btn" data-act="admin">Make admin</button>`}<button class="btn" data-act="merge">Merge duplicate…</button>${m.linkedUser?`<button class="btn dan" data-act="unlink">Unlink account</button>`:`<button class="btn" data-act="invite">✉ ${lastInvite(id)?'Resend invitation':'Invite to the portal'}</button>`}`:''}</div>
+   <div class="actions">${self?`<button class="btn pri" data-act="editSelf">Edit my details</button>`:''}${canAdmin()?`<button class="btn" data-act="edit">Edit member</button>${m.status!=='inactive'?`<button class="btn" data-act="inactive">Mark inactive</button>`:`<button class="btn" data-act="active">Reactivate</button>`}${m.siteAdmin?(S.me&&m.linkedUser===S.me?'':`<button class="btn" data-act="unadmin">Remove admin</button>`):`<button class="btn" data-act="admin">Make admin</button>`}<button class="btn" data-act="merge">Merge duplicate…</button>${!S.va&&id!==myMemberId()?`<button class="btn" data-act="viewas">👁 View as ${esc((m.firstName||m.displayName||'').split(' ')[0])}</button>`:''}${m.linkedUser?`<button class="btn dan" data-act="unlink">Unlink account</button>`:`<button class="btn" data-act="invite">✉ ${lastInvite(id)?'Resend invitation':'Invite to the portal'}</button>`}`:''}</div>
    ${canAdmin()&&!m.linkedUser?inviteStatus(id):''}`;
 }
 function bindMemberDetail(root,id){
@@ -1089,7 +1095,7 @@ function bindMemberDetail(root,id){
   root.querySelectorAll('[data-reslog]').forEach(el=>el.onclick=e=>{e.stopPropagation();resultForm(null)});
   root.querySelectorAll('[data-resall]').forEach(el=>el.onclick=e=>{e.stopPropagation();S.resAll=S.resAll===id?null:id;render()});
   bindMembership(root,id);
-  root.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{const a=el.dataset.act;
+  root.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{const a=el.dataset.act;if(a==='viewas'){startViewAs(id);return}
     if(a==='admin')makeAdminForm(id);else if(a==='unadmin')removeAdminForm(id);else if(a==='editSelf')selfForm(id);else if(a==='edit')memberForm(id);else if(a==='merge')mergeForm(id);else if(a==='unlink')unlinkForm(id);else if(a==='invite')inviteForm(id);
     else if(a==='inactive'||a==='active')guarded(()=>S.db.doc('members/'+id).update({status:a==='active'?'active':'inactive',updatedAt:nowIso()}),a==='active'?'Member reactivated':'Marked inactive')});
 }
@@ -1131,6 +1137,8 @@ function bindMembers(){
   m.querySelectorAll('[data-gomembers]').forEach(el=>el.onclick=()=>{S.mstatus=el.dataset.gomembers;location.hash='members'});
   m.querySelectorAll('[data-goissues]').forEach(el=>el.onclick=()=>{location.hash='issues'});
   bindFees();bindRegAdmin();
+  {const q=$('#vaQ');if(q)q.oninput=()=>{S.vaQ=q.value;const pos=q.selectionStart;render();const n=$('#vaQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}}
+  m.querySelectorAll('[data-viewas]').forEach(el=>el.onclick=()=>startViewAs(el.dataset.viewas));
   {const b=$('#slackCheck');if(b)b.onclick=()=>slackJob('status',b,()=>'✓ Slack is connected')}
   {const t=$('#fbTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),feedback:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Feedback tab shown to everyone':'Feedback tab hidden from members')}
   {const t=$('#claimMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({claimEmails:t.checked},{merge:true}),t.checked?'You’ll get join request emails':'Join request emails off')}
@@ -1900,7 +1908,7 @@ function cancelledDialog(bid,b){
 
 /* =================== ISSUE PHOTOS =================== */
 let ASSETS;
-async function assetsNs(){if(ASSETS===undefined){try{ASSETS=await claude.use('assets')}catch(e){ASSETS=null}}return ASSETS}
+async function assetsNs(){if(S.va)return null;if(ASSETS===undefined){try{ASSETS=await claude.use('assets')}catch(e){ASSETS=null}}return ASSETS}
 const MAX_PHOTOS=4;
 async function shrinkPhoto(file){
   try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
@@ -2011,6 +2019,49 @@ function syncMyAdmin(){
   if(S.isAdmin&&!m.siteAdmin)S.db.doc('members/'+mid).update({siteAdmin:true}).catch(()=>{});
 }
 function adminNotice(){return ''}
+
+/* ---------- 👁 View as (admins): see the portal as one member sees it – read-only, nothing can be changed ---------- */
+function readOnlyDb(db){const block=()=>Promise.reject({code:'viewas',message:'view only'});
+  const wq=q=>({...q,where:(...a)=>wq(q.where(...a)),orderBy:(...a)=>wq(q.orderBy(...a)),limit:n=>wq(q.limit(n))});
+  const wd=d=>({...d,set:block,update:block,delete:block,collection:p=>wc(d.collection(p))});
+  const wc=c=>({...wq(c),path:c.path,doc:id=>wd(c.doc(id)),add:block});
+  return {doc:p=>wd(db.doc(p)),collection:p=>wc(db.collection(p)),readOnly:true}}
+async function startViewAs(mid){
+  const m=S.members[mid];if(!m||!S.isAdmin||S.va)return;
+  await S.db.collection('viewAsLog').add({by:S.me,memberId:mid,name:m.displayName||'',at:nowIso()}).catch(()=>{});
+  const uid=m.linkedUser||null;
+  S.va={mid,uid,name:m.displayName||'member',back:location.hash||'#admin',real:{me:S.me,isAdmin:S.isAdmin,canWrite:S.canWrite,readOnly:S.readOnly,db:S.db}};
+  S.me=uid||('va_'+mid);S.isAdmin=!!uid&&(!!(S.admins||{})[uid]||uid===ownerUid());S.canWrite=true;S.readOnly=false;
+  S.db=readOnlyDb(S.va.real.db);
+  if(uid){subDoc('c2Links/'+uid,'c2');subDoc('slackLinks/'+uid,'slackLinkDoc')}
+  document.body.classList.add('va');closeBoat();closeModal();
+  if(location.hash==='#home'||location.hash==='')render();else location.hash='home';
+  toast(`Viewing as ${S.va.name} – view only`);
+}
+function stopViewAs(){const v=S.va;if(!v)return;
+  Object.assign(S,{me:v.real.me,isAdmin:v.real.isAdmin,canWrite:v.real.canWrite,readOnly:v.real.readOnly,db:v.real.db});S.va=null;
+  document.body.classList.remove('va');closeBoat();closeModal();
+  const back=v.back&&v.back!==location.hash?v.back:null;if(back)location.hash=back.slice(1);else render();
+  setTimeout(()=>openMember(v.mid),back?200:0);
+}
+function vaBar(){let b=$('#vabar');
+  if(!S.va){if(b)b.remove();return}
+  const m=S.members[S.va.mid]||{};
+  const html=`<span>👁 You’re seeing the portal as <b>${esc(S.va.name)}</b>${S.va.uid?'':' (not signed in to the portal yet)'}${S.isAdmin?' – an admin':''} · view only, nothing you click is saved</span><button class="btn" id="vaExit">Exit view as</button>`;
+  if(!b){b=document.createElement('div');b.id='vabar';document.body.prepend(b)}
+  if(b._h!==html){b.innerHTML=html;b._h=html;$('#vaExit').onclick=stopViewAs}
+}
+function viewAsAdminHtml(){
+  const q=(S.vaQ||'').trim().toLowerCase();
+  const L=q?Object.entries(S.members).filter(([id,m])=>id!==myMemberId()&&`${m.displayName} ${m.firstName||''} ${m.lastName||''}`.toLowerCase().includes(q)).sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName)).slice(0,8):[];
+  const log=Object.values(S.vaLog||{}).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,5);
+  return `<div class="sec vasec"><h4>👁 View as a member</h4>
+    <p class="tag" style="margin:0 0 10px">See exactly what one member sees – their Home page, bookings, profile and menus – to help sort out a problem. It’s view only: nothing can be booked, changed or sent while you’re viewing. Each use is noted below.</p>
+    <div class="search" style="max-width:360px">${SEARCH_ICON}<input id="vaQ" placeholder="Type a member’s name…" value="${esc(S.vaQ||'')}"></div>
+    ${q?(L.length?`<div style="margin-top:8px">${L.map(([id,m])=>`<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${esc(m.displayName)} <span class="tag">${esc(levelOf(m)||'')}${m.linkedUser?'':' · not signed in yet'}</span></span><button class="btn sm" data-viewas="${esc(id)}">👁 View as</button></div>`).join('')}</div>`:'<div class="empty">No member matches.</div>'):''}
+    ${log.length?`<p class="tag" style="margin:12px 0 0">Recent: ${log.map(l=>`${esc(name(l.by)||'an admin')} viewed as ${esc(l.name)} (${fmtDate(String(l.at).slice(0,10))})`).join(' · ')}</p>`:''}
+  </div>`;
+}
 
 
 /* =================== RESULTS (training log + likes) =================== */
@@ -2458,6 +2509,7 @@ async function c2Connect(){
   location.href=CONCEPT2.authorizeUrl+'?'+new URLSearchParams({client_id:CONCEPT2.clientId,scope:CONCEPT2.scope,response_type:'code',redirect_uri:CONCEPT2.redirectUri,state:st}).toString();
 }
 async function c2Call(path,body){
+  if(S.va)throw new Error('Not available while viewing as a member');
   const tok=await S.user.token();
   const r=await fetch('/c2/'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body||{})});
   let j={};try{j=await r.json()}catch(e){}
@@ -3899,6 +3951,7 @@ function viewAdmin(){
   ${regAdminHtml()}
   ${fbAdminHtml()}
   ${feesAdminHtml()}
+  ${viewAsAdminHtml()}
   ${slackAdminHtml()}
   ${mailLogHtml()}
   ${versionHtml()}

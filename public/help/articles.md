@@ -231,5 +231,13 @@ Members can get portal messages on Slack instead of email. It's built, but it ne
 
 Until then everyone gets email as usual. Admins can already see and set their own choice on My profile.
 
+## admin-viewas | View as a member | admin | admin
+Use **👁 View as** to see the portal exactly as one member sees it: their Home page, bookings, profile, menus and what they're allowed to do. It helps when someone says "I can't see the Book button".
+- Start it from the **Admin page → 👁 View as a member** (type their name), or from the **👁 View as …** button on their profile.
+- A blue bar across the top shows who you're viewing as. **Exit view as** takes you back to being yourself.
+- It's **view only**. Buttons still show, but nothing is booked, changed, uploaded or sent. You'll see "View only – nothing was changed" instead.
+- Every use is noted on the Admin page, so all admins can see who viewed as whom.
+- What they see comes from the same data you see, so it's a very close match. Something they're blocked from by the club's security rules may not show up as an error here.
+
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.

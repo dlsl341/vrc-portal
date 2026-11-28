@@ -274,6 +274,12 @@ service cloud.firestore {
       allow read: if signedIn() && (u == uid() || isAdmin());
     }
     match /mailLog/{id} { allow read: if isAdmin(); }
+    // admins noting each time they use "View as" on a member (kept so it's visible to all admins)
+    match /viewAsLog/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.by == uid()
+                    && request.resource.data.keys().hasOnly(['by', 'memberId', 'name', 'at']);
+    }
     // ---- Slack: the server finds members in Slack (slackLinks, by account id) and records the connection check
     match /slackLinks/{key}  { allow read: if isAdmin() || (isMember() && key == uid()); allow write: if false; }
     match /slackStatus/{id}  { allow read: if canUse(); allow write: if false; }

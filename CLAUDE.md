@@ -218,6 +218,12 @@ language, and keep the "propose → preview link → merge" workflow.
   invites/attachments keep the email; failed DMs fall back to email; no token = email only. `slackOnPref` links + says
   hello on change; `slackJobs` {kind test|status, by} → `slackJob` (test DM / `auth.test` → `slackStatus/state`).
   Admin page "Slack messages" section. Not configured yet – the club's Slack credentials come later.
+- **👁 View as** (admins; Admin page section + "View as" on a member profile): `startViewAs(mid)` swaps `S.me` to the
+  member's uid (or `va_<mid>` if unlinked), `S.isAdmin` to theirs, `myMemberId()` returns `S.va.mid`, and replaces `S.db`
+  with `readOnlyDb()` (set/update/delete/add reject `{code:'viewas'}` → `guarded` toasts "View only"); uploads
+  (`assetsNs`) and `c2Call` are off. Blue `#vabar` + Exit (`stopViewAs` restores `S.va.real`). Each use logged to
+  `viewAsLog` (admins create own, read; no edits). `subDoc` now keeps several docs per key (needed for the member's
+  c2Links/slackLinks). Data is the admin's, so rule-level denials aren't simulated.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 
