@@ -688,7 +688,6 @@ function card(id,b){
   const oi=boatOpenIssues(id);const unsafe=oi.some(([,i])=>i.severity==='unsafe');
   const lm=lastMaint(id);
   return `<div class="boat ${b.status==='retired'?'retired':''}" data-boat="${esc(id)}">
-    ${boatPic(b)}
     ${oi.length?`<span class="flag" title="Open issues">${oi.length}</span>`:''}
     <div class="top"><h3>${esc(b.name)}</h3>${pill(b.status)}</div>
     ${awayTag(id)}
