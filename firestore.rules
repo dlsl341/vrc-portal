@@ -32,6 +32,11 @@ service cloud.firestore {
     function isCoach() {                  // a linked member with the Coach role
       return isMember() && 'coach' in get(/databases/$(database)/documents/members/$(myMemberId())).data.get('roles', []);
     }
+    // a coach assigned (Edit member → "Coaches these programs") to the program this session belongs to
+    function coachesSession(sid) {
+      return isCoach() && get(/databases/$(database)/documents/sessions/$(sid)).data.programId
+             in get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []);
+    }
     function isRegattaCommittee() {       // a linked member with the Regatta committee role
       return isMember() && get(/databases/$(database)/documents/members/$(myMemberId())).data.get('roles', []).hasAny(['regatta', 'dockmaster']);
     }
@@ -342,18 +347,19 @@ service cloud.firestore {
       function isBooker() { return resource.data.createdBy == uid() || resource.data.captain == myMemberId(); }
 
       allow read: if canUse();
-      allow create: if isAdmin() || (isMember()
+      allow create: if isAdmin() || coachesSession(request.resource.data.sessionId) || (isMember()
                        && request.resource.data.createdBy == uid()
                        && inCrew(request.resource.data)
                        && registeredOn(request.resource.data.date));
       allow update: if isAdmin()
+                    || (coachesSession(resource.data.sessionId) && request.resource.data.sessionId == resource.data.sessionId)
                     || (isMember() && isBooker()
                         && request.resource.data.createdBy == resource.data.createdBy
                         && request.resource.data.captain == resource.data.captain)
                     || (isMember() && onlyChanges(['crew', 'cox', 'open', 'updatedAt'])
                         && (inCrew(resource.data)                                         // leaving / swapping out
                             || (resource.data.open == true && inCrew(request.resource.data) && registeredOn(resource.data.date)))); // joining an open seat
-      allow delete: if isAdmin() || (isMember() && isBooker());
+      allow delete: if isAdmin() || coachesSession(resource.data.sessionId) || (isMember() && isBooker());
     }
 
     // everything else is closed

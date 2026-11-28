@@ -207,3 +207,16 @@ export function regEndedEmail({ firstName, program, season, endedOn, cancelled =
 <p>Questions or want to come back? Talk to a club admin.</p>${button(link, 'Open the portal')}`);
   return { subject, html, text: `Hi ${firstName || 'there'},\n\nYour ${season} ${program} registration ends on ${dateLabel(endedOn)}. You can't book this program after that; your results and history stay in the portal.\n${cancelled.length ? 'Cancelled (no fee): ' + cancelled.join('; ') + '\n' : ''}${link}` };
 }
+
+// A coach / admin changed or cancelled a crew's boat booking – the crew sees who and why.
+export function bookingChangedEmail({ title, date, start, end, boat, crew = [], by, note, cancelled, sid }) {
+  const when = `${dateLabel(date)}${start ? ', ' + fmtHM(start) + (end ? '–' + fmtHM(end) : '') : ''}`;
+  const subject = `${cancelled ? 'Booking cancelled' : 'Booking changed'} by ${by || 'your coach'}: ${title} – ${dateLabel(date)}`;
+  const link = SITE + (sid ? `/#s-${sid}-${String(date).replace(/-/g, '')}` : '/#programs');
+  const detail = cancelled ? '' : `<p>${boat ? `Boat: <b>${esc(boat)}</b><br>` : ''}${crew.length ? `Crew: ${esc(crew.join(', '))}` : ''}</p>`;
+  const html = frame(cancelled ? 'Your booking was cancelled' : 'Your booking was changed', `<p><b>${esc(title)}</b><br>${esc(when)}</p>
+<p style="background:#f7f6f3;border-left:4px solid #2a5d9c;padding:10px 14px;margin:14px 0"><b>${esc(by || 'Your coach')}</b> ${cancelled ? 'cancelled' : 'changed'} this booking${note ? ':<br>' + esc(note) : '.'}</p>
+${detail}${button(link, 'See the session')}`);
+  const text = `${title}\n${when}\n\n${by || 'Your coach'} ${cancelled ? 'cancelled' : 'changed'} your booking${note ? ': ' + note : '.'}${!cancelled && boat ? '\nBoat: ' + boat : ''}${!cancelled && crew.length ? '\nCrew: ' + crew.join(', ') : ''}\n\n${link}`;
+  return { subject, html, text };
+}

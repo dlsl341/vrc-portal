@@ -224,6 +224,13 @@ language, and keep the "propose → preview link → merge" workflow.
   (`assetsNs`) and `c2Call` are off. Blue `#vabar` + Exit (`stopViewAs` restores `S.va.real`). Each use logged to
   `viewAsLog` (admins create own, read; no edits). `subDoc` now keeps several docs per key (needed for the member's
   c2Links/slackLinks). Data is the admin's, so rule-level denials aren't simulated.
+- **Coach-managed bookings**: `members.coachPrograms` = program **ids** (Edit member → "Coaches these programs", only kept
+  with the coach role). `canManage(sid)` = admin or coach of the session's program – replaces `canAdmin()` across the
+  session page, `memberOpts`, `bookingForm`, `ergSignup`/`ergForm` (not "Edit this date / Edit session", not join).
+  Rules `coachesSession(sid)` allow booking create/update (same sessionId)/delete. Changing or cancelling someone
+  else's booking (`needsReason`) requires a reason → `editedBy/editedByName/editNote/editedAt` (shown via `editedLine`);
+  cancel first writes `cancelNote/cancelledBy/cancelledByName/cancelledAt` then deletes. Trigger `emailOnBookingEdit`
+  messages the crew (minus the editor) via `bookingChangedEmail`. Cancel-class / check-in stay for any coach.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 

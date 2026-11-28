@@ -160,6 +160,12 @@ From the day of the session, open it on the schedule and tap **✓ Check in athl
 - Attendance shows on member profiles and counts towards the Sessions leaderboard.
 - If your program charges **no-show fees**, anyone booked who isn't checked in when class closes (10 min after the start by default) is charged – so please check in at every session. No check-in at all means nobody is charged.
 
+## coach-bookings | Changing members' boat bookings | coach | session
+Coaches can add, change and cancel boat and erg bookings in **the programs they coach**. An admin picks these programs under *Edit member → Coaches these programs*.
+- On a session page, every booking shows **Edit** and **Cancel**. **Book a boat** lets you book for other people, with or without yourself in the crew.
+- When you change or cancel someone else's booking, you must give a **reason**. The booking then shows *✎ Edited by <you>: <reason>*, and the crew gets a message telling them what changed and why.
+- Cancelling for someone never charges them a late-cancel fee.
+
 ## coach-cancel | Cancelling a class | coach | session
 Coaches and admins see **Cancel class** on a session page (today or later):
 1. Pick the reason (Air quality, Wind, Lightning, Holiday, Other) and add notes.
@@ -204,6 +210,7 @@ Each regatta has tabs:
 - **Edit member → Roles**: Rower, **Coach** (check-in, cancel classes, challenges), Cox, **Regatta committee**, **Dockmaster**.
 - Admins can search the directory by **member number**, merge duplicates and unlink accounts.
 
+- **Coaches:** tick *Coach* under Roles, then tick the programs they coach under **Coaches these programs** (one or several). They can then change bookings in those programs. Class cancelling and check-in work for every session, as before.
 ## admin-registrations | Registering members each season | admin | admin
 Members can only book programs they're registered in. **Admin page → Program registrations**:
 - **Register several members**: pick the program (and a *paid-through* date for quarterly payers), tick the names, **Register**.
