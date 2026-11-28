@@ -87,6 +87,8 @@ service cloud.firestore {
 
     // ---- club data that only admins change ----
     match /boats/{id}       { allow read: if canUse(); allow write: if isAdmin(); }
+    // one shared photo per boat make + model + size (admins upload, everyone sees it)
+    match /boatModels/{id}  { allow read: if canUse(); allow write: if isAdmin(); }
     match /programs/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
     match /sessions/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
     match /occurrences/{id} {
