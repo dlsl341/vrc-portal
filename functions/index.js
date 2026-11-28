@@ -18,6 +18,7 @@ import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, 
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
+import { route, slackText, slackToken, slackApi, lookupByEmail, dm, slackErrorText } from './slack.js';
 import { ergGroupsText, parseErgGroups, pickPromotion, bcTime } from './waitlist.js';
 
 initializeApp();
@@ -187,25 +188,100 @@ async function memberEmail(uid, claim) {
   if (p.exists && validEmail(p.data().email)) return p.data().email;
   return claim && validEmail(claim.email) ? claim.email : null;
 }
+/* ---- Slack: members who chose Slack (or both) on My profile, with their Slack user id ---- */
+let slackPeopleCache = null;
+async function slackPeople() {
+  if (!slackToken()) return [];
+  if (slackPeopleCache && Date.now() - slackPeopleCache.at < 5 * 60e3) return slackPeopleCache.list;
+  const prefs = await db.collection('memberPrefs').where('notify', 'in', ['slack', 'both']).get();
+  const list = [];
+  for (const d of prefs.docs) {
+    const link = await db.doc('slackLinks/' + d.id).get();
+    let slackId = link.exists && link.data().status === 'ok' ? link.data().slackId : null;
+    const email = (link.exists && link.data().email) || await memberEmail(d.id, null);
+    if (!slackId && email) slackId = (await linkSlack(d.id, email)).slackId || null;
+    if (email) list.push({ uid: d.id, email, notify: d.data().notify, slackId });
+  }
+  slackPeopleCache = { at: Date.now(), list };
+  return list;
+}
+// find the member in Slack by email and remember their Slack id (slackLinks/{uid}, readable by them + admins)
+async function linkSlack(uid, email) {
+  const r = await lookupByEmail(email);
+  const rec = r.ok
+    ? { status: 'ok', slackId: r.user.id, name: (r.user.profile && (r.user.profile.display_name || r.user.profile.real_name)) || r.user.name || '', email, error: null, at: new Date().toISOString() }
+    : { status: 'error', slackId: null, email, error: r.error || 'unknown', errorText: slackErrorText(r.error || 'unknown'), at: new Date().toISOString() };
+  await db.doc('slackLinks/' + uid).set(rec);
+  slackPeopleCache = null;
+  return rec;
+}
+
+// Send a portal message once (mailLog/{key}). `to` = an address, or {bcc:[…], label}.
+// Each recipient who chose Slack on their profile gets a Slack direct message instead of (or as well as) the email.
 async function sendOnce(key, to, msg) {
-  const cfg = smtpSettings();
-  if (!cfg) { console.warn('mail: SMTP not configured – skipped', key); return false; }
+  const cfg = smtpSettings(), slackOn = !!slackToken();
+  if (!cfg && !slackOn) { console.warn('mail: SMTP not configured – skipped', key); return false; }
   const ref = db.doc('mailLog/' + key);
-  const toLabel = typeof to === 'string' ? to : (to.label || `${to.bcc.length} admin${to.bcc.length === 1 ? '' : 's'}`);
+  const all = typeof to === 'string' ? [to] : (to.bcc || []);
+  const toLabel = typeof to === 'string' ? to : (to.label || `${all.length} admin${all.length === 1 ? '' : 's'}`);
   try { await ref.create({ to: toLabel, subject: msg.subject, at: new Date().toISOString(), status: 'sending' }); }
   catch (e) { console.log('mail: already sent', key); return; }
+  let r = { email: all, slack: [] };
+  try { if (slackOn) r = route(all, await slackPeople(), { configured: true, keepEmail: !!(msg.attachments || msg.icalEvent) }); }
+  catch (e) { console.error('slack: routing failed – email only', e && e.message); }
+  let slackSent = 0; const slackFailed = [];
+  for (const x of r.slack) {
+    try { const res = await dm(x.slackId, slackText(msg)); if (res.ok) slackSent++; else slackFailed.push(x.email); }
+    catch (e) { slackFailed.push(x.email); }
+  }
+  // a Slack message that didn't go through falls back to email
+  const emails = [...new Set([...r.email, ...slackFailed.filter(e => !r.email.includes(e))])];
+  const slackNote = r.slack.length ? { slack: slackSent, slackFailed: slackFailed.length } : {};
+  if (!emails.length) { await ref.update({ status: 'sent', via: 'slack', ...slackNote }); return slackSent > 0; }
+  if (!cfg) { await ref.update({ status: slackSent ? 'sent' : 'skipped', via: 'slack', ...slackNote, note: 'email not set up' }); return slackSent > 0; }
   try {
     const t = nodemailer.createTransport({ host: cfg.host, port: cfg.port, secure: cfg.secure, auth: cfg.auth });
-    const rcpt = typeof to === 'string' ? { to } : { to: cfg.from, bcc: to.bcc };
+    const rcpt = typeof to === 'string' ? { to: emails[0] } : { to: cfg.from, bcc: emails };
     const info = await t.sendMail({ from: cfg.from, ...rcpt, subject: msg.subject, text: msg.text, html: msg.html, ...(msg.attachments ? { attachments: msg.attachments } : {}), ...(msg.icalEvent ? { icalEvent: msg.icalEvent } : {}) });
-    await ref.update({ status: 'sent', messageId: info.messageId || null });
+    await ref.update({ status: 'sent', messageId: info.messageId || null, ...(r.slack.length ? { via: 'email+slack' } : {}), ...slackNote });
     return true;
   } catch (e) {
     console.error('mail: send failed', key, e && e.message);
-    await ref.update({ status: 'failed', error: String(e && e.message || e).slice(0, 300) });
-    return false;
+    await ref.update({ status: slackSent ? 'partial' : 'failed', error: String(e && e.message || e).slice(0, 300), ...slackNote });
+    return slackSent > 0;
   }
 }
+// When a member picks Slack on My profile, find them in Slack and send a hello.
+export const slackOnPref = onDocumentWritten({ document: 'memberPrefs/{uid}', region: REGION }, async (event) => {
+  const before = event.data.before.exists ? event.data.before.data() : {}, after = event.data.after.exists ? event.data.after.data() : {};
+  if ((before.notify || 'email') === (after.notify || 'email')) return;
+  slackPeopleCache = null;
+  if (!['slack', 'both'].includes(after.notify) || !slackToken()) return;
+  const email = await memberEmail(event.params.uid, null);
+  if (!email) return db.doc('slackLinks/' + event.params.uid).set({ status: 'error', error: 'no_email', errorText: 'Add your email on My profile first.', at: new Date().toISOString() });
+  const rec = await linkSlack(event.params.uid, email);
+  if (rec.status === 'ok') await dm(rec.slackId, `👋 Hi${rec.name ? ' ' + rec.name : ''} – portal messages (bookings, waitlist, class cancellations…) will now come here${after.notify === 'both' ? ' as well as by email' : ''}. Change this any time on My profile: ${SITE}/#me`);
+});
+// The portal asks: "send me a test message" (members) or "check the Slack connection" (admins).
+export const slackJob = onDocumentCreated({ document: 'slackJobs/{id}', region: REGION }, async (event) => {
+  const j = event.data && event.data.data(); if (!j) return;
+  const done = x => event.data.ref.update({ ...x, doneAt: new Date().toISOString() });
+  if (!slackToken()) return done({ status: 'error', error: 'not_configured', errorText: slackErrorText('not_configured') });
+  if (j.kind === 'status') {
+    const a = await slackApi('auth.test', {});
+    const st = a.ok ? { ok: true, team: a.team || '', url: a.url || '', bot: a.user || '', error: null } : { ok: false, error: a.error, errorText: slackErrorText(a.error) };
+    await db.doc('slackStatus/state').set({ ...st, configured: true, at: new Date().toISOString() });
+    return done({ status: a.ok ? 'ok' : 'error', ...(a.ok ? {} : { error: a.error, errorText: slackErrorText(a.error) }) });
+  }
+  if (j.kind === 'test') {
+    const email = await memberEmail(j.by, null);
+    if (!email) return done({ status: 'error', errorText: 'Add your email on My profile first.' });
+    const rec = await linkSlack(j.by, email);
+    if (rec.status !== 'ok') return done({ status: 'error', error: rec.error, errorText: rec.errorText });
+    const m = await dm(rec.slackId, `✅ Test from the VRC Rowers portal – Slack messages reach you here. (${SITE}/#me)`);
+    return done(m.ok ? { status: 'ok', name: rec.name } : { status: 'error', error: m.error, errorText: slackErrorText(m.error) });
+  }
+});
 export const emailOnApproval = onDocumentCreated({ document: 'accounts/{uid}', region: REGION }, async (event) => {
   const uid = event.params.uid, acct = event.data && event.data.data();
   if (!acct || !acct.memberId || acct.via === 'invite') return;            // invited people already had an email
