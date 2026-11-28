@@ -211,6 +211,13 @@ language, and keep the "propose → preview link → merge" workflow.
   another program ends overlapping ones the day before (`moved:true` → no email) or removes ones not yet started;
   migration / approvals use the highest program; Admin page offers "Keep the highest" for duplicates. `levelOf(m)` =
   `m.level` or the highest program on file (current or past regs), editable under Edit member.
+- **Slack messages** (see `docs/SLACK.md`): `memberPrefs/{uid}.notify` email|slack|both (My profile → "How the portal
+  reaches you", shown to members only once `slackStatus/state.ok`; admins always). `sendOnce` routes every recipient
+  (`functions/slack.js` `route`, tests/slack.test.mjs): Slack DM via bot token (GitHub secret `SLACK_BOT_TOKEN` →
+  functions/.env), found by portal email (`users.lookupByEmail` → `slackLinks/{uid}` server-only, readable by self);
+  invites/attachments keep the email; failed DMs fall back to email; no token = email only. `slackOnPref` links + says
+  hello on change; `slackJobs` {kind test|status, by} → `slackJob` (test DM / `auth.test` → `slackStatus/state`).
+  Admin page "Slack messages" section. Not configured yet – the club's Slack credentials come later.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 

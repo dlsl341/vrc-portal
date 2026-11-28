@@ -571,6 +571,7 @@ async function init(){
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
   if(S.me)subDoc('c2Links/'+S.me,'c2');
+  if(S.me&&!S.guest){subDoc('slackLinks/'+S.me,'slackLinkDoc');subDoc('slackStatus/state','slackStDoc')}
   c2Return();
   render();
 }
@@ -1069,6 +1070,7 @@ function memberDetail(id,inPage){
    ${self||canAdmin()?membershipHtml(id,self):''}
    ${memberAttendanceHtml(id)}
    ${coxProfileHtml(id,self)}
+   ${self?notifyHtml():''}
    ${self?c2Html():''}
    ${memberResultsHtml(id)}
    <div class="sec"><h4>Sessions</h4>${acts.length?acts.map(([a,up])=>`<div class="item act"><div><b>${fmtDate(a.date)}</b> ${up?'<span class="pill s-dnr" style="background:#ece8f6;color:#5b4b96">Booked</span>':''}${a.sessionId?(mk=>mk?`<span class="pill att-${mk}">${MARKS[mk][0]} ${MARKS[mk][1]}</span>`:'')(markOf(a.sessionId,a.date,id)):''}${a.walkIn?' <span class="tag">walk-in</span>':''}<div class="when">${a.sessionId?`<span class="lnk" data-gosess="${esc(a.sessionId)}|${a.date}">${esc(a.session)}</span>`:esc(a.session||a.program||'')}</div></div><div>${a.boatId&&S.boats[a.boatId]?`<span class="bchip" data-boat="${esc(a.boatId)}">${esc(a.rig||S.boats[a.boatId].currentRig||'')} ${esc(S.boats[a.boatId].name)}</span>`:a.type==='erg'?'<span class="tag">Erg</span>':esc(a.boatText||'')}</div></div>`).join(''):'<div class="empty">No sessions recorded yet.</div>'}</div>
@@ -1081,7 +1083,7 @@ function bindMemberDetail(root,id){
   root.querySelectorAll('[data-member]').forEach(el=>el.onclick=e=>{e.stopPropagation();openMember(el.dataset.member)});
   root.querySelectorAll('[data-boat]').forEach(el=>el.onclick=e=>{e.stopPropagation();openBoat(el.dataset.boat)});
   root.querySelectorAll('[data-gosess]').forEach(el=>el.onclick=e=>{e.stopPropagation();const [a,b]=el.dataset.gosess.split('|');goSession(a,b)});
-  bindResultButtons(root);bindC2(root);
+  bindResultButtons(root);bindC2(root);bindNotify(root);
   root.querySelectorAll('[data-cxedit]').forEach(el=>el.onclick=e=>{e.stopPropagation();S.coxWho=el.dataset.cxedit;if(S.openM)closeBoat();location.hash='coxswains'});
   {const o=root.querySelector('#cxOffer');if(o)o.onchange=e=>{e.stopPropagation();const me=myMemberId();if(me)setCoxAvail(me,{offered:o.checked}).then(()=>toast(o.checked?'You’re listed as a coxswain':'Removed from the coxswain list'))}}
   root.querySelectorAll('[data-reslog]').forEach(el=>el.onclick=e=>{e.stopPropagation();resultForm(null)});
@@ -1129,6 +1131,7 @@ function bindMembers(){
   m.querySelectorAll('[data-gomembers]').forEach(el=>el.onclick=()=>{S.mstatus=el.dataset.gomembers;location.hash='members'});
   m.querySelectorAll('[data-goissues]').forEach(el=>el.onclick=()=>{location.hash='issues'});
   bindFees();bindRegAdmin();
+  {const b=$('#slackCheck');if(b)b.onclick=()=>slackJob('status',b,()=>'✓ Slack is connected')}
   {const t=$('#fbTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),feedback:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Feedback tab shown to everyone':'Feedback tab hidden from members')}
   {const t=$('#claimMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({claimEmails:t.checked},{merge:true}),t.checked?'You’ll get join request emails':'Join request emails off')}
   {const t=$('#issueMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({issueEmails:t.checked},{merge:true}),t.checked?'You’ll get damage report emails':'Damage report emails off')}
@@ -2460,6 +2463,47 @@ async function c2Call(path,body){
   let j={};try{j=await r.json()}catch(e){}
   if(!r.ok)throw new Error(j.error||'Concept2 isn’t reachable right now – try again later.');
   return j;
+}
+/* ---------- how the portal reaches you: email / Slack / both (memberPrefs.notify; the server routes every message) ---------- */
+const slackSt=()=>(S.slackStDoc||{}).state||null;
+const slackLink=()=>S.me&&(S.slackLinkDoc||{})[S.me]||null;
+const slackReady=()=>!!(slackSt()&&slackSt().ok);
+const NOTIFY_OPTS=[['email','✉ Email','Everything comes by email (as now).'],['slack','💬 Slack','Direct messages from the club’s Slack app instead of email. Calendar invites still come by email.'],['both','✉ + 💬 Both','Every message by email and on Slack.']];
+function notifyHtml(){
+  if(!canMember()||!myMemberId())return '';
+  if(!slackReady()&&!canAdmin())return '';
+  const cur=((S.mprefs||{})[S.me]||{}).notify||'email',l=slackLink();
+  const linkLine=cur==='email'?'':!slackReady()?'':!l?'<span class="muted">Finding you in Slack…</span>':l.status==='ok'?`✓ Connected to Slack${l.name?` as <b>${esc(l.name)}</b>`:''}.`:`<span class="warnline">⚠ ${esc(l.errorText||l.error||'Slack couldn’t find you')}</span> Messages come by email until this is fixed.`;
+  return `<div class="sec notifysec"><h4><span>How the portal reaches you</span></h4>
+    ${!slackReady()?`<div class="callout" style="margin-bottom:10px">Admins only: Slack isn’t connected to the portal yet, so members don’t see this choice. It appears for everyone once an admin connects the club’s Slack (Admin page → Slack).</div>`:''}
+    <div class="chips" style="flex-wrap:wrap">${NOTIFY_OPTS.map(([k,l])=>`<button class="chip ${cur===k?'on':''}" data-notify="${k}">${l}</button>`).join('')}</div>
+    <p class="tag" style="margin:8px 0 0">${esc(NOTIFY_OPTS.find(o=>o[0]===cur)[2])} Slack finds you by the email you use for the portal${(S.mpriv||{})[S.me]?.email?` (<b>${esc(S.mpriv[S.me].email)}</b>)`:''} – use the same one in the club Slack.</p>
+    ${linkLine?`<p class="tag" style="margin:6px 0 0">${linkLine}</p>`:''}
+    ${cur!=='email'&&slackReady()?`<div class="actions" style="margin:8px 0 0"><button class="btn sm" id="slackTest">Send me a test message</button></div>`:''}
+  </div>`;
+}
+async function slackJob(kind,btn,okMsg){
+  if(btn){btn.disabled=true;btn.textContent=kind==='test'?'Sending…':'Checking…'}
+  let ref;const ok=await guarded(async()=>{ref=await S.db.collection('slackJobs').add({kind,by:S.me,at:nowIso()})});
+  if(!ok||!ref){if(btn)btn.disabled=false;return}
+  const id=ref.id||ref;const done=v=>{if(btn){btn.disabled=false;btn.textContent=kind==='test'?'Send me a test message':'Check connection'}toast(v)};
+  let stop=null,t=setTimeout(()=>{stop&&stop();done('No answer from the server yet – try again in a minute.')},30000);
+  stop=S.db.doc('slackJobs/'+id).onSnapshot(sn=>{const j=sn.exists&&sn.data();if(!j||!j.status)return;clearTimeout(t);stop&&stop();
+    done(j.status==='ok'?okMsg(j):'⚠ '+(j.errorText||j.error||'That didn’t work'))},()=>{})}
+function bindNotify(root){
+  root.querySelectorAll('[data-notify]').forEach(el=>el.onclick=e=>{e.stopPropagation();const v=el.dataset.notify;
+    guarded(()=>S.db.doc('memberPrefs/'+S.me).set({notify:v,updatedAt:nowIso()},{merge:true}),v==='email'?'Messages will come by email':v==='slack'?'Messages will come on Slack – check Slack for a hello':'Messages will come by email and Slack')});
+  const t=root.querySelector('#slackTest');if(t)t.onclick=e=>{e.stopPropagation();slackJob('test',t,j=>'✓ Test sent – check Slack'+(j.name?` (${j.name})`:''))};
+}
+function slackAdminHtml(){
+  const st=slackSt(),P=S.mprefs||{};const n=k=>Object.values(P).filter(p=>p.notify===k).length;
+  const errs=Object.keys(P).filter(u=>P[u].notify&&P[u].notify!=='email').length;
+  return `<div class="sec slackadm"><h4><span>Slack messages</span>${st&&st.ok?'<span class="pill s-available">Connected</span>':st&&!st.ok?'<span class="pill s-dnr">Problem</span>':'<span class="pill s-repair">Not connected yet</span>'}</h4>
+    ${st&&st.ok?`<p class="tag" style="margin:0 0 8px">Connected to the <b>${esc(st.team||'club')}</b> Slack as <b>${esc(st.bot||'the portal app')}</b> · checked ${fmtDate(String(st.at||'').slice(0,10))}. Members choose Email, Slack or Both on <b>My profile</b>: ${n('slack')} chose Slack, ${n('both')} chose both.</p>`
+      :st&&!st.ok?`<div class="callout bad" style="margin-bottom:8px">${esc(st.errorText||st.error||'Slack isn’t answering')}</div>`
+      :`<p class="tag" style="margin:0 0 8px">Members will be able to get portal messages (bookings, waitlist, class cancellations, fees, regatta shifts…) as Slack direct messages instead of email. It’s all built – it just needs the club’s Slack app. Ask a Slack workspace admin to follow <a href="#help-admin-slack">Connecting Slack</a>, then press <b>Check connection</b>.</p>`}
+    <div class="actions" style="margin:0"><button class="btn sm" id="slackCheck">Check connection</button><a class="btn sm" href="#help-admin-slack">Setup guide</a></div>
+  </div>`;
 }
 function c2Html(){
   if(!canMember()||!myMemberId())return '';
@@ -3855,6 +3899,7 @@ function viewAdmin(){
   ${regAdminHtml()}
   ${fbAdminHtml()}
   ${feesAdminHtml()}
+  ${slackAdminHtml()}
   ${mailLogHtml()}
   ${versionHtml()}
   ${adminRoster()}`;

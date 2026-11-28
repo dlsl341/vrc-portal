@@ -133,6 +133,13 @@ Help us make the portal better under **Feedback**:
 - **💡 Request a feature** or **💬 Feedback**.
 - Everyone can see the reports and give a **▲ +1** to the ones they care about. Each report shows its status (New, Planned, In progress, Done, Won't do) and any reply from the admins.
 
+## slack | Getting portal messages on Slack | all | me
+Once the club's Slack is connected, **My profile → How the portal reaches you** lets you choose **✉ Email**, **💬 Slack**, or **Both**.
+- Slack messages arrive as direct messages from the **VRC Rowers Portal** app.
+- The portal finds you in Slack by your portal email. Use the same email in both. Your profile shows ✓ Connected, or what's wrong.
+- **Send me a test message** checks it works.
+- Calendar invites (e.g. regatta shifts) still come by email so they can go in your calendar.
+
 ## emails | Emails you might get | all |
 - **Welcome** when your profile is approved, or an **invitation** from an admin.
 - **Class cancelled** (with the reason) or reinstated.
@@ -215,6 +222,14 @@ Members can only book programs they're registered in. **Admin page → Program r
 - Boats with no make are listed underneath. Type the make (and the model if you know it), then **Save makes**. You can also do this under **Edit** on a boat.
 - On a boat's page, **📷 Photo of this boat** gives that one boat its own photo, which replaces the shared one.
 - Use the club's own photos, or a builder's picture you have permission to use. Many builders say yes if you ask. The portal won't copy photos from websites for you.
+
+## admin-slack | Connecting Slack | admin | admin
+Members can get portal messages on Slack instead of email. It's built, but it needs the club's Slack app first:
+1. A **Slack workspace admin** creates the app at api.slack.com/apps → *Create New App → From a manifest*, using the manifest in `docs/SLACK.md` in the portal's GitHub repo. Then they install it and copy the **Bot User OAuth Token** (starts with `xoxb-`).
+2. Whoever looks after the GitHub repo adds it as the secret **SLACK_BOT_TOKEN** and redeploys.
+3. On the **Admin page → Slack messages**, press **Check connection**. Once it says *Connected*, members see the Slack choice on My profile.
+
+Until then everyone gets email as usual. Admins can already see and set their own choice on My profile.
 
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.

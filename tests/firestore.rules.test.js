@@ -393,3 +393,18 @@ test('coaches can cancel and reinstate a date; members cannot; coaches cannot ch
   await assertFails(setDoc(doc(as('bob'), 'occurrences/s1_20261124'), c));
   await assertSucceeds(setDoc(doc(as('carol'), 'occurrences/s1_20261125'), { ...c, capacity: 3 }));
 });
+
+test('Slack: members ask for their own test; only admins check the connection; links are server-written', async () => {
+  await assertSucceeds(setDoc(doc(as('alice'), 'slackJobs/j1'), { kind: 'test', by: 'alice', at: 'now' }));
+  await assertFails(setDoc(doc(as('alice'), 'slackJobs/j2'), { kind: 'test', by: 'bob', at: 'now' }));
+  await assertFails(setDoc(doc(as('alice'), 'slackJobs/j3'), { kind: 'status', by: 'alice', at: 'now' }));
+  await assertSucceeds(setDoc(doc(as('carol'), 'slackJobs/j4'), { kind: 'status', by: 'carol', at: 'now' }));
+  await assertSucceeds(getDoc(doc(as('alice'), 'slackJobs/j1')));
+  await assertFails(getDoc(doc(as('alice'), 'slackJobs/j4')));
+  await assertFails(setDoc(doc(as('alice'), 'slackLinks/alice'), { slackId: 'U1', status: 'ok' }));
+  await assertSucceeds(getDoc(doc(as('alice'), 'slackLinks/alice')));
+  await assertFails(getDoc(doc(as('alice'), 'slackLinks/bob')));
+  await assertSucceeds(getDoc(doc(as('alice'), 'slackStatus/state')));
+  await assertFails(setDoc(doc(as('carol'), 'slackStatus/state'), { ok: true }));
+  await assertSucceeds(setDoc(doc(as('alice'), 'memberPrefs/alice'), { notify: 'slack' }, { merge: true }));
+});
