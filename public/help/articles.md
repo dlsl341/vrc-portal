@@ -100,7 +100,7 @@ There's **nothing extra to log** – the results you log (and Concept2 workouts)
 ## fleet | Boats, rigging and boats away | all | fleet
 - **Fleet ▾ Boats** shows every boat with its status, seats and rigs. **Blue** rig chips are sculling (1x, 2x, 4x…), **amber** are sweep (2-, 4+, 8+…); the tag shows how it's rigged right now. Filter by status or Sculling / Sweep.
 - **📅 Boats away** shows which boats are going to regattas over the next 12 weeks. Boats away can't be booked – if you'd already booked one you'll get an email asking you to pick another.
-- Each boat card shows a **photo** of that kind of boat (for example a Fluid Design double or a Hudson eight). If the photo is of the model in general, the boat page says "Typical …". Boats without a photo show a drawn outline of their rig, with a rigger on each side for sculling and one side per seat for sweep.
+- A boat's page (tap the boat) shows a **photo** of that kind of boat (for example a Fluid Design double or a Hudson eight). If the photo is of the model in general, it says "Typical …". Boats without a photo show a drawn outline of their rig, with a rigger on each side for sculling and one side per seat for sweep.
 
 ## damage | Reporting damage | all | issues
 Something broken? **Fleet ▾ Issues → Report damage**:

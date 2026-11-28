@@ -131,8 +131,8 @@ language, and keep the "propose → preview link → merge" workflow.
 - **Boat photos** (Fleet → admin "📷 Boat photos"): boats have `manufacturer` (shown as **Make**) + optional `model`, `photo`
   (own photo URL), `photoCredit`. Shared photos in `boatModels/{bmKey(make,model,seats)}` {make, model, seats, photo, credit}
   (key = slugs `make_model|any_seats`; admins write). `boatPhoto(b)`: own photo → make+model+seats → make+seats (any model)
-  → none, then `boatOutline(rig,seats)` draws an original top-view SVG (riggers per seat, cox circle for +). Cards
-  `.bph` 104 px, drawer `.bph.big`. Never scrape builder images – admins upload their own / permitted ones.
+  → none, then `boatOutline(rig,seats)` draws an original top-view SVG (riggers per seat, cox circle for +). Shown only in
+  the boat drawer (`.bph.big`) – the user preferred Fleet cards without pictures. Never scrape builder images – admins upload their own / permitted ones.
 - **Developer feedback** (`#feedback`, top nav "Feedback" + ☰ Club ▸ "Developer feedback", `[data-fb]`): members report
   🐞 bugs / 💡 feature requests / 💬 feedback (`feedback/{id}`: type, page (prefilled from `S.prevView`), title, details,
   steps, expected, photos (≤3 via `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status
