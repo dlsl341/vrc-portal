@@ -433,5 +433,5 @@ test('coaches change bookings only in the programs they coach', async () => {
   await assertFails(updateDoc(doc(as('dan'), 'bookings/n1'), { boatId: 'b9' }));               // Novice: not his program
   await assertFails(deleteDoc(doc(as('dan'), 'bookings/n1')));
   await assertFails(setDoc(doc(as('dan'), 'bookings/new2'), booking({ sessionId: 's2', createdBy: 'dan' })));
-  await assertFails(updateDoc(doc(as('bob'), 'bookings/k1'), { boatId: 'b9' }));               // a member who isn't the booker
+  await assertFails(updateDoc(doc(as('bob'), 'bookings/k1'), { boatId: 'b7' }));               // a member who isn't the booker
 });
