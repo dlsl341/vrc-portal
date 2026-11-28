@@ -300,6 +300,14 @@ test('feedback: members post their own, +1 only for themselves, edit only while 
   await assertSucceeds(getDoc(doc(as('alice'), 'appSettings/features')));
 });
 
+test('boat model photos: admins write, members read', async () => {
+  const m = { make: 'Hudson', model: '', seats: 8, photo: 'https://x/p.jpg', credit: '' };
+  await assertSucceeds(setDoc(doc(as('carol'), 'boatModels/hudson_any_8'), m));
+  await assertFails(setDoc(doc(as('alice'), 'boatModels/fluid-design_any_2'), { ...m, make: 'Fluid Design', seats: 2 }));
+  await assertSucceeds(getDoc(doc(as('alice'), 'boatModels/hudson_any_8')));
+  await assertFails(deleteDoc(doc(as('alice'), 'boatModels/hudson_any_8')));
+});
+
 // ---- club challenges
 test('challenges: coaches/admins build them, members only join or leave themselves', async () => {
   const c = { title: 'Erg to Hawaii', kind: 'team', metric: 'km', goal: 4330, start: '2026-12-01', end: '2027-01-31', participants: {} };

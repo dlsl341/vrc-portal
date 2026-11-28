@@ -100,6 +100,7 @@ There's **nothing extra to log** – the results you log (and Concept2 workouts)
 ## fleet | Boats, rigging and boats away | all | fleet
 - **Fleet ▾ Boats** shows every boat with its status, seats and rigs. **Blue** rig chips are sculling (1x, 2x, 4x…), **amber** are sweep (2-, 4+, 8+…); the tag shows how it's rigged right now. Filter by status or Sculling / Sweep.
 - **📅 Boats away** shows which boats are going to regattas over the next 12 weeks. Boats away can't be booked – if you'd already booked one you'll get an email asking you to pick another.
+- Each boat card shows a **photo** of that kind of boat (for example a Fluid Design double or a Hudson eight). If the photo is of the model in general, the boat page says "Typical …". Boats without a photo show a drawn outline of their rig, with a rigger on each side for sculling and one side per seat for sweep.
 
 ## damage | Reporting damage | all | issues
 Something broken? **Fleet ▾ Issues → Report damage**:
@@ -208,6 +209,12 @@ Members can only book programs they're registered in. **Admin page → Program r
 
 ## admin-programs | Programs, sessions and erg blocks | admin | manage
 **Programs ▾ Weekly schedule → Manage programs** to add or edit programs (colour, how many days ahead sign-ups open, boat required, PCOC) and their weekly sessions (day, time, type, capacity, who's eligible, coach). Use **Edit this date** to change one date's coach or capacity. Erg sessions have **erg blocks** (e.g. `Masters 1-12; Intermediate 13-17; Para 18 only`) and the time they open to everyone.
+
+## admin-boat-photos | Boat photos | admin | fleet
+- On **Fleet ▾ Boats**, **📷 Boat photos** lists every make, model and size in the fleet. Use **📷 Add photo** on a row to give all those boats one shared photo, e.g. all Hudson eights. Add a credit line if the photo comes from the builder.
+- Boats with no make are listed underneath. Type the make (and the model if you know it), then **Save makes**. You can also do this under **Edit** on a boat.
+- On a boat's page, **📷 Photo of this boat** gives that one boat its own photo, which replaces the shared one.
+- Use the club's own photos, or a builder's picture you have permission to use. Many builders say yes if you ask. The portal won't copy photos from websites for you.
 
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.

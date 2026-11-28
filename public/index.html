@@ -133,6 +133,15 @@ label.tog{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:13
 .boat .meta{color:var(--ink2);font-size:12.5px;margin-top:8px;display:flex;gap:12px;flex-wrap:wrap}
 .boat .foot{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .boat.retired{opacity:.62}
+.bph{margin:-14px -15px 10px;height:104px;background:#eef2f3;border-radius:var(--r) var(--r) 0 0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.bph img{width:100%;height:100%;object-fit:cover;display:block}
+.bph svg{width:92%;height:auto}
+.bph.big{margin:0 0 6px;height:190px;border-radius:10px}
+.bph.big svg{width:86%}
+.bcredit{font-size:11.5px;color:var(--ink2);margin-bottom:8px}
+.bmrow{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#e5e9ea)}
+.bmrow .bph{margin:0;height:52px;border-radius:6px}
+.bmrow .bph svg{width:96%}
 .boat .flag{position:absolute;top:-6px;right:-6px;background:var(--bad);color:#fff;border-radius:10px;font-size:11px;font-weight:600;padding:1px 7px}
 .rig{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--off-l);color:var(--ink2);letter-spacing:.02em}
 .rig.cur{background:var(--navy);color:#fff}
@@ -494,6 +503,25 @@ const rigLabel=r=>r?`${r} · ${rigStyle(r)==='scull'?'Sculling':'Sweep'}`:'';
 const rigTitle=r=>`${RIG_NAMES[r]||r} – ${rigStyle(r)==='scull'?'sculling (two oars each)':'sweep (one oar each)'}`;
 function styleTag(r){const st=rigStyle(r);return st?`<span class="rs rs-${st}" title="${esc(rigTitle(r))}">${st==='scull'?'Sculling':'Sweep'}</span>`:''}
 function boatStyles(b){return [...new Set((b.rigs||[]).map(rigStyle))]}
+/* ---------- boat photos: per boat, shared per make + model + class, else a drawn outline ---------- */
+const bmKey=(make,model,seats)=>{const sl=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return sl(make)?`${sl(make)}_${sl(model)||'any'}_${+seats||0}`:''};
+const clsName=n=>({1:'single',2:'double / pair',4:'quad / four',8:'eight'})[+n]||n+'-seat';
+function boatPhoto(b){if(!b)return null;if(b.photo)return {url:b.photo,credit:b.photoCredit||'',scope:'boat'};
+  const M=S.bmodels||{},k1=bmKey(b.manufacturer,b.model,b.seats),k2=bmKey(b.manufacturer,'',b.seats);
+  const m=(k1&&M[k1]&&M[k1].photo&&M[k1])||(b.model&&k2&&M[k2]&&M[k2].photo&&M[k2]);
+  return m?{url:m.photo,credit:m.credit||'',scope:'model',key:k1&&M[k1]&&M[k1].photo?k1:k2,label:[m.make,m.model].filter(Boolean).join(' ')}:null}
+/* original top-view outline of a shell: riggers per seat (both sides sculling, alternating sweep), cox seat for + rigs */
+function boatOutline(rig,seats){const n=+seats||+String(rig||'1')[0]||1,scull=/x/i.test(rig||'x'),cox=/\+/.test(rig||'');
+  const W=400,H=90,cy=45,L=30,R=370,hw=n===1?7:n===2?8.5:n===4?10:11.5,len=R-L;
+  const hull=`M${L} ${cy} C ${L+len*.18} ${cy-hw} ${L+len*.32} ${cy-hw} ${W/2} ${cy-hw} C ${R-len*.32} ${cy-hw} ${R-len*.18} ${cy-hw} ${R} ${cy} C ${R-len*.18} ${cy+hw} ${R-len*.32} ${cy+hw} ${W/2} ${cy+hw} C ${L+len*.32} ${cy+hw} ${L+len*.18} ${cy+hw} ${L} ${cy} Z`;
+  const span=len*(n===1?.22:n===2?.34:n===4?.5:.62),x0=W/2-span/2-(cox?12:0),step=n>1?span/(n-1):0;let g='';
+  for(let i=0;i<n;i++){const x=n>1?x0+i*step:W/2;const sides=scull?[-1,1]:[i%2?1:-1];
+    g+=`<rect x="${x-5}" y="${cy-3}" width="10" height="6" rx="2" fill="#9aa6a9"/>`;
+    sides.forEach(sd=>{g+=`<path d="M${x-6} ${cy+sd*hw*.8} L${x} ${cy+sd*(hw+19)} L${x+6} ${cy+sd*hw*.8}" fill="none" stroke="#6f7c80" stroke-width="2" stroke-linejoin="round"/><circle cx="${x}" cy="${cy+sd*(hw+19)}" r="2.6" fill="#6f7c80"/>`})}
+  if(cox)g+=`<circle cx="${x0+(n-1)*step+26}" cy="${cy}" r="4.5" fill="none" stroke="#6f7c80" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Outline of a ${esc(rig||'')} shell"><path d="${hull}" fill="#fff" stroke="#231f20" stroke-width="2"/><line x1="${L+8}" y1="${cy}" x2="${L+len*.16}" y2="${cy}" stroke="#ea3c42" stroke-width="2"/>${g}</svg>`}
+function boatPic(b,big){const p=boatPhoto(b);return `<div class="bph${big?' big':''}">${p?`<img src="${esc(p.url)}" alt="${esc((b.name||'Boat')+' photo')}" loading="lazy">`:boatOutline(b.currentRig,b.seats)}</div>`}
+async function pickOnePhoto(){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>res(i.files[0]||null);i.click()})}
 function rigChips(b){return (b.rigs||[]).map(r=>`<span class="rig rg-${rigStyle(r)} ${r===b.currentRig?'cur':''}" title="${esc((r===b.currentRig?'Current rig: ':'Can be rigged as: ')+rigTitle(r))}">${esc(r)}</span>`).join('')+styleTag(b.currentRig)}
 function pill(st){return `<span class="pill s-${esc(st)}">${esc(STATUS[st]||st)}</span>`}
 
@@ -538,7 +566,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('feeRules','feeRules',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin)sub('mailLog','mailLog',true);sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('feeRules','feeRules',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin)sub('mailLog','mailLog',true);sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -619,7 +647,7 @@ function filteredBoats(){
     if(S.cls!=='all'&&String(b.seats)!==S.cls)return false;
     if(S.rstyle&&S.rstyle!=='all'&&S.rstyle!==rigStyle(b.currentRig))return false;
     if(S.prog!=='all'&&b.maintenanceProgram!==S.prog)return false;
-    if(q&&!(`${b.name} ${(b.rigs||[]).join(' ')} ${b.manufacturer||''} ${b.maintenanceProgram||''}`.toLowerCase().includes(q)))return false;
+    if(q&&!(`${b.name} ${(b.rigs||[]).join(' ')} ${b.manufacturer||''} ${b.model||''} ${b.maintenanceProgram||''}`.toLowerCase().includes(q)))return false;
     return true;
   }).sort((a,b)=>(a[1].seats-b[1].seats)||((a[1].weight?.kgMax||0)-(b[1].weight?.kgMax||0))||a[1].name.localeCompare(b[1].name));
 }
@@ -652,7 +680,7 @@ function viewFleet(){
     <div class="chips">${[['all','Sculling & sweep'],['scull','Sculling'],['sweep','Sweep']].map(([k,l])=>`<button class="chip ${(S.rstyle||'all')===k?'on':''}" data-rstyle="${k}" title="${k==='all'?'':'By how each boat is rigged right now'}">${l}</button>`).join('')}</div>
     <select class="f" id="fProg"><option value="all">Any program</option>${progs.map(p=>`<option ${S.prog===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
     <div class="chips">${[['grid','Cards'],['list','List']].map(([k,l])=>`<button class="chip ${S.layout===k?'on':''}" data-layout="${k}">${l}</button>`).join('')}</div>
-    ${canAdmin()?`<button class="btn pri" id="addBoat">+ Add boat</button>`:''}
+    ${canAdmin()?`<button class="btn" id="boatPhotos">📷 Boat photos</button><button class="btn pri" id="addBoat">+ Add boat</button>`:''}
   </div>
   ${body}`;
 }
@@ -660,6 +688,7 @@ function card(id,b){
   const oi=boatOpenIssues(id);const unsafe=oi.some(([,i])=>i.severity==='unsafe');
   const lm=lastMaint(id);
   return `<div class="boat ${b.status==='retired'?'retired':''}" data-boat="${esc(id)}">
+    ${boatPic(b)}
     ${oi.length?`<span class="flag" title="Open issues">${oi.length}</span>`:''}
     <div class="top"><h3>${esc(b.name)}</h3>${pill(b.status)}</div>
     ${awayTag(id)}
@@ -700,6 +729,7 @@ function bindMain(){
   const fs=$('#fStatus');if(fs)fs.onchange=()=>{S.status=fs.value;render()};
   const fp=$('#fProg');if(fp)fp.onchange=()=>{S.prog=fp.value;render()};
   const ab=$('#addBoat');if(ab)ab.onclick=()=>boatForm(null);
+  const bp=$('#boatPhotos');if(bp)bp.onclick=()=>boatPhotosLib();
   const ra=$('#reportAny');if(ra)ra.onclick=()=>issueForm(null);
   const la=$('#logAny');if(la)la.onclick=()=>maintForm(null);
   if(S.view==='maintenance')bindMaintJobs($('#main'));
@@ -726,6 +756,8 @@ function renderDrawer(){
     <div style="margin-top:8px;display:flex;gap:5px">${rigChips(b)}</div>
   </div>
   <div class="db">
+    ${boatPic(b,true)}${(p=>p?`<div class="bcredit">${p.scope==='model'?`Typical ${esc(p.label)} ${esc(clsName(b.seats))} – not necessarily this boat`:'Photo of this boat'}${p.credit?' · '+esc(p.credit):''}</div>`:`<div class="bcredit">Outline of a ${esc(b.currentRig||'')}${canAdmin()?' – add a photo below':''}</div>`)(boatPhoto(b))}
+    ${canAdmin()?`<div class="actions" style="margin:0 0 14px">${b.photo?`<button class="btn sm" id="dPhRm">Remove this boat’s photo</button>`:`<button class="btn sm" id="dPh">📷 Photo of this boat</button>`}${b.manufacturer?`<button class="btn sm" id="dPhM">📷 ${(S.bmodels||{})[bmKey(b.manufacturer,b.model,b.seats)]?.photo?'Change':'Set'} photo for every ${esc([b.manufacturer,b.model].filter(Boolean).join(' '))} ${esc(clsName(b.seats))}</button>`:`<span class="muted" style="font-size:12px;align-self:center">Add the make under Edit to share one photo across the same model.</span>`}</div>`:''}
     ${unsafe&&b.status==='available'?`<div class="callout bad">A member has reported this boat as <b>unsafe</b>. ${canAdmin()?'Review the issue below and set the status to Do Not Row if needed.':'Please choose another boat until an admin reviews it.'}</div>`:''}
     ${b.status!=='available'&&b.statusNote?`<div class="callout">${esc(b.statusNote)}</div>`:''}
     ${b.source&&/confirm/i.test(b.source)?`<div class="callout">${esc(b.source)}</div>`:''}
@@ -735,7 +767,8 @@ function renderDrawer(){
         <dt>Current rig</dt><dd>${esc(b.currentRig||'—')} ${styleTag(b.currentRig)}${(b.rigs||[]).length>1?` <span class="muted">(also ${esc(b.rigs.filter(r=>r!==b.currentRig).map(rigLabel).join(', '))})</span>`:''}</dd>
         <dt>Crew weight</dt><dd>${wtText(b.weight)}<span class="muted">${b.weight?' avg per rower':''}</span></dd>
         <dt>Maintained by</dt><dd>${esc(b.maintenanceProgram||'Unassigned')}</dd>
-        <dt>Manufacturer</dt><dd>${esc(b.manufacturer||'—')}</dd>
+        <dt>Make</dt><dd>${esc(b.manufacturer||'—')}</dd>
+        ${b.model?`<dt>Model</dt><dd>${esc(b.model)}</dd>`:''}
         <dt>Year</dt><dd>${esc(b.year||'—')}</dd>
         <dt>Serial / hull #</dt><dd>${esc(b.serial||'—')}</dd>
         ${b.status==='retired'?`<dt>Retired</dt><dd>${fmtDate(b.retiredAt)}${b.retiredReason?' – '+esc(b.retiredReason):''}</dd>`:''}
@@ -766,6 +799,8 @@ function renderDrawer(){
   $('#dx').onclick=closeBoat;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
   on('#dReport',()=>issueForm(id));on('#dLog',()=>maintForm(id));on('#dEdit',()=>boatForm(id));
+  on('#dPh',()=>setBoatPhoto(id));on('#dPhRm',()=>guarded(async()=>{await S.db.doc('boats/'+id).update({photo:null,photoCredit:'',updatedAt:nowIso()});await logEvent(id,'edit','Removed boat photo')},'Photo removed'));
+  on('#dPhM',()=>modelPhotoForm(bmKey(b.manufacturer,b.model,b.seats),{make:b.manufacturer,model:b.model||'',seats:b.seats}));
   on('#dStatus',()=>statusForm(id));on('#dRetire',()=>retireForm(id));
   on('#dRestore',async()=>{await guarded(async()=>{await S.db.doc('boats/'+id).update({status:'available',retiredAt:null,retiredReason:'',updatedAt:nowIso()});await logEvent(id,'status','Returned to fleet (Available)')},'Returned to fleet')});
   d.querySelectorAll('[data-resolve]').forEach(el=>el.onclick=()=>resolveForm(el.dataset.resolve));
@@ -793,6 +828,43 @@ function wireForm(onSubmit){
 
 function slugify(s){return (s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'boat').slice(0,60)}
 
+const bmMakes=()=>[...new Set([...Object.values(S.boats).map(b=>(b.manufacturer||'').trim()),...Object.values(S.bmodels||{}).map(m=>m.make)].filter(Boolean))].sort((a,c)=>a.localeCompare(c));
+const PHOTO_NOTE='Use the club’s own photo, or a maker’s image you have permission to use (many builders allow it for clubs – ask them).';
+async function setBoatPhoto(id){const f=await pickOnePhoto();if(!f)return;toast('Uploading…');
+  await guarded(async()=>{const [u]=await uploadPhotos([f]);await S.db.doc('boats/'+id).update({photo:u,updatedAt:nowIso()});await logEvent(id,'edit','Added a boat photo')},'Photo added')}
+function modelPhotoForm(key,m){if(!key)return;const cur=(S.bmodels||{})[key]||{};const n=Object.values(S.boats).filter(b=>bmKey(b.manufacturer,b.model,b.seats)===key||(!cur.model&&!m.model&&bmKey(b.manufacturer,'',b.seats)===key)).length;
+  let file=null;
+  openModal(`<h3>Photo for every ${esc([m.make,m.model].filter(Boolean).join(' '))} ${esc(clsName(m.seats))}</h3>
+  <p class="muted" style="margin:-4px 0 12px">Shown on ${n} boat${n===1?'':'s'}${m.model?'':' (and on any model of this make and size without its own photo)'}. A boat with its own photo keeps it.</p>
+  <form id="mform"><div class="fg">
+    <div class="fld full"><label>Photo</label><div id="bmPrev">${cur.photo?`<div class="bph big"><img src="${esc(cur.photo)}" alt=""></div>`:boatPic({currentRig:(m.seats==1?'1x':m.seats+'x'),seats:m.seats},true)}</div><label class="btn sm" style="margin-top:6px"><input type="file" accept="image/*" id="bmFile" hidden>📷 ${cur.photo?'Replace photo':'Choose photo'}</label><div class="hint">${PHOTO_NOTE}</div></div>
+    ${fld('Credit / permission',`<input name="credit" value="${esc(cur.credit||'')}" placeholder="e.g. Photo: Hudson Boatworks, used with permission">`,'full','Shown under the photo')}
+  </div>${formFoot('Save')}</form>${cur.photo?`<div style="margin-top:-6px"><button class="btn sm dan" id="bmDel">Remove shared photo</button></div>`:''}`,()=>{
+    $('#bmFile').onchange=e=>{file=e.target.files[0]||null;if(file)$('#bmPrev').innerHTML=`<div class="bph big"><img src="${URL.createObjectURL(file)}" alt=""></div>`};
+    const d=$('#bmDel');if(d)d.onclick=()=>guarded(async()=>{await S.db.doc('boatModels/'+key).delete();closeModal()},'Shared photo removed');
+    wireForm({validate:()=>!file&&!cur.photo?'Choose a photo first.':null,msg:'Photo saved',
+      save:async fd=>{if(file)$('#mSave').textContent='Uploading…';const url=file?(await uploadPhotos([file]))[0]:cur.photo;
+        await S.db.doc('boatModels/'+key).set({make:m.make.trim(),model:(m.model||'').trim(),seats:+m.seats,photo:url,credit:(fd.credit||'').trim(),by:S.me||null,at:nowIso()})}})})}
+function boatPhotosLib(){
+  const boats=Object.entries(S.boats).filter(([,b])=>b.status!=='retired');const M=S.bmodels||{};const groups={};
+  boats.forEach(([id,b])=>{const k=bmKey(b.manufacturer,b.model,b.seats);if(!k)return;(groups[k]=groups[k]||{make:b.manufacturer.trim(),model:(b.model||'').trim(),seats:b.seats,ids:[]}).ids.push(id)});
+  Object.entries(M).forEach(([k,m])=>{if(!groups[k])groups[k]={make:m.make,model:m.model,seats:m.seats,ids:[]}});
+  const rows=Object.entries(groups).sort((a,c)=>a[1].make.localeCompare(c[1].make)||a[1].seats-c[1].seats||a[1].model.localeCompare(c[1].model));
+  const none=boats.filter(([,b])=>!(b.manufacturer||'').trim()).sort((a,c)=>a[1].seats-c[1].seats||a[1].name.localeCompare(c[1].name));
+  const own=boats.filter(([,b])=>b.photo).length;
+  openModal(`<h3>Boat photos</h3><p class="muted" style="margin:-4px 0 10px">One photo per make, model and size shows on every matching boat – e.g. all Fluid Design doubles or all Hudson eights. Boats without a photo show a drawn outline of their rig. ${own?`${own} boat${own===1?' has':'s have'} its own photo (set from the boat).`:''}</p>
+  <div class="callout" style="margin-bottom:10px">${PHOTO_NOTE} The portal doesn’t copy pictures from builders’ websites.</div>
+  ${rows.length?rows.map(([k,g])=>{const m=M[k];return `<div class="bmrow"><div class="bph">${m&&m.photo?`<img src="${esc(m.photo)}" alt="">`:boatOutline(g.seats==1?'1x':g.seats+(g.seats==8?'+':'x'),g.seats)}</div>
+    <div><b>${esc([g.make,g.model].filter(Boolean).join(' '))}</b> <span class="muted">· ${esc(clsName(g.seats))}</span><div class="muted" style="font-size:12px">${g.ids.length?esc(g.ids.map(i=>S.boats[i].name).join(', ')):'No boats in the fleet yet'}${m&&m.credit?' · '+esc(m.credit):''}</div></div>
+    <button class="btn sm" data-bm="${esc(k)}">${m&&m.photo?'Change':'📷 Add photo'}</button></div>`}).join(''):'<div class="banner">No boat has a make yet – fill them in below.</div>'}
+  ${none.length?`<h4 style="margin:18px 0 6px">Boats with no make yet <span class="muted" style="font-family:Inter;font-size:12px">${none.length}</span></h4><p class="muted" style="margin:0 0 8px;font-size:13px">Type the make (and model, if you know it), then Save.</p>
+  <form id="mform"><table class="t"><tbody>${none.map(([id,b])=>`<tr><td class="name">${esc(b.name)} <span class="muted">${esc(b.currentRig||'')}</span></td><td><input name="mk_${esc(id)}" list="bmMakes2" placeholder="Make" style="width:100%"></td><td><input name="md_${esc(id)}" placeholder="Model" style="width:100%"></td></tr>`).join('')}</tbody></table><datalist id="bmMakes2">${bmMakes().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>${formFoot('Save makes')}</form>`:`<div class="mfoot"><button class="btn" id="mCancel">Close</button></div>`}`,()=>{
+    document.querySelectorAll('[data-bm]').forEach(el=>el.onclick=()=>{const g=groups[el.dataset.bm];modelPhotoForm(el.dataset.bm,g)});
+    if(!none.length){$('#mCancel').onclick=closeModal;return}
+    wireForm({msg:'Makes saved',validate:fd=>none.some(([id])=>(fd['mk_'+id]||'').trim())?null:'Type at least one make.',
+      save:async fd=>{for(const [id] of none){const mk=(fd['mk_'+id]||'').trim();if(!mk)continue;const md=(fd['md_'+id]||'').trim();
+        await S.db.doc('boats/'+id).update({manufacturer:mk,model:md,updatedAt:nowIso()});await logEvent(id,'edit',`Make set to ${[mk,md].filter(Boolean).join(' ')}`)}},
+      after:()=>boatPhotosLib()})})}
 function boatForm(id){
   const b=id?S.boats[id]:{rigs:[],currentRig:'',ownership:'club',weight:{}};
   const w=b.weight||{};
@@ -804,7 +876,8 @@ function boatForm(id){
     ${fld('Min crew weight (lb)',`<input name="lbsMin" type="number" min="50" max="350" value="${esc(w.lbsMin||'')}">`,'','Optional – leave blank for a max only')}
     ${fld('Max crew weight (lb)',`<input name="lbsMax" type="number" min="50" max="350" value="${esc(w.lbsMax||'')}">`,'','kg is calculated automatically')}
     ${fld('Maintenance program',`<select name="maintenanceProgram"><option value="">Unassigned</option>${PROGRAMS.map(p=>`<option ${b.maintenanceProgram===p?'selected':''}>${p}</option>`).join('')}</select>`)}
-    ${fld('Manufacturer',`<input name="manufacturer" value="${esc(b.manufacturer||'')}" placeholder="e.g. Empacher, Hudson">`)}
+    ${fld('Make (builder)',`<input name="manufacturer" list="bmMakes" value="${esc(b.manufacturer||'')}" placeholder="e.g. Fluid Design, Hudson, Empacher">`,'','Boats with the same make, model and size share one photo')}
+    ${fld('Model',`<input name="model" value="${esc(b.model||'')}" placeholder="optional – e.g. Dragonfly">`)}<datalist id="bmMakes">${bmMakes().map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
     ${fld('Year built',`<input name="year" type="number" min="1950" max="2100" value="${esc(b.year||'')}">`)}
     ${fld('Serial / hull #',`<input name="serial" value="${esc(b.serial||'')}">`)}
     ${fld('Notes',`<textarea name="notes">${esc(b.notes||'')}</textarea>`,'full')}
@@ -821,7 +894,7 @@ function boatForm(id){
         const lmin=fd.lbsMin?+fd.lbsMin:null,lmax=fd.lbsMax?+fd.lbsMax:null;
         const weight=lmax?{lbsMax:lmax,kgMax:Math.round(lmax/2.2046),...(lmin?{lbsMin:lmin,kgMin:Math.round(lmin/2.2046)}:{})}:null;
         const data={name:fd.name.trim(),rigs:fd._rigs,currentRig:fd.currentRig||fd._rigs[0],seats:+fd._rigs[0][0],ownership:fd.ownership,weight,
-          maintenanceProgram:fd.maintenanceProgram,manufacturer:fd.manufacturer.trim(),year:fd.year?+fd.year:null,serial:fd.serial.trim(),notes:fd.notes.trim(),updatedAt:nowIso()};
+          maintenanceProgram:fd.maintenanceProgram,manufacturer:fd.manufacturer.trim(),model:(fd.model||'').trim(),year:fd.year?+fd.year:null,serial:fd.serial.trim(),notes:fd.notes.trim(),updatedAt:nowIso()};
         if(id){
           const changes=[];if(data.name!==b.name)changes.push(`renamed from “${b.name}”`);if(data.currentRig!==b.currentRig)changes.push(`re-rigged ${b.currentRig} → ${data.currentRig}`);
           if(b.source&&/confirm/i.test(b.source))data.source='Confirmed by admin';
