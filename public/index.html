@@ -758,6 +758,19 @@ const canMarkTeam=t=>canAdmin()||(!!myMemberId()&&((t.crew||[]).includes(myMembe
 const nextRound=tid=>{const c=mCfg();return c?(c.rounds||[]).find(r=>!mDone(tid,r.id))||null:null};
 const overdueTeams=()=>{const c=mCfg();if(!c)return [];return mTeams().filter(([id])=>(c.rounds||[]).some(r=>mStatus(r,id)==='overdue'))};
 const canParts=()=>canAdmin()||hasRole('inventory');
+/* sign-ups: each team has spots (≈3 per pair of singles or a double, 6 per four, 12 per eight) */
+const defSpots=t=>{if(t.programOwned)return 0;if(t.spots)return +t.spots;const s=teamBoats(t).reduce((m,b)=>Math.max(m,+b.seats||0),0);return s>=8?12:s>=4?6:s>=1?3:6};
+const openSpots=t=>t.programOwned?0:Math.max(0,defSpots(t)-(t.crew||[]).length);
+const signupOpen=()=>!!(mCfg()||{}).signupOpen;
+const progOwnedProg=p=>/novice|junior/i.test(p||'');
+const onAnyTeam=mid=>mTeams().some(([,t])=>(t.crew||[]).includes(mid));
+const needsTeam=mid=>{const m=S.members[mid];if(!m||m.status==='inactive')return false;const P=(m.programs||[]);return P.length>0&&!P.every(progOwnedProg)&&!onAnyTeam(mid)};
+const canJoinTeam=t=>{const me=myMemberId();return !!me&&canMember()&&signupOpen()&&!t.programOwned&&!(t.crew||[]).includes(me)&&openSpots(t)>0};
+const boatsWithoutTeam=()=>{const c=new Set(mTeams().flatMap(([,t])=>t.boatIds||[]));return Object.entries(S.boats).filter(([id,b])=>b.status!=='retired'&&b.ownership!=='private'&&!c.has(id))};
+async function joinTeam(id){const t=S.mteams[id],me=myMemberId();if(!t||!me)return;
+  if(await guarded(()=>S.db.doc('maintTeams/'+id).update({crew:[...(t.crew||[]),me],updatedAt:nowIso()}),`You’re on the ${t.label} team`))S.mtFilter='mine'}
+function leaveTeam(id){const t=S.mteams[id],me=myMemberId();if(!t||!me)return;
+  openModal(`<h3>Leave this maintenance team?</h3><p>${esc(t.label)}. ${signupOpen()?'You can join another team with open spots afterwards.':'Sign-ups are closed, so ask an admin if you want to join another team.'}</p><form id="mform">${formFoot('Leave team',true)}</form>`,()=>wireForm({msg:'You’ve left the team',save:()=>S.db.doc('maintTeams/'+id).update({crew:(t.crew||[]).filter(x=>x!==me),updatedAt:nowIso()})}))}
 function ensurePartsSub(){if(S._partsSub||!S.db||S.guest)return;
   if(canParts()){S._partsSub=2;sub('partsRequests','parts',true)}
   else if(S.me&&myMemberId()){S._partsSub=1;S.db.collection('partsRequests').where('by','==',S.me).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S.parts=o;render()},()=>{})}}
@@ -768,36 +781,45 @@ function roundCell(r,id,t,i){const st=mStatus(r,id),d=mDone(id,r.id),can=canMark
   return `<td class="mrc ${st}" ${can||d?`data-mdone="${esc(id)}|${esc(r.id)}" role="button" tabindex="0"`:''} title="${esc(d?(d.notes||'Done'):'Round '+(i+1)+' – due '+fmtDate(r.due))}">${txt||(can?'<span class="muted">+</span>':'')}${d&&d.notes?' <span class="mnote">✎</span>':''}</td>`}
 function maintTeamsHtml(){
   ensurePartsSub();
+  if(canAdmin()&&!S.va&&!S._spotsFix&&mTeams().length){S._spotsFix=1;mTeams().filter(([,t])=>t.spots==null&&!t.programOwned).forEach(([id,t])=>S.db.doc('maintTeams/'+id).update({spots:defSpots(t)}).catch(()=>{}))}
   const c=mCfg(),teams=mTeams();
   if(!c||!teams.length)return canAdmin()?`<div class="banner" style="margin-bottom:22px"><h3>Maintenance teams</h3>Bring in this season's maintenance roster: copy the table from your spreadsheet (from the header row with “Crew” and the “Due …” dates down to the last team) and paste it here. Boats and members are matched automatically, and you can check the matches before anything is saved.<div class="actions" style="margin-top:12px"><button class="btn pri" id="mtPaste">📋 Paste the roster</button><button class="btn" id="mtRounds">Rounds & guidelines</button></div></div>`:'';
   const rounds=c.rounds||[],mine=myMaintTeams(),f=S.mtFilter||'all',me=myMemberId();
   const progs=[...new Set(teams.map(([,t])=>t.program).filter(Boolean))];
-  let L=teams;if(f==='mine')L=mine;else if(f==='overdue')L=overdueTeams();else if(f.startsWith('p:'))L=teams.filter(([,t])=>t.program===f.slice(2));
+  let L=teams;if(f==='mine')L=mine;else if(f==='overdue')L=overdueTeams();else if(f==='open')L=teams.filter(([,t])=>openSpots(t)>0);else if(f.startsWith('p:'))L=teams.filter(([,t])=>t.program===f.slice(2));
   const od=overdueTeams();
   const parts=Object.entries(S.parts||{}).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at)));
   const openParts=parts.filter(([,p])=>p.status!=='done');
   return `<section class="mteams">
-  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0;font-size:19px">Maintenance teams · ${esc(c.season||'')}</h3><p class="muted" style="margin:4px 0 0">Every boat has a team. Do each round by its due date and mark it done here.</p></div>
-    <div class="actions" style="margin:0">${canMember()?`<button class="btn" id="mtParts">🧰 Request parts</button>`:''}${canAdmin()?`<button class="btn" id="mtCsv">⬇ CSV</button><button class="btn" id="mtRounds">Rounds & guidelines</button><button class="btn" id="mtPaste">📋 Paste roster</button><button class="btn" id="mtAdd">+ Team</button>`:''}</div></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0;font-size:19px">Maintenance teams · ${esc(c.season||'')}</h3><p class="muted" style="margin:4px 0 0">Every boat has a team. Do each round by its due date and mark it done here.${signupOpen()?' <b>Sign-ups are open</b> – join a team with spots.':''}</p></div>
+    <div class="actions" style="margin:0">${canMember()?`<button class="btn" id="mtParts">🧰 Request parts</button>`:''}${canAdmin()?`<button class="btn" id="mtCsv">⬇ CSV</button><button class="btn" id="mtRounds">Rounds & sign-ups</button><button class="btn" id="mtNext">Start next season…</button><button class="btn" id="mtAdd">+ Team</button>`:''}</div></div>
   ${c.guidelines?`<details class="mguide"><summary>Guidelines for maintenance teams</summary><div>${mdLite(c.guidelines)}</div></details>`:''}
   ${canAdmin()&&od.length?`<div class="callout bad" style="margin:10px 0">⚠ <b>${od.length} team${od.length===1?' is':'s are'} overdue</b> – ${od.slice(0,6).map(([,t])=>esc(t.label)).join(', ')}${od.length>6?'…':''}. <a href="#maintenance" data-mtf="overdue">Show them</a></div>`:''}
+  ${me&&!mine.length&&needsTeam(me)&&signupOpen()?`<div class="callout" style="margin:10px 0"><b>You’re not on a maintenance team for ${esc(c.season)} yet.</b> Pick a team with open spots below and tap <b>Join</b>. <a href="#maintenance" data-mtf="open">Show teams with open spots</a></div>`:''}
+  ${canAdmin()?(()=>{const lone=Object.keys(S.members).filter(needsTeam),bw=boatsWithoutTeam();return (lone.length||bw.length)?`<details class="mguide" style="background:#fdf6e3"><summary>${[lone.length?`${lone.length} member${lone.length===1?'':'s'} without a team`:'',bw.length?`${bw.length} boat${bw.length===1?'':'s'} without a team`:''].filter(Boolean).join(' · ')}</summary><div>
+    ${lone.length?`<p style="margin:6px 0">Registered in ${esc([...new Set(lone.flatMap(x=>S.members[x].programs||[]))].join(', '))} and not on a team. ${signupOpen()?'They can join themselves, or':'Sign-ups are closed –'} assign them here:</p><table class="t" style="font-size:13px"><tbody>${lone.sort((a,b)=>mName(a).localeCompare(mName(b))).slice(0,60).map(x=>`<tr><td class="name">${esc(mName(x))} <span class="tag">${esc((S.members[x].programs||[]).join(', '))}</span></td><td><select data-mtassign="${esc(x)}"><option value="">Assign to a team…</option>${teams.filter(([,t])=>!t.programOwned).map(([id,t])=>`<option value="${esc(id)}">${esc(t.label)} · ${openSpots(t)} open</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`:''}
+    ${bw.length?`<p style="margin:10px 0 6px">Club boats not on any team: ${esc(bw.map(([,b])=>b.name).join(', '))}.</p><button class="btn sm" id="mtBoatTeams">Create a team for each</button>`:''}
+  </div></details>`:''})():''}
   ${mine.length?`<div class="mmine">${mine.map(([id,t])=>{const nr=nextRound(id),st=nr?mStatus(nr,id):'done';return `<div class="card mcard ${st}">
     <div class="tag">${t.programOwned?`Your program’s boats · ${esc(t.program)}`:'Your maintenance team'}</div>
     <h4 style="margin:4px 0 6px">${esc(t.label)}</h4>
     <div class="muted" style="font-size:13px">${t.programOwned?'Program boats – coaches mark them done':esc((t.crew||[]).map(x=>x===me?'You':mName(x)).join(', '))}${t.secondRiggers?' · has a second set of riggers':''}</div>
     <div style="margin:10px 0;font-size:14px">${nr?`<b>Round ${rounds.indexOf(nr)+1}</b> due <b>${fmtDate(nr.due)}</b>${st==='overdue'?' <span class="pill s-dnr">Overdue</span>':st==='soon'?' <span class="pill s-repair">Due soon</span>':''}`:'✓ All rounds done this season'}</div>
-    <div class="actions" style="margin:0">${nr?`<button class="btn pri sm" data-mdone="${esc(id)}|${esc(nr.id)}">✓ Mark round ${rounds.indexOf(nr)+1} done</button>`:''}${(t.boatIds||[]).length?`<button class="btn sm" data-mtissue="${esc(t.boatIds[0])}">Report damage</button>`:''}<button class="btn sm" data-mtparts="${esc(id)}">Request parts</button></div>
+    <div class="actions" style="margin:0">${nr?`<button class="btn pri sm" data-mdone="${esc(id)}|${esc(nr.id)}">✓ Mark round ${rounds.indexOf(nr)+1} done</button>`:''}${(t.boatIds||[]).length?`<button class="btn sm" data-mtissue="${esc(t.boatIds[0])}">Report damage</button>`:''}<button class="btn sm" data-mtparts="${esc(id)}">Request parts</button>${!t.programOwned&&(t.crew||[]).includes(me)?`<button class="btn sm" data-mtleave="${esc(id)}">Leave team</button>`:''}</div>
   </div>`}).join('')}</div>`:''}
-  <div class="chips" style="margin:12px 0 8px;flex-wrap:wrap"><button class="chip ${f==='all'?'on':''}" data-mtf="all">All teams</button>${mine.length?`<button class="chip ${f==='mine'?'on':''}" data-mtf="mine">Mine</button>`:''}<button class="chip ${f==='overdue'?'on':''}" data-mtf="overdue">Overdue${od.length?` (${od.length})`:''}</button>${progs.map(p=>`<button class="chip ${f==='p:'+p?'on':''}" data-mtf="p:${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  <div class="chips" style="margin:12px 0 8px;flex-wrap:wrap"><button class="chip ${f==='all'?'on':''}" data-mtf="all">All teams</button>${mine.length?`<button class="chip ${f==='mine'?'on':''}" data-mtf="mine">Mine</button>`:''}${signupOpen()||canAdmin()?`<button class="chip ${f==='open'?'on':''}" data-mtf="open">Open spots (${teams.filter(([,t])=>openSpots(t)>0).length})</button>`:''}<button class="chip ${f==='overdue'?'on':''}" data-mtf="overdue">Overdue${od.length?` (${od.length})`:''}</button>${progs.map(p=>`<button class="chip ${f==='p:'+p?'on':''}" data-mtf="p:${esc(p)}">${esc(p)}</button>`).join('')}</div>
   <div class="mtwrap"><table class="t mgrid"><thead><tr><th>Boat(s)</th><th class="hide-s">Program</th><th class="hide-s">Team</th>${rounds.map((r,i)=>`<th class="mrh">R${i+1}<div>${esc(fmtDate(r.due).replace(/, \d{4}$/,''))}</div></th>`).join('')}</tr></thead>
-  <tbody>${L.length?L.map(([id,t])=>`<tr class="${(t.crew||[]).includes(me)?'me':''}"><td class="name">${canAdmin()?`<a href="#maintenance" data-mtedit="${esc(id)}">${esc(t.label)}</a>`:esc(t.label)}${t.secondRiggers?' <span class="tag" title="Second set of riggers">+ riggers</span>':''}${canAdmin()&&(t.unmatched||[]).length?` <span class="pill s-repair" title="Not matched: ${esc(t.unmatched.join(', '))}">⚠ ${t.unmatched.length} to fix</span>`:''}<div class="muted show-s" style="font-size:12px">${esc(t.programOwned?t.program:(t.crew||[]).map(mName).join(', '))}</div></td><td class="hide-s">${esc(t.program||'')}</td><td class="hide-s" style="font-size:13px">${t.programOwned?`<span class="muted">${esc(t.program)} program</span>`:esc((t.crew||[]).map(mName).join(', '))}</td>${rounds.map((r,i)=>roundCell(r,id,t,i)).join('')}</tr>`).join(''):`<tr><td colspan="${3+rounds.length}" class="muted">No teams here.</td></tr>`}</tbody></table></div>
+  <tbody>${L.length?L.map(([id,t])=>`<tr class="${(t.crew||[]).includes(me)?'me':''}"><td class="name">${canAdmin()?`<a href="#maintenance" data-mtedit="${esc(id)}">${esc(t.label)}</a>`:esc(t.label)}${t.secondRiggers?' <span class="tag" title="Second set of riggers">+ riggers</span>':''}${canAdmin()&&(t.unmatched||[]).length?` <span class="pill s-repair" title="Not matched: ${esc(t.unmatched.join(', '))}">⚠ ${t.unmatched.length} to fix</span>`:''}<div class="muted show-s" style="font-size:12px">${esc(t.programOwned?t.program:(t.crew||[]).map(mName).join(', '))}${!t.programOwned?` · ${openSpots(t)?openSpots(t)+' open':'full'}`:''}</div>${canJoinTeam(t)?`<button class="btn sm pri show-s" style="margin-top:4px" data-mtjoin="${esc(id)}">Join</button>`:''}</td><td class="hide-s">${esc(t.program||'')}</td><td class="hide-s" style="font-size:13px">${t.programOwned?`<span class="muted">${esc(t.program)} program</span>`:esc((t.crew||[]).map(mName).join(', '))}${!t.programOwned?` <span class="muted">· ${openSpots(t)?`${openSpots(t)} of ${defSpots(t)} spots open`:'full'}</span>`:''}${canJoinTeam(t)?` <button class="btn sm pri" data-mtjoin="${esc(id)}">Join</button>`:''}</td>${rounds.map((r,i)=>roundCell(r,id,t,i)).join('')}</tr>`).join(''):`<tr><td colspan="${3+rounds.length}" class="muted">No teams here.</td></tr>`}</tbody></table></div>
   ${parts.length&&(canParts()||parts.some(([,p])=>p.by===S.me))?`<h4 style="margin:22px 0 8px">Parts requests ${openParts.length?`<span class="muted" style="font-family:Inter;font-size:12px">${openParts.length} open</span>`:''}</h4>
   <table class="t"><thead><tr><th>Asked</th><th>For</th><th>Part</th><th class="hide-s">By</th><th>Status</th></tr></thead><tbody>${parts.slice(0,30).map(([pid,p])=>`<tr><td style="white-space:nowrap">${fmtDate(String(p.at).slice(0,10))}</td><td>${esc(p.boatId?(S.boats[p.boatId]||{}).name||'—':p.equipment||'General')}</td><td><b>${esc((p.qty?p.qty+' × ':'')+p.item)}</b>${p.urgency==='now'?' <span class="pill s-dnr">Boat can’t be used</span>':p.urgency==='soon'?' <span class="pill s-repair">Soon</span>':''}${p.notes?`<div class="muted" style="font-size:12px">${esc(p.notes)}</div>`:''}</td><td class="hide-s">${esc(mName(p.memberId))}</td><td>${canParts()?`<select data-partst="${esc(pid)}">${['open','ordered','done'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${{open:'Open',ordered:'Ordered',done:'Done'}[s]}</option>`).join('')}</select>`:esc({open:'Open',ordered:'Ordered',done:'Done'}[p.status]||p.status)}</td></tr>`).join('')}</tbody></table>`:''}
   </section>`;
 }
 function bindMaintTeams(m){
   const on=(s,f)=>{const e=m.querySelector(s);if(e)e.onclick=f};
-  on('#mtPaste',()=>rosterPasteForm());on('#mtRounds',()=>roundsForm());on('#mtAdd',()=>teamForm(null));on('#mtParts',()=>partsForm(null));on('#mtCsv',()=>maintCsv());
+  on('#mtPaste',()=>rosterPasteForm());on('#mtNext',()=>nextSeasonForm());on('#mtBoatTeams',()=>boatTeamsCreate());
+  m.querySelectorAll('[data-mtjoin]').forEach(el=>el.onclick=e=>{e.stopPropagation();joinTeam(el.dataset.mtjoin)});
+  m.querySelectorAll('[data-mtleave]').forEach(el=>el.onclick=()=>leaveTeam(el.dataset.mtleave));
+  m.querySelectorAll('[data-mtassign]').forEach(el=>el.onchange=()=>{const t=S.mteams[el.value],x=el.dataset.mtassign;if(!t)return;guarded(()=>S.db.doc('maintTeams/'+el.value).update({crew:[...(t.crew||[]),x],updatedAt:nowIso()}),`${mName(x)} added to ${t.label}`)});on('#mtRounds',()=>roundsForm());on('#mtAdd',()=>teamForm(null));on('#mtParts',()=>partsForm(null));on('#mtCsv',()=>maintCsv());
   m.querySelectorAll('[data-mtf]').forEach(el=>el.onclick=e=>{e.preventDefault();S.mtFilter=el.dataset.mtf;render()});
   m.querySelectorAll('[data-mtedit]').forEach(el=>el.onclick=e=>{e.preventDefault();teamForm(el.dataset.mtedit)});
   m.querySelectorAll('[data-mdone]').forEach(el=>{const go=()=>{const [t,r]=el.dataset.mdone.split('|');markDoneForm(t,r)};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -839,12 +861,13 @@ function partsForm(tid){
 function roundsForm(){
   const c=mCfg()||{season:seasonOf(today()),rounds:[],guidelines:''};
   const R=[...(c.rounds||[])];while(R.length<6)R.push({id:'r'+(R.length+1),due:''});
-  openModal(`<h3>Rounds & guidelines</h3><form id="mform"><div class="fg">
+  openModal(`<h3>Rounds & sign-ups</h3><form id="mform"><div class="fg">
     ${fld('Season',`<input name="season" value="${esc(c.season||'')}" placeholder="2026/27" required>`,'','Teams belong to a season')}
     <div class="full"><label class="fl">Due dates <span class="tag">· leave blank to drop a round</span></label><div class="fg">${R.map((r,i)=>fld('Round '+(i+1),`<input type="date" name="due_${i}" value="${esc(r.due||'')}">`)).join('')}</div></div>
+    <label class="tog full"><input type="checkbox" name="signupOpen" value="1" ${c.signupOpen?'checked':''}> <b>Members can sign up</b> – join a team with open spots, or leave theirs</label>
     ${fld('Guidelines',`<textarea name="guidelines" rows="8" placeholder="One point per line, e.g. * Record the date and who did it">${esc(c.guidelines||'')}</textarea>`,'full','Shown at the top of the teams list. Start lines with * for bullets.')}
   </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Saved',save:fd=>{const rounds=R.map((r,i)=>({id:r.id||'r'+(i+1),due:fd['due_'+i]||''})).filter(r=>r.due).sort((a,b)=>a.due.localeCompare(b.due));
-    return S.db.doc('appSettings/maintenance').set({season:fd.season.trim(),rounds,guidelines:(fd.guidelines||'').trim(),updatedAt:nowIso(),by:S.me||null})}}));
+    return S.db.doc('appSettings/maintenance').set({season:fd.season.trim(),rounds,guidelines:(fd.guidelines||'').trim(),signupOpen:!!fd.signupOpen,updatedAt:nowIso(),by:S.me||null})}}));
 }
 function teamForm(id){
   const c=mCfg();const t=id?(S.mteams||{})[id]:{season:c?c.season:seasonOf(today()),label:'',boatIds:[],crew:[],program:'Masters',programOwned:false,secondRiggers:false,equipment:''};
@@ -854,11 +877,12 @@ function teamForm(id){
     ${fld('Name shown',`<input name="label" value="${esc(t.label||'')}" placeholder="e.g. 2x Atlanta, or Blades">`,'full','Leave blank to use the boat names')}
     ${fld('Boat',boatSel(0))}${fld('Second boat',boatSel(1))}
     ${fld('Or equipment',`<input name="equipment" value="${esc(t.equipment||'')}" placeholder="e.g. Blades, Safety boats, Ergs">`)}
+    ${fld('Spots',`<input type="number" name="spots" min="0" max="20" value="${esc(t.programOwned?0:defSpots(t))}">`,'','How many people the team needs')}
     ${fld('Program',`<select name="program">${Object.values(S.programs).map(p=>p.name).sort().map(n=>`<option ${t.program===n?'selected':''}>${esc(n)}</option>`).join('')}</select>`)}
     <label class="tog full"><input type="checkbox" name="programOwned" value="1" ${t.programOwned?'checked':''}> The program looks after these boats (no named crew – its coaches mark rounds done)</label>
     <label class="tog full"><input type="checkbox" name="secondRiggers" value="1" ${t.secondRiggers?'checked':''}> Has a second set of riggers</label>
     ${(t.unmatched||[]).length?`<div class="full callout">From the spreadsheet, not matched yet: <b>${esc(t.unmatched.join(', '))}</b>. Add them below (or add the boat), then save – this note goes once the team is saved.</div>`:''}
-    <div class="full"><label class="fl">Team</label><div id="mtCrew" class="chips" style="flex-wrap:wrap;margin-bottom:8px"></div><select id="mtAddM"><option value="">Add a member…</option>${Object.entries(S.members).filter(([,m])=>m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName)).map(([x,m])=>`<option value="${esc(x)}">${esc(m.displayName)}</option>`).join('')}</select></div>
+    <div class="full"><label class="fl">Team <span class="tag">· to move someone, remove them here and add them on the other team</span></label><div id="mtCrew" class="chips" style="flex-wrap:wrap;margin-bottom:8px"></div><select id="mtAddM"><option value="">Add a member…</option>${Object.entries(S.members).filter(([,m])=>m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName)).map(([x,m])=>`<option value="${esc(x)}">${esc(m.displayName)}</option>`).join('')}</select></div>
   </div>${formFoot('Save team')}</form>${id?`<div style="margin-top:-4px"><button class="btn sm dan" id="mtDel">Delete team</button></div>`:''}`,()=>{
     const draw=()=>{$('#mtCrew').innerHTML=crew.length?crew.map(x=>`<span class="chip on">${esc(mName(x))} <a href="#maintenance" data-rm="${esc(x)}" aria-label="Remove ${esc(mName(x))}" style="color:inherit;margin-left:4px">✕</a></span>`).join(''):'<span class="muted">Nobody yet</span>';
       $('#mtCrew').querySelectorAll('[data-rm]').forEach(a=>a.onclick=e=>{e.preventDefault();crew=crew.filter(y=>y!==a.dataset.rm);draw()})};
@@ -866,9 +890,24 @@ function teamForm(id){
     const del=$('#mtDel');if(del)del.onclick=()=>guarded(async()=>{await S.db.doc('maintTeams/'+id).delete();closeModal()},'Team deleted');
     wireForm({msg:'Team saved',validate:fd=>!fd.boat0&&!fd.boat1&&!(fd.equipment||'').trim()?'Choose a boat or name the equipment.':null,
       save:async fd=>{const boatIds=[fd.boat0,fd.boat1].filter(Boolean);const label=(fd.label||'').trim()||boatIds.map(b=>`${S.boats[b].currentRig||''} ${S.boats[b].name}`.trim()).join(' + ')||fd.equipment.trim();
-        const data={season:t.season||(c&&c.season)||'',unmatched:[],label,boatIds,equipment:(fd.equipment||'').trim(),program:fd.program,programOwned:!!fd.programOwned,secondRiggers:!!fd.secondRiggers,crew:fd.programOwned?[]:crew,order:t.order??999,updatedAt:nowIso()};
+        const data={season:t.season||(c&&c.season)||'',unmatched:[],label,boatIds,equipment:(fd.equipment||'').trim(),program:fd.program,programOwned:!!fd.programOwned,secondRiggers:!!fd.secondRiggers,crew:fd.programOwned?[]:crew,spots:fd.programOwned?0:Math.max(+fd.spots||0,crew.length),order:t.order??999,updatedAt:nowIso()};
         if(id)await S.db.doc('maintTeams/'+id).set(data);else await S.db.collection('maintTeams').add({...data,at:nowIso()})}})});
 }
+function nextSeasonForm(){
+  const c=mCfg();if(!c)return;const y=parseInt(String(c.season).slice(0,4))||new Date().getFullYear();const ns=`${y+1}/${String((y+2)%100).padStart(2,'0')}`;
+  const shift=d=>addDays(d,364);const n=mTeams().length;
+  openModal(`<h3>Start the ${esc(ns)} season</h3><p class="muted" style="margin-top:-6px">Copies the ${n} teams (boats, programs, spots) into a new season. ${esc(c.season)} stays as history.</p><form id="mform"><div class="fg">
+    ${fld('New season',`<input name="season" value="${esc(ns)}" required>`)}
+    <label class="tog full"><input type="checkbox" name="keep" value="1" checked> Keep the same people on each team (they can leave or switch)</label>
+    <label class="tog full"><input type="checkbox" name="open" value="1" checked> Open sign-ups so members can join teams with spots</label>
+    <div class="full"><label class="fl">Due dates <span class="tag">· same weekdays a year later – change them under Rounds & sign-ups</span></label><p style="margin:4px 0">${(c.rounds||[]).map(r=>esc(fmtDate(shift(r.due)))).join(' · ')||'—'}</p></div>
+  </div>${formFoot('Start season')}</form>`,()=>wireForm({msg:'New season started',validate:fd=>fd.season.trim()===c.season?'Pick a new season name.':Object.values(S.mteams||{}).some(t=>t.season===fd.season.trim())?'That season already has teams.':null,
+    save:async fd=>{const season=fd.season.trim();for(const [,t] of mTeams()){await S.db.collection('maintTeams').add({season,label:t.label,boatIds:t.boatIds||[],equipment:t.equipment||'',program:t.program||'',programOwned:!!t.programOwned,secondRiggers:!!t.secondRiggers,spots:t.programOwned?0:defSpots(t),crew:fd.keep&&!t.programOwned?(t.crew||[]).filter(x=>S.members[x]&&S.members[x].status!=='inactive'):[],unmatched:[],order:t.order??999,at:nowIso()})}
+      await S.db.doc('appSettings/maintenance').set({season,rounds:(c.rounds||[]).map(r=>({id:r.id,due:shift(r.due)})),guidelines:c.guidelines||'',signupOpen:!!fd.open,updatedAt:nowIso(),by:S.me||null});S.mtFilter='all'}}));
+}
+async function boatTeamsCreate(){const c=mCfg();if(!c)return;const bw=boatsWithoutTeam();
+  await guarded(async()=>{let o=900;for(const [id,b] of bw){const prog=b.maintenanceProgram||'Masters',po=progOwnedProg(prog);
+    await S.db.collection('maintTeams').add({season:c.season,label:`${b.currentRig||''} ${b.name}`.trim(),boatIds:[id],equipment:'',program:prog,programOwned:po,secondRiggers:false,spots:po?0:(b.seats>=8?12:b.seats>=4?6:3),crew:[],unmatched:[],order:o++,at:nowIso()})}},`${bw.length} team${bw.length===1?'':'s'} created`)}
 function maintCsv(){const c=mCfg();if(!c)return;const rounds=c.rounds||[];const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const rows=[['Boat(s)','Program','Second riggers','Team',...rounds.map((r,i)=>`Round ${i+1} (due ${r.due})`)]];
   mTeams().forEach(([id,t])=>rows.push([t.label,t.program||'',t.secondRiggers?'Yes':'No',t.programOwned?t.program:(t.crew||[]).map(mName).join(', '),...rounds.map(r=>{const d=mDone(id,r.id);return d?`Done ${d.date}${(d.memberIds||[]).length?' by '+d.memberIds.map(mName).join(', '):''}${d.notes?' – '+d.notes:''}`:mStatus(r,id)==='overdue'?'OVERDUE':''})]));

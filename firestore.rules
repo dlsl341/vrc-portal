@@ -306,7 +306,22 @@ service cloud.firestore {
       let t = get(/databases/$(database)/documents/maintTeams/$(teamId)).data;
       return isMember() && (myMemberId() in t.get('crew', []) || (t.get('programOwned', false) == true && isCoach()));
     }
-    match /maintTeams/{id} { allow read: if canUse(); allow write: if isAdmin(); }
+    match /maintTeams/{id} {
+      function selfOnly() {                // the crew list changes only by the signed-in member
+        let before = resource.data.get('crew', []).toSet();
+        let after = request.resource.data.get('crew', []).toSet();
+        return after.difference(before).union(before.difference(after)).hasOnly([myMemberId()]);
+      }
+      function signupOpen() { return get(/databases/$(database)/documents/appSettings/maintenance).data.get('signupOpen', false) == true; }
+      allow read: if canUse();
+      allow write: if isAdmin();
+      // members join (sign-ups open, room left) or leave a team themselves; program boats have no crew
+      allow update: if isMember() && resource.data.get('programOwned', false) != true
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['crew', 'updatedAt'])
+                    && selfOnly()
+                    && (!(myMemberId() in request.resource.data.get('crew', []))
+                        || (signupOpen() && request.resource.data.get('crew', []).size() <= resource.data.get('spots', 3)));
+    }
     match /maintDone/{id} {
       allow read: if canUse();
       allow create, update: if (isAdmin() || (onMaintTeam(request.resource.data.teamId) && request.resource.data.by == uid()))

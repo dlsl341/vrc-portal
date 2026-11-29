@@ -462,3 +462,23 @@ test('maintenance teams: crew mark their own rounds; coaches for program boats; 
   await assertFails(updateDoc(doc(as('alice'), 'partsRequests/p1'), { status: 'done' }));
   await assertFails(getDoc(doc(as('dan'), 'partsRequests/p1')));
 });
+
+test('maintenance sign-ups: join while open and with room, leave any time, only yourself', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'appSettings/maintenance'), { season: '2026/27', rounds: [], signupOpen: true });
+    await setDoc(doc(db, 'maintTeams/t1'), { season: '2026/27', label: '2x Atlanta', crew: ['m_bob'], spots: 2 });
+    await setDoc(doc(db, 'maintTeams/t2'), { season: '2026/27', label: '8+ Metras', crew: [], spots: 0, programOwned: true });
+    await setDoc(doc(db, 'maintTeams/t3'), { season: '2026/27', label: '1x Lions', crew: ['m_bob', 'm_dan'], spots: 2 });
+  });
+  await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_alice'] }));               // can't drop Bob
+  await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'], spots: 9 })); // can't change spots
+  await assertSucceeds(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'] }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_bob'] }));               // leave
+  await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t3'), { crew: ['m_bob', 'm_dan', 'm_alice'] })); // full
+  await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t2'), { crew: ['m_alice'] }));               // program boats
+  await assertSucceeds(updateDoc(doc(as('bob'), 'maintTeams/t3'), { crew: ['m_dan'] }));                  // leave a full team
+  await env.withSecurityRulesDisabled(async ctx => { await updateDoc(doc(ctx.firestore(), 'appSettings/maintenance'), { signupOpen: false }); });
+  await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'] }));       // sign-ups closed
+  await assertSucceeds(updateDoc(doc(as('carol'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'] }));     // admin assigns
+});
