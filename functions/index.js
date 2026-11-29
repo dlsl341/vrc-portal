@@ -14,7 +14,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, smtpSettings, validEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, smtpSettings, validEmail } from './mail.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
@@ -356,6 +356,32 @@ export const emailOnCancel = onDocumentWritten({ document: 'occurrences/{id}', r
   const msg = cancelEmail({ title: s.title || 'Your session', date, start: s.start, end: s.end, reasonCode: after.reasonCode, reason: after.reason, notes: reinstated ? after.reinstateNotes : after.cancelNotes, by: after.cancelledBy, reinstated });
   const stamp = String((reinstated ? after.reinstatedAt : after.cancelledAt) || Date.now()).replace(/\W/g, '');
   await sendOnce(`${reinstated ? 'reinstate' : 'cancel'}_${event.params.id}_${stamp}`, { bcc: [...emails], label: `${emails.size} member${emails.size === 1 ? '' : 's'}` }, msg);
+});
+
+// A coach or admin changed / cancelled someone else's boat booking (the app writes editedBy/editNote, or
+// cancelNote just before deleting): tell the crew who did it and why. The editor themselves isn't emailed.
+export const emailOnBookingEdit = onDocumentWritten({ document: 'bookings/{id}', region: REGION }, async (event) => {
+  const before = (event.data.before && event.data.before.data()) || null, after = (event.data.after && event.data.after.data()) || null;
+  const cancelled = !after && before && before.cancelNote;
+  const changed = after && after.editNote && after.editedAt && after.editedAt !== (before && before.editedAt);
+  if (!cancelled && !changed) return;
+  const b = after || before;
+  const editor = cancelled ? before.cancelledBy : after.editedBy;
+  const who = new Set();
+  for (const x of [before, after]) if (x) { (x.crew || []).filter(Boolean).forEach(m => who.add(m)); if (x.cox) who.add(x.cox); }
+  who.delete(editor);
+  const emails = new Set();
+  for (const mid of who) { const e = await emailForMember(mid); if (e) emails.add(e.toLowerCase()); }
+  if (!emails.size) return;
+  const [sess, boat] = await Promise.all([db.doc('sessions/' + b.sessionId).get(), b.boatId ? db.doc('boats/' + b.boatId).get() : null]);
+  const s = sess.exists ? sess.data() : {};
+  const names = [];
+  if (!cancelled) for (const mid of [...(after.crew || []), after.cox].filter(Boolean)) { const m = await db.doc('members/' + mid).get(); names.push(m.exists ? m.data().displayName : mid); }
+  const msg = bookingChangedEmail({ title: s.title || 'Your session', date: b.date, start: s.start, end: s.end, sid: b.sessionId,
+    boat: boat && boat.exists ? `${b.rig ? b.rig + ' ' : ''}${boat.data().name}` : '', crew: names,
+    by: cancelled ? before.cancelledByName : after.editedByName, note: cancelled ? before.cancelNote : after.editNote, cancelled: !!cancelled });
+  const stamp = String((cancelled ? before.cancelledAt : after.editedAt) || Date.now()).replace(/\W/g, '');
+  await sendOnce(`bkedit_${event.params.id}_${stamp}`, { bcc: [...emails], label: 'crew' }, msg);
 });
 
 // Email admins when someone asks to join / link their profile (claims/{uid} becomes pending).

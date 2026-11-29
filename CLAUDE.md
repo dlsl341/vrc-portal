@@ -224,6 +224,13 @@ language, and keep the "propose → preview link → merge" workflow.
   (`assetsNs`) and `c2Call` are off. Blue `#vabar` + Exit (`stopViewAs` restores `S.va.real`). Each use logged to
   `viewAsLog` (admins create own, read; no edits). `subDoc` now keeps several docs per key (needed for the member's
   c2Links/slackLinks). Data is the admin's, so rule-level denials aren't simulated.
+- **Coach-managed bookings**: `members.coachPrograms` = program **ids** (Edit member → "Coaches these programs", only kept
+  with the coach role). `canManage(sid)` = admin or coach of the session's program – replaces `canAdmin()` across the
+  session page, `memberOpts`, `bookingForm`, `ergSignup`/`ergForm` (not "Edit this date / Edit session", not join).
+  Rules `coachesSession(sid)` allow booking create/update (same sessionId)/delete. Changing or cancelling someone
+  else's booking (`needsReason`) requires a reason → `editedBy/editedByName/editNote/editedAt` (shown via `editedLine`);
+  cancel first writes `cancelNote/cancelledBy/cancelledByName/cancelledAt` then deletes. Trigger `emailOnBookingEdit`
+  messages the crew (minus the editor) via `bookingChangedEmail`. Cancel-class / check-in stay for any coach.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 
@@ -267,6 +274,11 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - Rigs: **sculling** = rig contains `x` (1x 2x 4x 4x+ 8x+), **sweep** = otherwise (2- 2+ 4- 4+ 8+) → `rigStyle`,
   `styleTag`. Fleet cards colour rig chips (blue sculling / amber sweep) + a tag for the current rig; Fleet has a
   Sculling/Sweep filter (by current rig); booking rig choices read "4x · Sculling"; re-rig hints name the switch.
+- **Search picker** (phones): every `<select>` in the modal with >12 options, plus crew/cox seat selects, is swapped by
+  `enhanceSelects` (run by `openModal` + a MutationObserver on `#mbox`) for a `.ssbtn` that opens `#picker` – full-screen
+  on ≤700px, search box (accent-insensitive, all words must match option text + optgroup label), optgroup headings,
+  size chips for boats, and suggestions on top (`pickSuggest`: boats you used lately; you + people you row with). The real
+  `<select>` stays (`.ss-native`, hidden) so forms read it as before; choosing dispatches `change`.
 - Photos are resized client-side (damage ≤1600px JPEG, profile 400px square).
 
 ## Working on it
@@ -276,6 +288,14 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - **Keep the Help guides current:** any PR that changes what members see (screens, button names, rules, emails) must
   update `public/help/articles.md` in the same PR (add a guide for new features). The PR check "Help guides up to
   date?" warns when `public/index.html` changes without it.
+- **Keep the overview deck current:** "VRC Rowers Portal – Overview" is a claude.ai Slides artifact
+  (https://claude.ai/artifact/Qu6YjxArGhHTszxgh1rHub, slug `c18848a9-5f71-4521-b766-6851c20d0b12`; files
+  `project/deck.json`, `project/deck.css`, `project/slides/<id>.html`). After a **major** change is merged (a new page or
+  feature, a security or workflow change – not small fixes), update the matching slide, the "Where it stands today"
+  numbers (version, merged PRs, tests, help guides) and "What's next", then tell the user in the same reply as the
+  version number. Revise it with list_files/read_file + publish_files (mode patch). Screenshots come from the fake-Firebase
+  test setup with **made-up member names** only – never real members. If the Artifact tools aren't available in a
+  session, tell the user the deck needs updating.
 - Run `npm test` locally if Java + network are available; otherwise CI runs it. Add a rules test for
   any rules change.
 - **Regatta roles load late**: committee/dockmaster rights come from `members.roles`, so `render()` subscribes to

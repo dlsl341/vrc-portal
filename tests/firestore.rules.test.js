@@ -417,3 +417,21 @@ test('View as: only admins write the log, in their own name, and it can’t be e
   await assertFails(deleteDoc(doc(as('carol'), 'viewAsLog/v1')));
   await assertFails(getDoc(doc(as('alice'), 'viewAsLog/v1')));
 });
+
+test('coaches change bookings only in the programs they coach', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'sessions/s1'), { programId: 'masters', weekday: 5 });
+    await setDoc(doc(db, 'sessions/s2'), { programId: 'novice', weekday: 5 });
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'bookings/n1'), booking({ sessionId: 's2' }));
+  });
+  await assertSucceeds(updateDoc(doc(as('dan'), 'bookings/k1'), { crew: ['m_alice', 'm_bob'], boatId: 'b9', open: false }));
+  await assertFails(updateDoc(doc(as('dan'), 'bookings/k1'), { sessionId: 's2' }));            // can't move it to another program
+  await assertSucceeds(setDoc(doc(as('dan'), 'bookings/new1'), booking({ createdBy: 'dan' })));  // book for members (not himself)
+  await assertSucceeds(deleteDoc(doc(as('dan'), 'bookings/closed')));
+  await assertFails(updateDoc(doc(as('dan'), 'bookings/n1'), { boatId: 'b9' }));               // Novice: not his program
+  await assertFails(deleteDoc(doc(as('dan'), 'bookings/n1')));
+  await assertFails(setDoc(doc(as('dan'), 'bookings/new2'), booking({ sessionId: 's2', createdBy: 'dan' })));
+  await assertFails(updateDoc(doc(as('bob'), 'bookings/k1'), { boatId: 'b7' }));               // a member who isn't the booker
+});
