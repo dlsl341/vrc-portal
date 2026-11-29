@@ -455,7 +455,8 @@ body.va .role{background:#2a5d9c;color:#fff}
 #picker .pki[disabled]{color:#9aa3a6;cursor:default}
 #picker .pki.none{color:#6b7578}
 #picker .pkem{padding:24px 12px;color:#6b7578}
-#picker .pkc{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none}#picker .pkc .chip{white-space:nowrap;flex:none}
+#picker .pkfw{flex:none}#picker .pkc{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none;align-items:center;scrollbar-width:none}#picker .pkc .chip{white-space:nowrap;flex:none}
+#picker .pkfl{flex:none;width:44px;font-size:12px;font-weight:600;color:#6b7578;text-transform:uppercase;letter-spacing:.04em}#picker small.muted{color:#8a6d1f;font-weight:500}
 @media(max-width:700px){#picker{padding:0;align-items:stretch}#picker .pk{width:100%;height:100%;border-radius:0}#picker .pkh{padding-top:max(14px,env(safe-area-inset-top))}}
 .mtwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .mgrid th.mrh{text-align:center;font-size:12px;white-space:nowrap}.mgrid th.mrh div{font-weight:400;color:#6b7578}
@@ -1902,35 +1903,56 @@ function searchSelect(sel){
   btn.onclick=()=>openPicker(sel,(lab?lab.textContent:'Choose').trim(),()=>{sync();btn.focus()});
 }
 function enhanceSelects(root){(root||document).querySelectorAll('select:not(.ss-native)').forEach(x=>{if(x.options.length>12||x.dataset.seat!==undefined||x.dataset.cox!==undefined)searchSelect(x)})}
+/* boat filters: rig type of a rig code (2x sculling, 4- sweep, 4+ coxed) */
+const rigIs=(r,t)=>{r=String(r||'');return t==='scull'?/x/i.test(r):t==='sweep'?!/x/i.test(r):t==='coxed'?/\+/.test(r):t==='coxless'?!/\+/.test(r):true};
+const BF_TYPES=[['','Any rig'],['scull','Sculling'],['sweep','Sweep'],['coxed','Coxed'],['coxless','No cox']];
 function openPicker(sel,title,done){
   let pk=$('#picker');if(!pk){pk=document.createElement('div');pk.id='picker';document.body.appendChild(pk)}
-  const items=[...sel.options].map(o=>({v:o.value,t:o.textContent,g:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',off:o.disabled}));
+  const items=[...sel.options].map(o=>({v:o.value,t:o.textContent,g:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',off:o.disabled,
+    seats:+o.dataset.seats||0,rigs:(o.dataset.rigs||'').split(' ').filter(Boolean),cur:o.dataset.cur||'',lmin:+o.dataset.lmin||0,lmax:+o.dataset.lmax||0}));
   const kind=sel.id==='bBoat'?'boat':sel.dataset.seat!==undefined?'crew':sel.dataset.cox!==undefined?'cox':'member';
   const sug=pickSuggest(kind,sel);const sugItems=sug.vals.map(v=>items.find(i=>i.v===v&&!i.off)).filter(Boolean);
+  // boat filters, remembered between bookings
+  let F={seats:0,type:'',ready:false,fits:false};if(kind==='boat'){try{F={...F,...JSON.parse(localStorage.getItem('vrcBoatFilter')||'{}')}}catch(e){}}
+  const myKg=+(((S.mpriv||{})[S.me]||{}).weightKg||0),myLbs=myKg?Math.round(myKg*2.20462):0;
+  const seatsList=[...new Set(items.map(i=>i.seats).filter(Boolean))].sort((a,b)=>a-b);
+  if(F.seats&&!seatsList.includes(F.seats))F.seats=0;
+  const seatName=n=>n===1?'1 seat':n+' seats';
+  const chips=()=>kind!=='boat'?'':`<div class="pkf">
+    <div class="pkc"><span class="pkfl">Seats</span><button type="button" class="chip ${!F.seats?'on':''}" data-f="seats" data-x="0">All</button>${seatsList.map(n=>`<button type="button" class="chip ${F.seats===n?'on':''}" data-f="seats" data-x="${n}">${seatName(n)}</button>`).join('')}</div>
+    <div class="pkc"><span class="pkfl">Rig</span>${BF_TYPES.map(([k,l])=>`<button type="button" class="chip ${F.type===k?'on':''}" data-f="type" data-x="${k}">${l}</button>`).join('')}</div>
+    ${F.type||myLbs||F.seats?`<div class="pkc"><span class="pkfl">Only</span>${F.type?`<button type="button" class="chip ${F.ready?'on':''}" data-f="ready">✓ Rigged that way now</button>`:''}${myLbs?`<button type="button" class="chip ${F.fits?'on':''}" data-f="fits">✓ Fits my weight (${myLbs} lb)</button>`:''}${F.seats||F.type||F.ready||F.fits?`<button type="button" class="chip pkclr" data-f="clear">Clear filters</button>`:''}</div>`:''}
+  </div>`;
   pk.innerHTML=`<div class="pk" role="dialog" aria-label="${esc(title)}"><div class="pkh"><b>${esc(title)}</b><button class="pkx" type="button">Close</button></div>
     <input class="pks" type="search" placeholder="Type a name${kind==='boat'?', rig (2x) or size':''}…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-    ${kind==='boat'?`<div class="pkc"><button type="button" class="chip on" data-g="">All</button>${[...new Set(items.map(i=>i.g).filter(Boolean))].map(g=>`<button type="button" class="chip" data-g="${esc(g)}">${esc(g)}</button>`).join('')}</div>`:''}<div class="pkl"></div></div>`;
-  const list=pk.querySelector('.pkl'),inp=pk.querySelector('.pks');let shown=[],grp='';
-  pk.querySelectorAll('.pkc .chip').forEach(c=>c.onclick=()=>{grp=c.dataset.g;pk.querySelectorAll('.pkc .chip').forEach(x=>x.classList.toggle('on',x===c));draw();inp.focus()});
-  const row=i=>`<button type="button" class="pki${i.v===sel.value?' sel':''}${i.v===''?' none':''}" data-v="${esc(i.v)}" ${i.off?'disabled':''}><span>${esc(i.t)}</span></button>`;
+    <div class="pkfw"></div><div class="pkl"></div></div>`;
+  const list=pk.querySelector('.pkl'),inp=pk.querySelector('.pks'),fw=pk.querySelector('.pkfw');let shown=[];
+  const passF=i=>i.v===''||kind!=='boat'||((!F.seats||i.seats===F.seats)&&(!F.type||i.rigs.some(r=>rigIs(r,F.type)))&&(!F.ready||!F.type||rigIs(i.cur,F.type))&&(!F.fits||!myLbs||((!i.lmax||myLbs<=i.lmax)&&(!i.lmin||myLbs>=i.lmin))));
+  const anyF=()=>kind==='boat'&&!!(F.seats||F.type||F.ready||F.fits);
+  const drawChips=()=>{fw.innerHTML=chips();fw.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{const f=c.dataset.f;
+    if(f==='seats')F.seats=+c.dataset.x;else if(f==='type'){F.type=c.dataset.x;if(!F.type)F.ready=false}else if(f==='clear')F={seats:0,type:'',ready:false,fits:false};else F[f]=!F[f];
+    try{localStorage.setItem('vrcBoatFilter',JSON.stringify(F))}catch(e){}drawChips();draw()})};
+  const row=i=>`<button type="button" class="pki${i.v===sel.value?' sel':''}${i.v===''?' none':''}" data-v="${esc(i.v)}" ${i.off?'disabled':''}><span>${esc(i.t)}${kind==='boat'&&F.type&&i.cur&&!rigIs(i.cur,F.type)?' <small class="muted">· needs re-rig</small>':''}</span></button>`;
   const draw=()=>{const q=fold(inp.value).trim().split(/\s+/).filter(Boolean);let h='';
-    if(grp){const L=items.filter(i=>i.g===grp&&(!q.length||q.every(w=>fold(i.t).includes(w))));shown=L;list.innerHTML=L.length?L.map(row).join(''):`<div class="pkem">Nothing matches.</div>`;const f=list.querySelector('.pki:not([disabled])');if(q.length&&f)f.classList.add('hl');return}
-    if(!q.length){shown=items.filter(i=>!i.off);
-      const blank=items.filter(i=>i.v==='');h+=blank.map(row).join('');
+    if(kind==='boat')S._pkType=F.type;
+    const pool=items.filter(passF);
+    if(!q.length&&!anyF()){shown=pool.filter(i=>!i.off);
+      h+=pool.filter(i=>i.v==='').map(row).join('');
       if(sugItems.length)h+=`<div class="pkg">${esc(sug.label)}</div>`+sugItems.map(row).join('');
-      let g=null;items.filter(i=>i.v!=='').forEach(i=>{if(i.g!==g){g=i.g;if(g)h+=`<div class="pkg">${esc(g)}</div>`}h+=row(i)});}
-    else{shown=items.filter(i=>i.v!==''&&q.every(w=>fold(i.t+' '+i.g).includes(w)));
-      shown.sort((a,b)=>(a.off-b.off)||(fold(b.t).startsWith(q[0])-fold(a.t).startsWith(q[0])));
-      h=shown.length?shown.map(row).join(''):`<div class="pkem">Nothing matches “${esc(inp.value)}”.</div>`}
+      let g=null;pool.filter(i=>i.v!=='').forEach(i=>{if(i.g!==g){g=i.g;if(g)h+=`<div class="pkg">${esc(g)}</div>`}h+=row(i)});}
+    else{shown=pool.filter(i=>i.v!==''&&q.every(w=>fold(i.t+' '+i.g).includes(w)));
+      shown.sort((a,b)=>(a.off-b.off)||(q.length?(fold(b.t).startsWith(q[0])-fold(a.t).startsWith(q[0])):0)||(a.seats-b.seats)||a.t.localeCompare(b.t));
+      const n=shown.filter(i=>!i.off).length;
+      h=(anyF()?`<div class="pkg">${n} boat${n===1?'':'s'} match</div>`:'')+(shown.length?shown.map(row).join(''):`<div class="pkem">Nothing matches${inp.value?` “${esc(inp.value)}”`:''}${anyF()?' – try fewer filters.':'.'}</div>`)}
     list.innerHTML=h;const f=list.querySelector('.pki:not([disabled])'+(q.length?'':'.sel'));if(q.length&&f)f.classList.add('hl')};
   const close=()=>{pk.classList.remove('on');pk.innerHTML='';document.removeEventListener('keydown',key,true);done&&done()};
-  const choose=v=>{if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}))}close()};
+  const choose=v=>{if(sel.value!==v){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}))}else if(kind==='boat')sel.dispatchEvent(new Event('change',{bubbles:true}));close()};
   const key=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}
     if(e.key==='Enter'&&e.target===inp){e.preventDefault();const f=list.querySelector('.pki.hl')||list.querySelector('.pki:not([disabled])');if(f)choose(f.dataset.v)}};
   document.addEventListener('keydown',key,true);
   list.onclick=e=>{const b=e.target.closest('.pki');if(b&&!b.disabled)choose(b.dataset.v)};
   pk.querySelector('.pkx').onclick=close;pk.onclick=e=>{if(e.target===pk)close()};
-  inp.oninput=draw;draw();pk.classList.add('on');
+  inp.oninput=draw;drawChips();draw();pk.classList.add('on');
   const cur=list.querySelector('.pki.sel');if(cur)cur.scrollIntoView({block:'center'});
   inp.focus();
 }
@@ -1947,7 +1969,7 @@ function bookingForm(sid,d,bid,preBoat){
   Object.keys(S.boats).forEach(x=>{if(boatInMaint(x,sid,d)||boatHeld(x,d))taken.add(x)}); // in scheduled maintenance or away at a regatta
   const boats=Object.entries(S.boats).filter(([x,o])=>o.status!=='retired'&&!taken.has(x)).sort((a,c)=>(a[1].seats-c[1].seats)||a[1].name.localeCompare(c[1].name));
   const cur=b?b.boatId||'':preBoat||'';
-  const boatSel=`<select name="boatId" id="bBoat">${p.boatRequired===false?`<option value="" ${cur===''?'selected':''}>No boat – coach will assign</option>`:'<option value="">Choose a boat…</option>'}${CLASSES.map(c=>{const g=boats.filter(([,o])=>o.seats===c.k);return g.length?`<optgroup label="${c.t}">${g.map(([x,o])=>`<option value="${esc(x)}" ${x===cur?'selected':''} ${o.status!=='available'&&!canManage(sid)?'disabled':''}>${esc(o.name)} · ${esc((o.rigs||[]).join('/'))}${o.weight&&o.weight.lbsMax?' · '+esc(wtText(o.weight).split(' · ')[0]):''}${o.status!=='available'?' · '+esc(STATUS[o.status]):''}</option>`).join('')}</optgroup>`:''}).join('')}</select>`;
+  const boatSel=`<select name="boatId" id="bBoat">${p.boatRequired===false?`<option value="" ${cur===''?'selected':''}>No boat – coach will assign</option>`:'<option value="">Choose a boat…</option>'}${CLASSES.map(c=>{const g=boats.filter(([,o])=>o.seats===c.k);return g.length?`<optgroup label="${c.t}">${g.map(([x,o])=>`<option value="${esc(x)}" data-seats="${o.seats}" data-rigs="${esc((o.rigs||[]).join(' '))}" data-cur="${esc(o.currentRig||'')}" data-lmin="${o.weight&&o.weight.lbsMin||''}" data-lmax="${o.weight&&o.weight.lbsMax||''}" ${x===cur?'selected':''} ${o.status!=='available'&&!canManage(sid)?'disabled':''}>${esc(o.name)} · ${esc((o.rigs||[]).join('/'))}${o.weight&&o.weight.lbsMax?' · '+esc(wtText(o.weight).split(' · ')[0]):''}${o.status!=='available'?' · '+esc(STATUS[o.status]):''}</option>`).join('')}</optgroup>`:''}).join('')}</select>`;
   openModal(`<h3>${b?'Edit booking':'Book a boat'}</h3><p class="muted" style="margin-top:-6px">${esc(s.title)} · ${dayLabel(d,true)} · ${esc(timeRange(s))}</p><form id="mform"><div class="fg">
     ${fld('Boat',boatSel,'full')}
     ${fld('Rig',`<select name="rig" id="bRig"></select>`,'',`<span id="rigHint"></span>`)}
@@ -1967,7 +1989,7 @@ function bookingForm(sid,d,bid,preBoat){
     const drawSeats=()=>{const rig=rigEl.value||'1x';const {rowers,cox:hasCox}=seatsFor(boatEl.value?rig:'1x');
       seatsEl.innerHTML=Array.from({length:rowers},(_,i)=>`<div class="fld"><label>${rowers===1?'Sculler':i===0?'Bow (1)':i===rowers-1?`Stroke (${i+1})`:`Seat ${i+1}`}</label><select data-seat="${i}">${memberOpts(sid,d,crew[i]||'',bid)}</select></div>`).join('')+(hasCox?`<div class="fld"><label>Cox</label><select data-cox="1">${coxOpts(sid,d,cox,bid)}</select><div class="hint">${(c=>c.length?`✓ Available: ${c.map(([,m])=>esc(m.displayName)).join(', ')}`:'No coxswain has marked this session available yet')(coxCoverage(sid,d).avail.filter(([x])=>x!==cox))}</div></div>`:'');
       seatsEl.querySelectorAll('select').forEach(x=>x.onchange=readSeats)};
-    const drawRig=()=>{const o=S.boats[boatEl.value];const keep=rigEl.value||(b&&b.boatId===boatEl.value?b.rig:'');
+    const drawRig=()=>{const o=S.boats[boatEl.value];const keep=rigEl.value&&o&&(o.rigs||[]).includes(rigEl.value)&&!S._pkType?rigEl.value:(b&&b.boatId===boatEl.value?b.rig:'')||(o&&S._pkType&&(o.rigs||[]).includes(o.currentRig)&&rigIs(o.currentRig,S._pkType)?o.currentRig:o&&S._pkType?((o.rigs||[]).find(r=>rigIs(r,S._pkType))||''):'');
       rigEl.innerHTML=o?(o.rigs||[]).map(r=>`<option value="${esc(r)}" ${r===(keep||o.currentRig)?'selected':''}>${esc(rigLabel(r))}${r===o.currentRig?' (as rigged now)':''}</option>`).join(''):'<option value="">—</option>';rigEl.disabled=!o;hint()};
     const hint=()=>{const o=S.boats[boatEl.value];$('#rigHint').innerHTML=o&&rigEl.value&&rigEl.value!==o.currentRig?`<span class="rerig">Re-rig needed · currently ${esc(rigLabel(o.currentRig))}${rigStyle(o.currentRig)!==rigStyle(rigEl.value)?` → ${rigStyle(rigEl.value)==='scull'?'sculling':'sweep'}`:''}</span>`:o?`Matches current rig · ${rigStyle(o.currentRig)==='scull'?'sculling':'sweep'}`:''};
     boatEl.onchange=()=>{readSeats();drawRig();drawSeats()};rigEl.onchange=()=>{readSeats();hint();drawSeats()};
