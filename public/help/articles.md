@@ -264,7 +264,9 @@ Use **👁 View as** to see the portal exactly as one member sees it: their Home
 - To move someone, edit their team, remove them, then add them on the other team.
 - **Start next season…** copies every team (boats, programs, spots, and the same people if you like) into the new season, moves the due dates a year on and opens sign-ups. The old season stays as history.
 
-The first time only, you can bring in an existing spreadsheet:
+**Starting from scratch:** open **Rounds & sign-ups** first (due dates, sign-ups on), then **Create a team for every boat**. Members join the teams themselves, and you can combine two singles into one team by editing it.
+
+Or, the first time only, bring in an existing spreadsheet:
 1. Open **Fleet ▾ Maintenance**, then **📋 Paste the roster** (shown while the season has no teams).
 2. In the season's maintenance spreadsheet, select from the header row (*Second Set of Riggers · Assigned Program · Crew · Due …*) down to the last team. Include the notes above it if you want them as the guidelines. Copy, then paste.
 3. Check the preview. It lists any boat or name it couldn't find. Tick **Add the people not found as new members** if they're new to the portal, or fix the names in the sheet and paste again.
