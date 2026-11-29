@@ -85,6 +85,7 @@ Every club boat has a **maintenance team** for the season, plus teams for blades
 - Agree a time with your team. When it's done, one of you taps **✓ Mark round done**, picks who did it and adds notes (e.g. "stroke seat wheel needs attention"). The notes go in each boat's maintenance log.
 - Found damage? Tick **We found damage** and the damage report opens next. Need parts? **Request parts** emails the Inventory team.
 - You'll get a reminder a week before each due date, and a nudge 3 days after if it isn't marked done.
+- **Not on a team yet?** When sign-ups are open, tap **Open spots** and **Join** a team that has room. You can **Leave team** from your team card. If sign-ups are closed, ask an admin.
 - Doing maintenance doesn't give your crew priority for the boat.
 
 ## results | Logging results & Concept2 | all | results
@@ -256,7 +257,15 @@ Use **👁 View as** to see the portal exactly as one member sees it: their Home
 - What they see comes from the same data you see, so it's a very close match. Something they're blocked from by the club's security rules may not show up as an error here.
 
 ## admin-maint-teams | Setting up maintenance teams | admin | maintenance
-1. Open **Fleet ▾ Maintenance**, then **📋 Paste the roster**.
+**No spreadsheet needed after the first season.** Members sign up themselves and admins assign the rest:
+- **Rounds & sign-ups:** set the due dates and tick **Members can sign up**. Members can then join teams with open spots and leave their own.
+- Each team has **Spots** (about 3 for a pair of singles or a double, 6 for a four, 12 for an eight), which you can change in its edit form. Program boats (Novice/Juniors) have no spots; their coaches mark them done.
+- The fold-out **members without a team** lists people registered in a program who aren't on a team. Pick a team next to a name to assign them. **Boats without a team** has **Create a team for each**.
+- To move someone, edit their team, remove them, then add them on the other team.
+- **Start next season…** copies every team (boats, programs, spots, and the same people if you like) into the new season, moves the due dates a year on and opens sign-ups. The old season stays as history.
+
+The first time only, you can bring in an existing spreadsheet:
+1. Open **Fleet ▾ Maintenance**, then **📋 Paste the roster** (shown while the season has no teams).
 2. In the season's maintenance spreadsheet, select from the header row (*Second Set of Riggers · Assigned Program · Crew · Due …*) down to the last team. Include the notes above it if you want them as the guidelines. Copy, then paste.
 3. Check the preview. It lists any boat or name it couldn't find. Tick **Add the people not found as new members** if they're new to the portal, or fix the names in the sheet and paste again.
 4. **Import.** Each team gets its boats, program and crew. Teams marked *Novice*/*Juniors* in the Crew column become program boats, which their coaches tick off. Anything already written in a Due column comes in as that round done.

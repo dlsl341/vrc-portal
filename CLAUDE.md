@@ -143,6 +143,11 @@ language, and keep the "propose → preview link → merge" workflow.
   + 3 days overdue. Admin "📋 Paste roster" = `parseRoster` (TSV from Excel/Sheets with quoted multi-line cells, carries
   merged cells down, finds header by "Crew" + "Due …", fuzzy boats `bestMatch`, people `matchPerson` – same last part,
   first-name typo only if ≥5 letters; optional "add the people not found as new members"). Overdue → admin Home alert.
+  **Sign-ups (no spreadsheet after season 1):** `appSettings/maintenance.signupOpen`; team `spots` (`defSpots`: 3 for 1x pair/2x,
+  6 for 4, 12 for 8; admins backfill missing spots once); members Join/Leave (rules: only own id in `crew`, keys crew/updatedAt,
+  join needs signupOpen + size ≤ spots, never programOwned). Admin fold-out: members without a team (`needsTeam` = has
+  current non-Novice/Junior programs, on no team) with Assign selects; boats without a team → `boatTeamsCreate`.
+  "Start next season…" (`nextSeasonForm`) copies teams (+ crews optional) to a new season, due dates +364 days.
 - **Developer feedback** (`#feedback`, top nav "Feedback" + ☰ Club ▸ "Developer feedback", `[data-fb]`): members report
   🐞 bugs / 💡 feature requests / 💬 feedback (`feedback/{id}`: type, page (prefilled from `S.prevView`), title, details,
   steps, expected, photos (≤3 via `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status
