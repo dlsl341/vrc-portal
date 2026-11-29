@@ -1,0 +1,1398 @@
+{
+"programs": {
+"masters": {
+"name": "Masters",
+"color": "#ea3c42",
+"order": 1,
+"opensDays": 6,
+"boatRequired": true,
+"pcocAllowed": true,
+"active": true,
+"description": "Masters rowing – water and erg sessions"
+},
+"intermediate": {
+"name": "Intermediate",
+"color": "#2b6cb0",
+"order": 2,
+"opensDays": 6,
+"boatRequired": true,
+"pcocAllowed": false,
+"active": true,
+"description": "Bridge program between Novice and Masters"
+},
+"novice": {
+"name": "Novice",
+"color": "#2c7a57",
+"order": 3,
+"opensDays": 6,
+"boatRequired": false,
+"pcocAllowed": false,
+"active": true,
+"description": "Learn to Row graduates – coaches can assign boats"
+},
+"rec": {
+"name": "Rec",
+"color": "#a86b12",
+"order": 4,
+"opensDays": 6,
+"boatRequired": true,
+"pcocAllowed": true,
+"active": true,
+"description": "Recreational rowing"
+},
+"para": {
+"name": "Para",
+"color": "#6b5ca5",
+"order": 5,
+"opensDays": 6,
+"boatRequired": true,
+"pcocAllowed": false,
+"active": true,
+"description": "Para / adaptive rowing"
+},
+"juniors": {
+"name": "Juniors",
+"color": "#0f766e",
+"order": 6,
+"opensDays": 6,
+"boatRequired": true,
+"pcocAllowed": false,
+"active": true,
+"description": "Junior program"
+}
+},
+"sessions": {
+"masters-mon-erg": {
+"title": "Masters · Mon erg",
+"programId": "masters",
+"weekday": 0,
+"start": "17:30",
+"end": "18:15",
+"type": "erg",
+"coach": "",
+"capacity": 10,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-tue-erg": {
+"title": "Masters · Tue erg",
+"programId": "masters",
+"weekday": 1,
+"start": "18:00",
+"end": "19:00",
+"type": "erg",
+"coach": "",
+"capacity": 10,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-wed-erg": {
+"title": "Masters · Wed erg",
+"programId": "masters",
+"weekday": 2,
+"start": "18:00",
+"end": "19:00",
+"type": "erg",
+"coach": "",
+"capacity": 10,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-thu-erg": {
+"title": "Masters · Thu erg",
+"programId": "masters",
+"weekday": 3,
+"start": "17:30",
+"end": "18:15",
+"type": "erg",
+"coach": "",
+"capacity": 10,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-sat-am": {
+"title": "Masters · Sat AM",
+"programId": "masters",
+"weekday": 5,
+"start": "09:00",
+"end": "11:45",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "David",
+"eligible": [],
+"notes": "Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-sun-am": {
+"title": "Masters · Sun AM",
+"programId": "masters",
+"weekday": 6,
+"start": "09:00",
+"end": "10:45",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "",
+"eligible": [],
+"notes": "Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"intermediate-sat": {
+"title": "Intermediate · Sat",
+"programId": "intermediate",
+"weekday": 5,
+"start": "13:00",
+"end": "14:45",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": "Masters wishing to row with Intermediates can contact the coach in advance."
+},
+"rec-sun": {
+"title": "Rec · Sun",
+"programId": "rec",
+"weekday": 6,
+"start": "13:00",
+"end": "14:45",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"rec-para-fri-erg": {
+"title": "Rec & Para · Fri erg",
+"programId": "rec",
+"weekday": 4,
+"start": "18:00",
+"end": "19:00",
+"type": "erg",
+"coach": "",
+"capacity": 10,
+"safety": "",
+"eligible": [
+"Rec",
+"Para"
+],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"novice-mon-erg": {
+"title": "Novice · Mon erg",
+"programId": "novice",
+"weekday": 0,
+"start": "19:00",
+"end": "19:45",
+"type": "erg",
+"coach": "",
+"capacity": 18,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"novice-thu-erg": {
+"title": "Novice · Thu erg",
+"programId": "novice",
+"weekday": 3,
+"start": "19:00",
+"end": "19:45",
+"type": "erg",
+"coach": "",
+"capacity": 18,
+"safety": "",
+"eligible": [],
+"notes": "",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"novice-sat": {
+"title": "Novice · Sat on-water",
+"programId": "novice",
+"weekday": 5,
+"start": "",
+"end": "",
+"type": "water",
+"coach": "",
+"capacity": 0,
+"safety": "",
+"eligible": [],
+"notes": "Time to be confirmed by your coach.",
+"season": "Winter",
+"active": true,
+"guestNote": ""
+},
+"masters-mon-pm": {
+"title": "Masters · Mon PM",
+"programId": "masters",
+"weekday": 0,
+"start": "18:00",
+"end": "20:00",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "",
+"eligible": [],
+"notes": "6 pm to sunset. Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Summer",
+"active": false,
+"guestNote": ""
+},
+"masters-tue-pm": {
+"title": "Masters · Tue PM",
+"programId": "masters",
+"weekday": 1,
+"start": "18:00",
+"end": "20:00",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "Dave R",
+"eligible": [],
+"notes": "6 pm to sunset. Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Summer",
+"active": false,
+"guestNote": ""
+},
+"masters-wed-pm": {
+"title": "Masters · Wed PM",
+"programId": "masters",
+"weekday": 2,
+"start": "18:00",
+"end": "20:00",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "Jordan",
+"eligible": [],
+"notes": "6 pm to sunset. Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Summer",
+"active": false,
+"guestNote": ""
+},
+"masters-thu-pm": {
+"title": "Masters · Thu PM",
+"programId": "masters",
+"weekday": 3,
+"start": "18:00",
+"end": "20:00",
+"type": "water",
+"coach": "",
+"capacity": 15,
+"safety": "",
+"eligible": [],
+"notes": "6 pm to sunset. Max 15 boats unless an additional coach/safety boat is listed.",
+"season": "Summer",
+"active": false,
+"guestNote": ""
+}
+},
+"boats": {
+"joseph-cardero": {
+"name": "Joseph Cardero",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"coast-salish": {
+"name": "Coast Salish",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"inspire": {
+"name": "Inspire",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"lions": {
+"name": "Lions",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"rbc": {
+"name": "RBC",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"the-maas": {
+"name": "The Maas",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"dimas-craveiro": {
+"name": "Dimas Craveiro",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 140,
+"kgMax": 64
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"trish-smith-ii": {
+"name": "Trish Smith II",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "dnr",
+"ownership": "club",
+"weight": {
+"lbsMax": 145,
+"kgMax": 66
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"silken-laumann": {
+"name": "Silken Laumann",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 160,
+"kgMax": 73
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"imprimus": {
+"name": "Imprimus",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"dr-george-szasz": {
+"name": "Dr. George Szasz",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"derek-porter-ii": {
+"name": "Derek Porter II",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"x-w-x-way": {
+"name": "X̱wáýx̱way",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"john-lecky": {
+"name": "John Lecky",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMin": 190,
+"lbsMax": 220,
+"kgMin": 86,
+"kgMax": 100
+},
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"carolyn-thompson": {
+"name": "Carolyn Thompson",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "retired",
+"ownership": "club",
+"weight": {
+"lbsMax": 205,
+"kgMax": 93
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet",
+"retiredReason": "Marked RIP on Boat Status sheet"
+},
+"rene-myrand": {
+"name": "Rene Myrand",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 230,
+"kgMax": 104
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"private-1x-1": {
+"name": "Private 1x #1",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "private",
+"weight": null,
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"private-1x-2": {
+"name": "Private 1x #2",
+"rigs": [
+"1x"
+],
+"currentRig": "1x",
+"seats": 1,
+"status": "available",
+"ownership": "private",
+"weight": null,
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"private-2x-1": {
+"name": "Private 2x #1",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "private",
+"weight": null,
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"oar-ca": {
+"name": "Oar-ca",
+"rigs": [
+"2x",
+"2-"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMin": 145,
+"lbsMax": 175,
+"kgMin": 66,
+"kgMax": 79
+},
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"andrew-ling": {
+"name": "Andrew Ling",
+"rigs": [
+"2x",
+"2-"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 155,
+"kgMax": 70
+},
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"atlanta": {
+"name": "Atlanta",
+"rigs": [
+"2x",
+"2-"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 170,
+"kgMax": 77
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"la-32": {
+"name": "LA 32",
+"rigs": [
+"2x",
+"2-"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 170,
+"kgMax": 77
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"rio-2016": {
+"name": "Rio 2016",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 170,
+"kgMax": 77
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"heddle-mcbean": {
+"name": "Heddle McBean",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 170,
+"kgMax": 77
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"alley-kat": {
+"name": "alLey KAT",
+"rigs": [
+"2-",
+"2x"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"mac-dave": {
+"name": "Mac&Dave",
+"rigs": [
+"2-",
+"2x"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"champion": {
+"name": "Champion",
+"rigs": [
+"2-"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 190,
+"kgMax": 86
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"leslie-eglington": {
+"name": "Leslie Eglington",
+"rigs": [
+"2x",
+"2-"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"paradise": {
+"name": "Paradise",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 190,
+"kgMax": 86
+},
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"kraken": {
+"name": "Kraken",
+"rigs": [
+"2-",
+"2x"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 195,
+"kgMax": 88
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"stan-fran": {
+"name": "Stan Fran",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 220,
+"kgMax": 100
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"betsy-segal": {
+"name": "Betsy Segal",
+"rigs": [
+"4+",
+"4x+"
+],
+"currentRig": "4+",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMin": 145,
+"lbsMax": 175,
+"kgMin": 66,
+"kgMax": 79
+},
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"carl-ogawa": {
+"name": "Carl Ogawa",
+"rigs": [
+"4x+",
+"4+"
+],
+"currentRig": "4x+",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 160,
+"kgMax": 73
+},
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"athens-2004": {
+"name": "Athens 2004",
+"rigs": [
+"4x",
+"4-"
+],
+"currentRig": "4x",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 160,
+"kgMax": 73
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"roberto-dosil": {
+"name": "Roberto Dosil",
+"rigs": [
+"4+",
+"4x+"
+],
+"currentRig": "4+",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 160,
+"kgMax": 73
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"lorne-loomer": {
+"name": "Lorne Loomer",
+"rigs": [
+"4x",
+"4-"
+],
+"currentRig": "4x",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"carole-daviau": {
+"name": "Carole Daviau",
+"rigs": [
+"4x"
+],
+"currentRig": "4x",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"richard-n-mcclure": {
+"name": "Richard N. McClure",
+"rigs": [
+"4+",
+"4x+"
+],
+"currentRig": "4+",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"jen-reid": {
+"name": "Jen Reid",
+"rigs": [
+"4-",
+"4x"
+],
+"currentRig": "4-",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 190,
+"kgMax": 86
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"don-arnold": {
+"name": "Don Arnold",
+"rigs": [
+"4x"
+],
+"currentRig": "4x",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 190,
+"kgMax": 86
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"henley-1976": {
+"name": "Henley 1976",
+"rigs": [
+"4-",
+"4x"
+],
+"currentRig": "4-",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 230,
+"kgMax": 104
+},
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"david-ellis": {
+"name": "David Ellis",
+"rigs": [
+"8+"
+],
+"currentRig": "8+",
+"seats": 8,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 175,
+"kgMax": 79
+},
+"maintenanceProgram": "Sat Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"beijing-2008": {
+"name": "Beijing 2008",
+"rigs": [
+"8+"
+],
+"currentRig": "8+",
+"seats": 8,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 180,
+"kgMax": 82
+},
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"john-metras": {
+"name": "John Metras",
+"rigs": [
+"8+"
+],
+"currentRig": "8+",
+"seats": 8,
+"status": "available",
+"ownership": "club",
+"weight": {
+"lbsMax": 200,
+"kgMax": 90
+},
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"barcelona-92": {
+"name": "Barcelona 92",
+"rigs": [
+"8+"
+],
+"currentRig": "8+",
+"seats": 8,
+"status": "repair",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Novice",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"capt-trevor-greene": {
+"name": "Capt. Trevor Greene",
+"rigs": [
+"4x"
+],
+"currentRig": "4x",
+"seats": 4,
+"status": "repair",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"chip-n-dale": {
+"name": "Chip n' Dale",
+"rigs": [
+"8x+",
+"8+"
+],
+"currentRig": "8x+",
+"seats": 8,
+"status": "repair",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Imported from 2026 Boat Sign Out sheet"
+},
+"coal-harbour": {
+"name": "Coal Harbour",
+"rigs": [
+"2-",
+"2x"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Found on 2025 Maintenance List only, not on the Boat Status tab. Please confirm this boat is still in the fleet."
+},
+"new-hudson": {
+"name": "New Hudson",
+"rigs": [
+"2-",
+"2x"
+],
+"currentRig": "2-",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Sun Masters",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Found on 2025 Maintenance List only, not on the Boat Status tab. Please confirm this boat is still in the fleet."
+},
+"empress": {
+"name": "Empress",
+"rigs": [
+"2x"
+],
+"currentRig": "2x",
+"seats": 2,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Rec",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Found on 2025 Maintenance List only, not on the Boat Status tab. Please confirm this boat is still in the fleet."
+},
+"spirit-of-56": {
+"name": "Spirit of 56",
+"rigs": [
+"4+",
+"4x+"
+],
+"currentRig": "4+",
+"seats": 4,
+"status": "available",
+"ownership": "club",
+"weight": null,
+"maintenanceProgram": "Juniors",
+"manufacturer": "",
+"year": null,
+"serial": "",
+"notes": "",
+"statusNote": "",
+"source": "Found on 2025 Maintenance List only, not on the Boat Status tab. Please confirm this boat is still in the fleet."
+}
+}
+}
