@@ -220,3 +220,24 @@ ${detail}${button(link, 'See the session')}`);
   const text = `${title}\n${when}\n\n${by || 'Your coach'} ${cancelled ? 'cancelled' : 'changed'} your booking${note ? ': ' + note : '.'}${!cancelled && boat ? '\nBoat: ' + boat : ''}${!cancelled && crew.length ? '\nCrew: ' + crew.join(', ') : ''}\n\n${link}`;
   return { subject, html, text };
 }
+
+// Maintenance team reminder: a week before the round is due, or a nudge 3 days after.
+export function maintReminderEmail({ label, roundNo, due, late, crew = [], link, guidelines }) {
+  const subject = late ? `Maintenance overdue: ${label} (round ${roundNo}, due ${dateLabel(due)})` : `Maintenance due ${dateLabel(due)}: ${label} (round ${roundNo})`;
+  const html = frame(late ? 'Boat maintenance is overdue' : 'Boat maintenance is due next week', `<p><b>${esc(label)}</b> – round ${roundNo}, due <b>${esc(dateLabel(due))}</b>.</p>
+<p>${late ? 'It hasn’t been marked done yet. If you’ve already done it, please mark it done in the portal so the log is right.' : 'Please agree a time with your team and mark it done in the portal when it’s finished.'}</p>
+${crew.length ? `<p>Your team: ${esc(crew.join(', '))}</p>` : ''}
+<p>Found damage? Report it straight away with <b>Report damage</b> on the boat. Need parts? Use <b>Request parts</b> on the Maintenance page.</p>
+${button(link, 'Open the Maintenance page')}`);
+  const text = `${label} – maintenance round ${roundNo}, due ${dateLabel(due)}.\n${late ? 'It hasn’t been marked done yet. If it’s done, please mark it done in the portal.' : 'Please agree a time with your team and mark it done in the portal when finished.'}\n${crew.length ? 'Your team: ' + crew.join(', ') + '\n' : ''}\n${link}`;
+  return { subject, html, text };
+}
+// A member asked the Inventory team for parts.
+export function partsEmail({ who, what, item, qty, urgency, notes, link }) {
+  const subject = `Parts request${urgency === 'now' ? ' (boat can’t be used)' : ''}: ${item} for ${what}`;
+  const urg = { later: 'Can wait', soon: 'Needed soon', now: 'Boat can’t be used until fixed' }[urgency] || urgency || '';
+  const html = frame('New parts request', `<p><b>${esc(who)}</b> asked for:</p>
+<p style="background:#f7f6f3;border-left:4px solid #ea3c42;padding:10px 14px"><b>${esc(qty ? qty + ' × ' : '')}${esc(item)}</b><br>For: ${esc(what)}${urg ? '<br>' + esc(urg) : ''}${notes ? '<br>' + esc(notes) : ''}</p>${button(link, 'See parts requests')}`);
+  const text = `${who} asked for ${qty ? qty + ' × ' : ''}${item}\nFor: ${what}\n${urg}${notes ? '\n' + notes : ''}\n\n${link}`;
+  return { subject, html, text };
+}

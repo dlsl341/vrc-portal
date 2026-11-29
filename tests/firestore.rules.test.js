@@ -435,3 +435,30 @@ test('coaches change bookings only in the programs they coach', async () => {
   await assertFails(setDoc(doc(as('dan'), 'bookings/new2'), booking({ sessionId: 's2', createdBy: 'dan' })));
   await assertFails(updateDoc(doc(as('bob'), 'bookings/k1'), { boatId: 'b7' }));               // a member who isn't the booker
 });
+
+test('maintenance teams: crew mark their own rounds; coaches for program boats; parts go to inventory', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'maintTeams/t1'), { season: '2026/27', label: '2x Atlanta', boatIds: ['b1'], crew: ['m_alice'] });
+    await setDoc(doc(db, 'maintTeams/t2'), { season: '2026/27', label: '8+ Metras', boatIds: ['b2'], crew: [], programOwned: true, program: 'Novice' });
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'] });
+    await setDoc(doc(db, 'members/m_bob'), { displayName: 'Bob', linkedUser: 'bob', roles: ['rower', 'inventory'] });
+  });
+  const rec = (by, teamId = 't1', round = 'r1') => ({ teamId, round, date: '2026-11-28', by, memberIds: [], notes: '' });
+  await assertSucceeds(setDoc(doc(as('alice'), 'maintDone/t1_r1'), rec('alice')));
+  await assertFails(setDoc(doc(as('alice'), 'maintDone/t1_r2'), rec('alice', 't1', 'r3')));     // id must match team + round
+  await assertFails(setDoc(doc(as('bob'), 'maintDone/t1_r2'), rec('bob', 't1', 'r2')));         // not on the team
+  await assertSucceeds(setDoc(doc(as('dan'), 'maintDone/t2_r1'), rec('dan', 't2')));            // coach, program boats
+  await assertFails(setDoc(doc(as('dan'), 'maintDone/t1_r2'), rec('dan', 't1', 'r2')));
+  await assertSucceeds(setDoc(doc(as('carol'), 'maintDone/t1_r2'), rec('carol', 't1', 'r2'))); // admin
+  await assertFails(setDoc(doc(as('alice'), 'maintTeams/t3'), { label: 'x' }));
+  await assertFails(deleteDoc(doc(as('bob'), 'maintDone/t1_r1')));
+  await assertSucceeds(deleteDoc(doc(as('alice'), 'maintDone/t1_r1')));
+  const pr = { by: 'alice', memberId: 'm_alice', boatId: 'b1', item: 'Footstretcher bolt', qty: 2, urgency: 'soon', notes: '', status: 'open', at: 'now' };
+  await assertSucceeds(setDoc(doc(as('alice'), 'partsRequests/p1'), pr));
+  await assertFails(setDoc(doc(as('alice'), 'partsRequests/p2'), { ...pr, memberId: 'm_bob' }));
+  await assertSucceeds(getDoc(doc(as('bob'), 'partsRequests/p1')));                             // inventory team reads
+  await assertSucceeds(updateDoc(doc(as('bob'), 'partsRequests/p1'), { status: 'ordered' }));
+  await assertFails(updateDoc(doc(as('alice'), 'partsRequests/p1'), { status: 'done' }));
+  await assertFails(getDoc(doc(as('dan'), 'partsRequests/p1')));
+});

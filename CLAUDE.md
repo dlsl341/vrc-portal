@@ -133,6 +133,16 @@ language, and keep the "propose → preview link → merge" workflow.
   (key = slugs `make_model|any_seats`; admins write). `boatPhoto(b)`: own photo → make+model+seats → make+seats (any model)
   → none, then `boatOutline(rig,seats)` draws an original top-view SVG (riggers per seat, cox circle for +). Shown only in
   the boat drawer (`.bph.big`) – the user preferred Fleet cards without pictures. Never scrape builder images – admins upload their own / permitted ones.
+- **Maintenance teams** (Maintenance page, above scheduled jobs; replaced the "2026/27 Boat Maintenance" sheet):
+  `appSettings/maintenance` {season, rounds[{id r1…, due}], guidelines}; `maintTeams/{id}` {season, label, boatIds[], equipment,
+  program, programOwned (Novice/Juniors – coaches mark done), crew[memberIds], secondRiggers, unmatched[], order};
+  `maintDone/{teamId}_{roundId}` {teamId, round, date, by uid, memberIds, notes} (crew / program coaches / admins; also
+  writes a `maintenance` log per boat). `partsRequests` {by, memberId, boatId|equipment, item, qty, urgency, status
+  open|ordered|done} – role `inventory` (Inventory team) + admins see/update; trigger `partsRequestEmail`. Server
+  `maintReminders` (daily 08:10 UTC-7, pure logic `functions/maintenance.js`, tests/maintenance.test.mjs): 7 days before
+  + 3 days overdue. Admin "📋 Paste roster" = `parseRoster` (TSV from Excel/Sheets with quoted multi-line cells, carries
+  merged cells down, finds header by "Crew" + "Due …", fuzzy boats `bestMatch`, people `matchPerson` – same last part,
+  first-name typo only if ≥5 letters; optional "add the people not found as new members"). Overdue → admin Home alert.
 - **Developer feedback** (`#feedback`, top nav "Feedback" + ☰ Club ▸ "Developer feedback", `[data-fb]`): members report
   🐞 bugs / 💡 feature requests / 💬 feedback (`feedback/{id}`: type, page (prefilled from `S.prevView`), title, details,
   steps, expected, photos (≤3 via `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status

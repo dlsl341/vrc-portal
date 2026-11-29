@@ -79,6 +79,14 @@ Want to erg when there's no class? **Programs ▾ Open erg** (or **+ Open erg** 
 - Under **Programs ▾ Coxswains**, mark which on-water sessions you can cox over the next two weeks – one date at a time, or **Every week**.
 - Crews booking a boat that needs a cox see available coxswains first. The Coxswains page also lists boats still looking for a cox.
 
+## maint-teams | Your maintenance team | all | maintenance
+Every club boat has a **maintenance team** for the season, plus teams for blades, safety boats and ergs.
+- Your team is shown at the top of **Fleet ▾ Maintenance** and on your Home page when a round is due: your boat(s), your teammates and the next due date.
+- Agree a time with your team. When it's done, one of you taps **✓ Mark round done**, picks who did it and adds notes (e.g. "stroke seat wheel needs attention"). The notes go in each boat's maintenance log.
+- Found damage? Tick **We found damage** and the damage report opens next. Need parts? **Request parts** emails the Inventory team.
+- You'll get a reminder a week before each due date, and a nudge 3 days after if it isn't marked done.
+- Doing maintenance doesn't give your crew priority for the boat.
+
 ## results | Logging results & Concept2 | all | results
 1. **Training ▾ Results → + Log a result** (or **Log result** on your booking once the session has started).
 2. Enter **distance** (switch between **km** and **m**) and **time**. Split per 500 m and watts are worked out for you; add strokes per minute, heart rate, calories or notes if you like.
@@ -246,6 +254,17 @@ Use **👁 View as** to see the portal exactly as one member sees it: their Home
 - It's **view only**. Buttons still show, but nothing is booked, changed, uploaded or sent. You'll see "View only – nothing was changed" instead.
 - Every use is noted on the Admin page, so all admins can see who viewed as whom.
 - What they see comes from the same data you see, so it's a very close match. Something they're blocked from by the club's security rules may not show up as an error here.
+
+## admin-maint-teams | Setting up maintenance teams | admin | maintenance
+1. Open **Fleet ▾ Maintenance**, then **📋 Paste the roster**.
+2. In the season's maintenance spreadsheet, select from the header row (*Second Set of Riggers · Assigned Program · Crew · Due …*) down to the last team. Include the notes above it if you want them as the guidelines. Copy, then paste.
+3. Check the preview. It lists any boat or name it couldn't find. Tick **Add the people not found as new members** if they're new to the portal, or fix the names in the sheet and paste again.
+4. **Import.** Each team gets its boats, program and crew. Teams marked *Novice*/*Juniors* in the Crew column become program boats, which their coaches tick off. Anything already written in a Due column comes in as that round done.
+- Teams with a **⚠ to fix** badge still have names from the sheet that weren't matched. Open the team, add the right people or boat, and save.
+- **Rounds & guidelines** changes the due dates and the notes shown at the top.
+- **⬇ CSV** downloads the whole grid.
+- Overdue teams show on your Home page and at the top of the list. Teams also get a reminder a week before each due date and a nudge 3 days after.
+- **Parts requests** go to members with the **Inventory team** role (Edit member → Roles). If nobody has that role, they go to admins. Change a request's status to *Ordered* or *Done* in the list.
 
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.
