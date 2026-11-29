@@ -36,9 +36,10 @@ Home is your personal dashboard:
 
 ## book | Booking a session | all | programs
 1. Go to **Programs ▾ Weekly schedule** and pick a session – use ‹ › to change weeks.
-2. On-water sessions: tap **Book a boat**, choose the boat class and boat (e.g. *4x · Sculling*), put yourself and your crew in the seats (bow → stroke) and add a cox if the boat needs one. Leave a seat **open** to let others join.
-3. Erg sessions: tap **Sign me up** – you get the next free erg in your program's block.
-4. Add it to your calendar when asked (Google, Outlook or a calendar file).
+2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. You can also tap **Singles**, **Doubles**, **Quads** or **Eights**. Boats you've used lately are listed first.
+3. Tap each seat (bow → stroke) and type a few letters of a name. You and the people you usually row with are listed first. Add a cox if the boat needs one, and leave a seat **open** to let others join.
+4. Erg sessions: tap **Sign me up** – you get the next free erg in your program's block.
+5. Add it to your calendar when asked (Google, Outlook or a calendar file).
 
 - You can book a program's sessions while you're **registered** in that program for the date (see *Programs, seasons and registration*).
 - Booking opens **6 days before** (some programs differ) and closes when the session starts.
