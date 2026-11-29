@@ -248,6 +248,14 @@ Members can get portal messages on Slack instead of email. It's built, but it ne
 
 Until then everyone gets email as usual. Admins can already see and set their own choice on My profile.
 
+## demo | Demo portal for trying things out | admin | admin
+The **demo portal** is the same portal filled with made-up people and data, so someone can try everything without seeing or changing real club data.
+- Open it at **vrc-rower-s-portal.web.app/?demo**. Share that link with anyone you want to show the portal to. No sign-in needed.
+- A purple bar at the top switches between **Admin**, **Coach** and **Member**, so you can see each view.
+- Everything works: booking, results, challenges, regattas, maintenance teams, fees, the Admin page. Changes are kept only in that browser and never reach the real portal. Emails and Slack messages aren't sent.
+- **↺ Reset** starts again with fresh sample data. The dates move with the calendar, so the demo always looks current.
+- **Real portal** takes you back to the normal sign-in.
+
 ## admin-viewas | View as a member | admin | admin
 Use **👁 View as** to see the portal exactly as one member sees it: their Home page, bookings, profile, menus and what they're allowed to do. It helps when someone says "I can't see the Book button".
 - Start it from the **Admin page → 👁 View as a member** (type their name), or from the **👁 View as …** button on their profile.

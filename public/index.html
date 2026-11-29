@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* demo portal (?demo): run the real portal on made-up data in this browser – swap Firebase for the demo modules */
+if(/(^|[?&])demo(=|&|$)/.test(location.search.slice(1))){window.__DEMO=true;var G='https://www.gstatic.com/firebasejs/10.12.2/',M={};['app','auth','firestore','storage'].forEach(function(n){M[G+'firebase-'+n+'.js']='./demo/firebase-'+n+'.js'});document.write('<script type="importmap">'+JSON.stringify({imports:M})+'<\/script>');document.title='VRC Rowing Portal – demo'}
+</script>
 <script>/* invitation links: keep the token through sign-in */try{var q=new URLSearchParams(location.search),t=q.get('invite');if(t&&/^[A-Za-z0-9_-]{20,80}$/.test(t)){localStorage.setItem('vrcInvite',t);q.delete('invite');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -432,7 +435,7 @@ ol.steps{margin:4px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5}
 ol.steps li{margin-bottom:8px}
 
 #vabar{position:sticky;top:0;z-index:60;background:#2a5d9c;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 12px;font-size:13.5px}
-#vabar b{font-weight:600}#vabar .btn{background:#fff;color:#231f20;border:0;padding:4px 12px;font-size:12.5px}
+#vabar b{font-weight:600}#vabar.demo{background:#5b3a8c}#vabar.demo .btn.on{background:#ffd76a}#vabar .btn{background:#fff;color:#231f20;border:0;padding:4px 12px;font-size:12.5px}
 body.va .role{background:#2a5d9c;color:#fff}
 .edited{font-size:12px;color:#2a5d9c;margin-top:3px}
 /* search picker: replaces long dropdowns (boats, crew, members) with a searchable list – much easier on phones */
@@ -2399,6 +2402,12 @@ function stopViewAs(){const v=S.va;if(!v)return;
   setTimeout(()=>openMember(v.mid),back?200:0);
 }
 function vaBar(){let b=$('#vabar');
+  if(!S.va&&window.__DEMO){let r='admin';try{r=localStorage.getItem('vrcDemoRole')||'admin'}catch(e){}
+    const html=`<span>🧪 <b>Demo portal</b> – made-up people and data. Changes stay in this browser. See it as:</span>${['admin','coach','member'].map(x=>`<button class="btn ${x===r?'on':''}" data-demorole="${x}">${{admin:'Admin',coach:'Coach',member:'Member'}[x]}</button>`).join('')}<button class="btn" id="demoReset">↺ Reset</button><a class="btn" href="${location.pathname}">Real portal</a>`;
+    if(!b){b=document.createElement('div');b.id='vabar';b.className='demo';document.body.prepend(b)}
+    if(b._h!==html){b.innerHTML=html;b._h=html;b.querySelectorAll('[data-demorole]').forEach(x=>x.onclick=()=>{try{localStorage.setItem('vrcDemoRole',x.dataset.demorole)}catch(e){}location.hash='home';location.reload()});
+      $('#demoReset').onclick=()=>{if(confirm('Start the demo again with fresh sample data?'))window.__demoReset()}}
+    return}
   if(!S.va){if(b)b.remove();return}
   const m=S.members[S.va.mid]||{};
   const html=`<span>👁 You’re seeing the portal as <b>${esc(S.va.name)}</b>${S.va.uid?'':' (not signed in to the portal yet)'}${S.isAdmin?' – an admin':''} · view only, nothing you click is saved</span><button class="btn" id="vaExit">Exit view as</button>`;
@@ -2873,6 +2882,7 @@ async function c2Connect(){
 }
 async function c2Call(path,body){
   if(S.va)throw new Error('Not available while viewing as a member');
+  if(window.__DEMO)throw new Error('Concept2 isn’t connected in the demo');
   const tok=await S.user.token();
   const r=await fetch('/c2/'+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body||{})});
   let j={};try{j=await r.json()}catch(e){}
