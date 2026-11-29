@@ -277,7 +277,8 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - **Search picker** (phones): every `<select>` in the modal with >12 options, plus crew/cox seat selects, is swapped by
   `enhanceSelects` (run by `openModal` + a MutationObserver on `#mbox`) for a `.ssbtn` that opens `#picker` – full-screen
   on ≤700px, search box (accent-insensitive, all words must match option text + optgroup label), optgroup headings,
-  size chips for boats, and suggestions on top (`pickSuggest`: boats you used lately; you + people you row with). The real
+  size chips + facet chips for boats (Sculling/Sweep, Coxed/No cox, Rigged now – from the option's `data-rigs`/`data-cur`;
+  the chosen boat's rig is preset via `S._wantRig` in `drawRig`), and suggestions on top (`pickSuggest`: boats you used lately; you + people you row with). The real
   `<select>` stays (`.ss-native`, hidden) so forms read it as before; choosing dispatches `change`.
 - Photos are resized client-side (damage ≤1600px JPEG, profile 400px square).
 
