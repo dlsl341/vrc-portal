@@ -283,6 +283,14 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - **Keep the Help guides current:** any PR that changes what members see (screens, button names, rules, emails) must
   update `public/help/articles.md` in the same PR (add a guide for new features). The PR check "Help guides up to
   date?" warns when `public/index.html` changes without it.
+- **Keep the overview deck current:** "VRC Rowers Portal – Overview" is a claude.ai Slides artifact
+  (https://claude.ai/artifact/Qu6YjxArGhHTszxgh1rHub, slug `c18848a9-5f71-4521-b766-6851c20d0b12`; files
+  `project/deck.json`, `project/deck.css`, `project/slides/<id>.html`). After a **major** change is merged (a new page or
+  feature, a security or workflow change – not small fixes), update the matching slide, the "Where it stands today"
+  numbers (version, merged PRs, tests, help guides) and "What's next", then tell the user in the same reply as the
+  version number. Revise it with list_files/read_file + publish_files (mode patch). Screenshots come from the fake-Firebase
+  test setup with **made-up member names** only – never real members. If the Artifact tools aren't available in a
+  session, tell the user the deck needs updating.
 - Run `npm test` locally if Java + network are available; otherwise CI runs it. Add a rules test for
   any rules change.
 - **Regatta roles load late**: committee/dockmaster rights come from `members.roles`, so `render()` subscribes to
