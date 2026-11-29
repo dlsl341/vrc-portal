@@ -784,7 +784,12 @@ function maintTeamsHtml(){
   ensurePartsSub();
   if(canAdmin()&&!S.va&&!S._spotsFix&&mTeams().length){S._spotsFix=1;mTeams().filter(([,t])=>t.spots==null&&!t.programOwned).forEach(([id,t])=>S.db.doc('maintTeams/'+id).update({spots:defSpots(t)}).catch(()=>{}))}
   const c=mCfg(),teams=mTeams();
-  if(!c||!teams.length)return canAdmin()?`<div class="banner" style="margin-bottom:22px"><h3>Maintenance teams</h3>Bring in this season's maintenance roster: copy the table from your spreadsheet (from the header row with “Crew” and the “Due …” dates down to the last team) and paste it here. Boats and members are matched automatically, and you can check the matches before anything is saved.<div class="actions" style="margin-top:12px"><button class="btn pri" id="mtPaste">📋 Paste the roster</button><button class="btn" id="mtRounds">Rounds & guidelines</button></div></div>`:'';
+  if(!c||!teams.length)return canAdmin()?`<div class="banner" style="margin-bottom:22px;text-align:left"><h3>Set up maintenance teams${c?' for '+esc(c.season):''}</h3>
+    <ol style="margin:8px 0 0;padding-left:20px;line-height:1.6">
+      <li><b>Rounds & sign-ups</b> – set the season’s due dates and switch on member sign-ups.</li>
+      <li>Then either <b>📋 Paste the roster</b> once from this season’s spreadsheet (teams and people come across), or <b>Create a team for every boat</b> and let members sign up.</li>
+    </ol>
+    <div class="actions" style="margin-top:12px"><button class="btn pri" id="mtRounds">Rounds & sign-ups</button><button class="btn" id="mtPaste">📋 Paste the roster</button>${c?`<button class="btn" id="mtBoatTeams">Create a team for every boat</button>`:''}</div></div>`:'';
   const rounds=c.rounds||[],mine=myMaintTeams(),f=S.mtFilter||'all',me=myMemberId();
   const progs=[...new Set(teams.map(([,t])=>t.program).filter(Boolean))];
   let L=teams;if(f==='mine')L=mine;else if(f==='overdue')L=overdueTeams();else if(f==='open')L=teams.filter(([,t])=>openSpots(t)>0);else if(f.startsWith('p:'))L=teams.filter(([,t])=>t.program===f.slice(2));
