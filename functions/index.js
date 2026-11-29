@@ -14,10 +14,11 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, smtpSettings, validEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail } from './mail.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
+import { remindersDue } from './maintenance.js';
 import { route, slackText, slackToken, slackApi, lookupByEmail, dm, slackErrorText } from './slack.js';
 import { ergGroupsText, parseErgGroups, pickPromotion, bcTime } from './waitlist.js';
 
@@ -747,6 +748,44 @@ export const regattaReminders = onSchedule({ schedule: '0 8 * * *', region: REGI
       }
     }
   }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Maintenance teams: remind each team a week before a round is due and 3 days after if not done.
+// Program-owned teams (Novice, Juniors) go to that program's coaches instead of a crew.
+export const maintReminders = onSchedule({ schedule: '10 8 * * *', region: REGION, timeZone: 'Etc/GMT+7' }, async () => {
+  const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
+  const cfgDoc = await db.doc('appSettings/maintenance').get(); if (!cfgDoc.exists) return;
+  const cfg = cfgDoc.data(); const rounds = cfg.rounds || [];
+  const teams = (await db.collection('maintTeams').where('season', '==', cfg.season || '').get()).docs.map(d => ({ id: d.id, ...d.data() }));
+  const done = new Set((await db.collection('maintDone').get()).docs.map(d => d.id));
+  const todo = remindersDue(rounds, teams, done, today);
+  if (!todo.length) return;
+  const progs = Object.fromEntries((await db.collection('programs').get()).docs.map(d => [d.data().name, d.id]));
+  for (const x of todo) {
+    const t = teams.find(y => y.id === x.teamId), r = rounds.find(y => y.id === x.roundId), roundNo = rounds.indexOf(r) + 1;
+    let ids = t.crew || [];
+    if (t.programOwned && progs[t.program]) ids = (await db.collection('members').where('coachPrograms', 'array-contains', progs[t.program]).get()).docs.map(d => d.id);
+    const names = [];
+    for (const mid of t.crew || []) { const m = await db.doc('members/' + mid).get(); if (m.exists) names.push(m.data().displayName); }
+    const emails = [...new Set((await Promise.all(ids.map(emailForMember))).filter(Boolean).map(e => e.toLowerCase()))];
+    if (!emails.length) continue;
+    await sendOnce(`maint_${x.kind}_${t.id}_${r.id}_${r.due}`, { bcc: emails, label: t.label },
+      maintReminderEmail({ label: t.label, roundNo, due: r.due, late: x.kind === 'late', crew: names, link: `${SITE}/#maintenance` }));
+  }
+});
+// Parts requests go to members with the Inventory team role (admins if nobody has it yet).
+export const partsRequestEmail = onDocumentCreated({ document: 'partsRequests/{id}', region: REGION }, async (event) => {
+  const p = event.data && event.data.data(); if (!p) return;
+  const inv = (await db.collection('members').where('roles', 'array-contains', 'inventory').get()).docs.map(d => d.id);
+  let emails = (await Promise.all(inv.map(emailForMember))).filter(Boolean);
+  if (!emails.length) emails = await adminEmails('issueEmails');
+  if (!emails.length) return;
+  let what = p.equipment || '';
+  if (p.boatId) { const b = await db.doc('boats/' + p.boatId).get(); what = b.exists ? b.data().name : p.boatId; }
+  const who = p.memberId ? ((await db.doc('members/' + p.memberId).get()).data() || {}).displayName || 'A member' : 'A member';
+  await sendOnce('parts_' + event.params.id, { bcc: [...new Set(emails.map(e => e.toLowerCase()))], label: 'inventory team' },
+    partsEmail({ who, what: what || 'general', item: p.item, qty: p.qty, urgency: p.urgency, notes: p.notes, link: `${SITE}/#maintenance` }));
 });
 
 // ---------------------------------------------------------------------------------------------
