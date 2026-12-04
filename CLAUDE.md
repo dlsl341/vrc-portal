@@ -150,7 +150,7 @@ language, and keep the "propose → preview link → merge" workflow.
   "Start next season…" (`nextSeasonForm`) copies teams (+ crews optional) to a new season, due dates +364 days.
 - **Developer feedback** (`#feedback`, top nav "Feedback" + ☰ Club ▸ "Developer feedback", `[data-fb]`): members report
   🐞 bugs / 💡 feature requests / 💬 feedback (`feedback/{id}`: type, page (prefilled from `S.prevView`), title, details,
-  steps, expected, photos (≤3 via `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status
+  steps, expected, photos (≤3: `photoField(3,…)` + `enablePhotoField(3)` thumbnail picker – adds up, × removes, toast when over the limit; `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status
   new|planned|progress|done|wont, adminNote, exportedAt). Everyone reads and ▲ +1s (own key only); authors edit/delete
   while "new"; admins set status/reply. Admin tools: tick items (or "Select all shown") → **📋 Copy for Claude** /
   **⬇ Download .md** (`fbClaudeText`: a self-contained brief pointing at this repo + CLAUDE.md, marks `exportedAt`).
