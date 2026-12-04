@@ -241,3 +241,18 @@ export function partsEmail({ who, what, item, qty, urgency, notes, link }) {
   const text = `${who} asked for ${qty ? qty + ' × ' : ''}${item}\nFor: ${what}\n${urg}${notes ? '\n' + notes : ''}\n\n${link}`;
   return { subject, html, text };
 }
+
+// Automatic calendar invite for a booking (member turned on "Send my bookings to my calendar").
+// The .ics rides along as icalEvent so Google / Apple / Outlook add, update or remove the event by themselves.
+export function calInviteEmail({ firstName, title, date, start, end, details, method, note, link }) {
+  const cancel = method === 'CANCEL';
+  const subject = `${cancel ? 'Cancelled: ' : note ? 'Updated: ' : ''}${title} – ${dateLabel(date)}${start ? ' ' + hmRange(start, end) : ''}`;
+  const lines = String(details || '').split('\n').filter(l => l && !/^Sign-out sheet:/.test(l));
+  const html = frame(cancel ? 'Removed from your calendar' : 'Added to your calendar', `<p>Hi ${esc(firstName || 'there')},</p>
+${note ? `<p><b>${esc(note)}</b></p>` : ''}
+<p><b>${esc(title)}</b><br>${esc(dateLabel(date))}${start ? ', ' + esc(hmRange(start, end)) : ''}</p>
+${lines.length && !cancel ? `<p>${lines.map(esc).join('<br>')}</p>` : ''}
+<p style="color:#555">${cancel ? 'This session has been taken off your calendar.' : 'Your calendar adds this by itself and keeps it up to date when the booking changes.'} You can switch this off in My profile → Calendar.</p>
+${button(link, 'Open the sign-out sheet')}`);
+  return { subject, html, text: `Hi ${firstName || 'there'},\n${note ? note + '\n' : ''}\n${title}\n${dateLabel(date)}${start ? ', ' + hmRange(start, end) : ''}\n${lines.join('\n')}\n${link}\n\nSwitch this off in My profile → Calendar.` };
+}

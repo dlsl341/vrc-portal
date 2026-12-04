@@ -14,8 +14,9 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail } from './mail.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
+import { slotNumber, sessionTypeOf, eventTitle, eventDescription, calTargets } from './calsync.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
 import { remindersDue } from './maintenance.js';
@@ -383,6 +384,82 @@ export const emailOnBookingEdit = onDocumentWritten({ document: 'bookings/{id}',
     by: cancelled ? before.cancelledByName : after.editedByName, note: cancelled ? before.cancelNote : after.editNote, cancelled: !!cancelled });
   const stamp = String((cancelled ? before.cancelledAt : after.editedAt) || Date.now()).replace(/\W/g, '');
   await sendOnce(`bkedit_${event.params.id}_${stamp}`, { bcc: [...emails], label: 'crew' }, msg);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Automatic calendar invites. A member who turns on My profile → Calendar → "Send my bookings to my calendar"
+// (memberPrefs.calSync) gets an emailed invite for every booking they're in. Same UID as the portal's manual
+// "Add to calendar" (<bookingId>@vrc-rowing-portal) and a rising SEQUENCE, so calendars update the one event:
+// crew / boat / erg / date changes → updated invite to everyone in the boat; leaving or cancelling → CANCEL.
+// Open erg bookings and cancelled / reinstated classes are covered too. Pure naming logic in calsync.js.
+async function prefsForMember(mid) {
+  const m = await db.doc('members/' + mid).get();
+  const uid = m.exists ? m.data().linkedUser : null;
+  const p = await db.doc('memberPrefs/' + (uid || mid)).get();
+  return p.exists ? p.data() : {};
+}
+const calOn = async mid => (await prefsForMember(mid)).calSync === true;
+async function bookingEvent(bid, b) {
+  const [sessSnap, occSnap, boatSnap] = await Promise.all([db.doc('sessions/' + b.sessionId).get(),
+    db.doc('occurrences/' + b.sessionId + '_' + ymdOf(b.date)).get(), b.boatId ? db.doc('boats/' + b.boatId).get() : null]);
+  const s = sessSnap.exists ? sessSnap.data() : {}, o = occSnap.exists ? occSnap.data() : {};
+  const [progSessions, types] = await Promise.all([s.programId ? db.collection('sessions').where('programId', '==', s.programId).get() : null,
+    s.programId ? db.doc('sessionTypes/' + s.programId).get() : null]);
+  const slot = slotNumber(b.sessionId, s, progSessions ? docsMap(progSessions) : {});
+  const type = types && types.exists ? sessionTypeOf(types.data(), s) : '';
+  const boatName = boatSnap && boatSnap.exists ? boatSnap.data().name : '';
+  const crew = []; for (const mid of (b.crew || []).filter(Boolean)) crew.push(await memberName(mid));
+  const link = `${SITE}/#s-${b.sessionId}-${ymdOf(b.date)}`;
+  const title = eventTitle({ session: s, slot, type, boatName });
+  const details = eventDescription({ session: s, erg: b.erg, boatName, rig: b.rig, crew, cox: b.cox ? await memberName(b.cox) : '',
+    coach: o.coach || s.coach || '', link, notes: b.notes });
+  return { uid: `${bid}@vrc-rowing-portal`, title, details, date: b.date, start: s.start, end: s.end, link, cancelledClass: !!o.cancelled };
+}
+async function calMail(ev, mid, method, seq, key, note) {
+  const to = await emailForMember(mid); if (!to) return;
+  const first = String(await memberName(mid)).split(' ')[0];
+  const ics = shiftIcs({ uid: ev.uid, sequence: seq, method, date: ev.date, start: ev.start || '06:00', end: ev.start ? ev.end : '07:00',
+    summary: ev.title, location: 'Vancouver Rowing Club', description: ev.details, organizer: (smtpSettings() || {}).user || undefined, attendee: to });
+  await sendOnce(key, to, { ...calInviteEmail({ firstName: first, title: ev.title, date: ev.date, start: ev.start, end: ev.end, details: ev.details, method, note, link: ev.link }),
+    icalEvent: { method: method.toLowerCase(), filename: 'session.ics', content: ics } });
+}
+const seqOf = event => Math.floor(Date.parse(event.time || new Date().toISOString()) / 1000);
+export const calSyncBooking = onDocumentWritten({ document: 'bookings/{id}', region: REGION }, async (event) => {
+  const bid = event.params.id, before = (event.data.before && event.data.before.data()) || null, after = (event.data.after && event.data.after.data()) || null;
+  const all = [...new Set([...calPeople(before), ...calPeople(after)])]; if (!all.length) return;
+  const on = new Set(); for (const m of all) if (await calOn(m)) on.add(m); if (!on.size) return;
+  const t = calTargets(before, after, m => on.has(m)); if (!t.request.length && !t.cancel.length) return;
+  const seq = seqOf(event);
+  if (t.request.length) {
+    const ev = await bookingEvent(bid, after);
+    if (!ev.cancelledClass) for (const m of t.request) await calMail(ev, m, 'REQUEST', seq, `cal_${event.id}_${m}`, before ? 'Your booking changed – your calendar has been updated.' : '');
+  }
+  if (t.cancel.length) {
+    const ev = await bookingEvent(bid, before);
+    for (const m of t.cancel) await calMail(ev, m, 'CANCEL', seq, `calx_${event.id}_${m}`, after ? 'You’re no longer in this booking.' : 'This booking was cancelled.');
+  }
+});
+const calPeople = b => b ? [...(b.crew || []), b.cox].filter(Boolean) : [];
+// A class cancelled → remove it from synced calendars; reinstated → add it back.
+export const calSyncClass = onDocumentWritten({ document: 'occurrences/{id}', region: REGION }, async (event) => {
+  const before = (event.data.before && event.data.before.data()) || {}, after = (event.data.after && event.data.after.data()) || null;
+  if (!after || !!before.cancelled === !!after.cancelled || !after.sessionId || !after.date) return;
+  const bk = await db.collection('bookings').where('sessionId', '==', after.sessionId).where('date', '==', after.date).get();
+  const seq = seqOf(event), method = after.cancelled ? 'CANCEL' : 'REQUEST';
+  for (const d of bk.docs) {
+    const b = d.data(), who = []; for (const m of new Set(calPeople(b))) if (await calOn(m)) who.push(m); if (!who.length) continue;
+    const ev = await bookingEvent(d.id, b);
+    for (const m of who) await calMail(ev, m, method, seq, `calc_${event.id}_${d.id}_${m}`, after.cancelled ? 'This class has been cancelled.' : 'This class is back on.');
+  }
+});
+export const calSyncOpenErg = onDocumentWritten({ document: 'openErg/{id}', region: REGION }, async (event) => {
+  const before = (event.data.before && event.data.before.data()) || null, after = (event.data.after && event.data.after.data()) || null;
+  const x = after || before; if (!x || !x.memberId || !(await calOn(x.memberId))) return;
+  if (after && before && ['date', 'start', 'end', 'erg', 'notes'].every(k => before[k] === after[k])) return;
+  const link = `${SITE}/#openerg`;
+  const ev = { uid: `oe-${event.params.id}@vrc-rowing-portal`, title: eventTitle({ openErg: true }), date: x.date, start: x.start, end: x.end, link,
+    details: [x.erg ? `Erg: ${x.erg}` : '', x.notes ? `Notes: ${x.notes}` : '', `Open erg bookings: ${link}`].filter(Boolean).join('\n') };
+  await calMail(ev, x.memberId, after ? 'REQUEST' : 'CANCEL', seqOf(event), `calo_${event.id}`, after ? (before ? 'Your open erg booking changed.' : '') : 'This open erg booking was cancelled.');
 });
 
 // Email admins when someone asks to join / link their profile (claims/{uid} becomes pending).

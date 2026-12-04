@@ -258,6 +258,17 @@ language, and keep the "propose → preview link → merge" workflow.
   load (`@D-3`, `@T-3`, `@W-1:5` week/weekday, `@K…` in ids, `@SEASON/@SID/@SS/@SE`) so the demo always looks current.
   Sign-in = demo admin / coach / member (`localStorage vrcDemoRole`, purple bar in `vaBar()`); no server functions run
   (no emails, Slack, Concept2, waitlist promotion). Regenerate the seed when a feature adds new collections.
+- **Calendar auto-sync** (My profile → Calendar select `calMode` → `memberPrefs.calSync` true + `calPrompt`): server triggers in
+  `functions/index.js` – `calSyncBooking` (bookings written; `calTargets` in `functions/calsync.js`: everyone in the boat with
+  calSync gets a REQUEST when anything they'd see changes – session/date/boat/rig/erg/crew/cox/notes – people who left or a
+  deleted/emptied booking get CANCEL), `calSyncClass` (occurrence cancelled → CANCEL, reinstated → REQUEST), `calSyncOpenErg`.
+  Emailed via `sendOnce` + `calInviteEmail` with `icalEvent` (`shiftIcs`), UID = the manual "Add to calendar" UID
+  (`<bookingId>@vrc-rowing-portal`, `oe-<id>@…`), SEQUENCE = event time in seconds, mail key per CloudEvent id. Event names
+  (`eventTitle`, client `sessEventTitle` – keep in step): erg "Erg Session N: <type>" (N = `slotNumber`, order by start among
+  the program's active same-type sessions that weekday), water "On Water: <boat>", open erg "Open Erg"; types in
+  `sessionTypes/{programId}` {days{"0".."6"}, updatedAt, by} – admins + coaches of the program (`canSessionTypes`, rules),
+  edited from the erg session page ("Set session type", `sessionTypesForm`). With calSync on, booking/cancel/open-erg skip the
+  calendar pop-ups. Tests: tests/calsync.test.mjs + rules test.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 
@@ -272,7 +283,7 @@ language, and keep the "propose → preview link → merge" workflow.
 
 ## Data model (Firestore collections)
 `boats` · `members` (displayName, level, programs[] (server: current registrations), regs[], bookableFrom/Until, status active|review|inactive, linkedUser, siteAdmin…) ·
-`memberPrefs/{uid or memberId}` (sides, experience, bio, photo, calPrompt – public to members) ·
+`memberPrefs/{uid or memberId}` (sides, experience, bio, photo, calPrompt, calSync – public to members) ·
 `memberPrivate/{uid or memberId}` (email, phone, emergency, weightKg, medical – self + admins) ·
 `claims/{uid}` · `accounts/{uid}` · `invites/{token}` · `registrations` · `regJobs` · `admins/{uid}` · `profiles/{uid}` · `config/settings` ·
 `programs` (name, color, opensDays, boatRequired, pcocAllowed) ·
@@ -281,7 +292,7 @@ language, and keep the "propose → preview link → merge" workflow.
 `bookings` (sessionId, date, boatId, rig, crew[] seat order bow→stroke with nulls for open seats, cox, erg, open, crewMix, pcoc, captain, createdBy) ·
 `results` (memberId, by uid, date, type erg|water, machine?, program, sessionId?, bookingId?, workout, km, timeSec, watts?, cals?, spm?, hr?, notes, likes{uid:iso}) ·
 `openErg` (memberId, by, date, start, end, erg, notes) · `coxAvail/{memberId}` · `waitlist` · `feeRules` · `fees` · `feeRuns` · `feeReports` ·
-`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` ·
+`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` · `sessionTypes` ·
 `maintJobs` (boatId, task, date, start, end, crew[], crewNeeded, notes, status scheduled|done|cancelled) ·
 `activity` (imported pre-portal history) · `crews` (designated crews) · `issues` · `maintenance` · `events`.
 Private/prefs docs are keyed by **member id** until the member links an account, then moved to the **uid** (see `approveClaim`, `unlinkForm`, `mergeForm`).
@@ -338,6 +349,5 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 
 ## Open items
 - Off-Program (PCOC) sign-out sheet as its own session type (only PCOC-registered members).
-- Emailed calendar invites to the whole crew (email sending now exists – reuse `sendOnce` in functions).
 - Data clean-up after import: possible duplicates (Missy B/Melissa B, Steph C/G, Elena K/Elana K,
   Colin R/T); Rec program has no members assigned.
