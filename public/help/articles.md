@@ -36,7 +36,7 @@ Home is your personal dashboard:
 
 ## book | Booking a session | all | programs
 1. Go to **Programs ▾ Weekly schedule** and pick a session – use ‹ › to change weeks.
-2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. Narrow the list with the filters: **Seats** (1, 2, 4, 8), **Rig** (Sculling, Sweep, Coxed, No cox), **Rigged that way now** (no re-rig needed) and **Fits my weight** (if your weight is on your profile). The portal remembers your filters for next time, and picks a matching rig when you choose the boat. Boats you've used lately are listed first.
+2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. Narrow the list with the filters: **Seats** (1, 2, 4, 8), **Rig** (Sculling or Sweep) and **Cox** (Coxed or No cox) – pick one of each, e.g. Sweep + Coxed for a 4+ – plus two tick boxes: **Rigged that way now** (hides boats that would need a re-rig) and **Fits my weight** (compares *your own* weight on your profile with the boat's weight range). A tick box is on when it's filled in and outlined in navy. The portal remembers your filters for next time, and picks a matching rig when you choose the boat. Boats you've used lately are listed first.
 3. Tap each seat (bow → stroke) and type a few letters of a name. You and the people you usually row with are listed first. Add a cox if the boat needs one, and leave a seat **open** to let others join.
 4. Erg sessions: tap **Sign me up** – you get the next free erg in your program's block.
 5. Add it to your calendar when asked (Google, Outlook or a calendar file).

@@ -458,7 +458,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 #picker .pki[disabled]{color:#9aa3a6;cursor:default}
 #picker .pki.none{color:#6b7578}
 #picker .pkem{padding:24px 12px;color:#6b7578}
-#picker .pkfw{flex:none}#picker .pkc{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none;align-items:center;scrollbar-width:none}#picker .pkc .chip{white-space:nowrap;flex:none}
+#picker .pkfw{flex:none}#picker .pkc{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;flex:none;align-items:center;scrollbar-width:none}#picker .pkc .chip{white-space:nowrap;flex:none}#picker .chip.tog{display:inline-flex;align-items:center;gap:6px;border:1px solid #c9d0d2}#picker .chip.tog.on{border-color:var(--navy)}#picker .tbox{width:14px;height:14px;border:1.5px solid #8a9497;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;background:#fff;color:var(--navy)}#picker .chip.tog.on .tbox{border-color:#fff}
 #picker .pkfl{flex:none;width:44px;font-size:12px;font-weight:600;color:#6b7578;text-transform:uppercase;letter-spacing:.04em}#picker small.muted{color:#8a6d1f;font-weight:500}
 @media(max-width:700px){#picker{padding:0;align-items:stretch}#picker .pk{width:100%;height:100%;border-radius:0}#picker .pkh{padding-top:max(14px,env(safe-area-inset-top))}}
 .mtwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1914,8 +1914,9 @@ function searchSelect(sel){
 }
 function enhanceSelects(root){(root||document).querySelectorAll('select:not(.ss-native)').forEach(x=>{if(x.options.length>12||x.dataset.seat!==undefined||x.dataset.cox!==undefined)searchSelect(x)})}
 /* boat filters: rig type of a rig code (2x sculling, 4- sweep, 4+ coxed) */
-const rigIs=(r,t)=>{r=String(r||'');return t==='scull'?/x/i.test(r):t==='sweep'?!/x/i.test(r):t==='coxed'?/\+/.test(r):t==='coxless'?!/\+/.test(r):true};
-const BF_TYPES=[['','Any rig'],['scull','Sculling'],['sweep','Sweep'],['coxed','Coxed'],['coxless','No cox']];
+/* t may combine a style and a cox choice, e.g. 'sweep coxed' = 4+ / 8+ (all parts must match the same rig) */
+const rigIs=(r,t)=>{r=String(r||'');return String(t||'').split(' ').filter(Boolean).every(k=>k==='scull'?/x/i.test(r):k==='sweep'?!/x/i.test(r):k==='coxed'?/\+/.test(r):k==='coxless'?!/\+/.test(r):true)};
+const BF_STYLE=[['','Any'],['scull','Sculling'],['sweep','Sweep']],BF_COX=[['','Any'],['coxed','Coxed'],['coxless','No cox']];
 function openPicker(sel,title,done){
   let pk=$('#picker');if(!pk){pk=document.createElement('div');pk.id='picker';document.body.appendChild(pk)}
   const items=[...sel.options].map(o=>({v:o.value,t:o.textContent,g:o.parentElement.tagName==='OPTGROUP'?o.parentElement.label:'',off:o.disabled,
@@ -1923,15 +1924,19 @@ function openPicker(sel,title,done){
   const kind=sel.id==='bBoat'?'boat':sel.dataset.seat!==undefined?'crew':sel.dataset.cox!==undefined?'cox':'member';
   const sug=pickSuggest(kind,sel);const sugItems=sug.vals.map(v=>items.find(i=>i.v===v&&!i.off)).filter(Boolean);
   // boat filters, remembered between bookings
-  let F={seats:0,type:'',ready:false,fits:false};if(kind==='boat'){try{F={...F,...JSON.parse(localStorage.getItem('vrcBoatFilter')||'{}')}}catch(e){}}
+  let F={seats:0,style:'',cox:'',type:'',ready:false,fits:false};if(kind==='boat'){try{F={...F,...JSON.parse(localStorage.getItem('vrcBoatFilter')||'{}')}}catch(e){}}
+  if(F.type&&!F.style&&!F.cox){if(F.type==='scull'||F.type==='sweep')F.style=F.type;else if(F.type==='coxed'||F.type==='coxless')F.cox=F.type}
+  const setType=()=>{F.type=[F.style,F.cox].filter(Boolean).join(' ');if(!F.type)F.ready=false};setType();
+  const tog=(f,on,l)=>`<button type="button" class="chip tog ${on?'on':''}" data-f="${f}" aria-pressed="${on}"><span class="tbox" aria-hidden="true">${on?'✓':''}</span>${l}</button>`;
   const myKg=+(((S.mpriv||{})[S.me]||{}).weightKg||0),myLbs=myKg?Math.round(myKg*2.20462):0;
   const seatsList=[...new Set(items.map(i=>i.seats).filter(Boolean))].sort((a,b)=>a-b);
   if(F.seats&&!seatsList.includes(F.seats))F.seats=0;
   const seatName=n=>n===1?'1 seat':n+' seats';
   const chips=()=>kind!=='boat'?'':`<div class="pkf">
     <div class="pkc"><span class="pkfl">Seats</span><button type="button" class="chip ${!F.seats?'on':''}" data-f="seats" data-x="0">All</button>${seatsList.map(n=>`<button type="button" class="chip ${F.seats===n?'on':''}" data-f="seats" data-x="${n}">${seatName(n)}</button>`).join('')}</div>
-    <div class="pkc"><span class="pkfl">Rig</span>${BF_TYPES.map(([k,l])=>`<button type="button" class="chip ${F.type===k?'on':''}" data-f="type" data-x="${k}">${l}</button>`).join('')}</div>
-    ${F.type||myLbs||F.seats?`<div class="pkc"><span class="pkfl">Only</span>${F.type?`<button type="button" class="chip ${F.ready?'on':''}" data-f="ready">✓ Rigged that way now</button>`:''}${myLbs?`<button type="button" class="chip ${F.fits?'on':''}" data-f="fits">✓ Fits my weight (${myLbs} lb)</button>`:''}${F.seats||F.type||F.ready||F.fits?`<button type="button" class="chip pkclr" data-f="clear">Clear filters</button>`:''}</div>`:''}
+    <div class="pkc"><span class="pkfl">Rig</span>${BF_STYLE.map(([k,l])=>`<button type="button" class="chip ${F.style===k?'on':''}" data-f="style" data-x="${k}">${l}</button>`).join('')}</div>
+    <div class="pkc"><span class="pkfl">Cox</span>${BF_COX.map(([k,l])=>`<button type="button" class="chip ${F.cox===k?'on':''}" data-f="cox" data-x="${k}">${l}</button>`).join('')}</div>
+    ${F.type||myLbs||F.seats?`<div class="pkc"><span class="pkfl">Only</span>${F.type?tog('ready',F.ready,'Rigged that way now'):''}${myLbs?tog('fits',F.fits,`Fits my weight (${myLbs} lb)`):''}${F.seats||F.type||F.ready||F.fits?`<button type="button" class="chip pkclr" data-f="clear">Clear filters</button>`:''}</div>`:''}
   </div>`;
   pk.innerHTML=`<div class="pk" role="dialog" aria-label="${esc(title)}"><div class="pkh"><b>${esc(title)}</b><button class="pkx" type="button">Close</button></div>
     <input class="pks" type="search" placeholder="Type a name${kind==='boat'?', rig (2x) or size':''}…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
@@ -1940,7 +1945,7 @@ function openPicker(sel,title,done){
   const passF=i=>i.v===''||kind!=='boat'||((!F.seats||i.seats===F.seats)&&(!F.type||i.rigs.some(r=>rigIs(r,F.type)))&&(!F.ready||!F.type||rigIs(i.cur,F.type))&&(!F.fits||!myLbs||((!i.lmax||myLbs<=i.lmax)&&(!i.lmin||myLbs>=i.lmin))));
   const anyF=()=>kind==='boat'&&!!(F.seats||F.type||F.ready||F.fits);
   const drawChips=()=>{fw.innerHTML=chips();fw.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>{const f=c.dataset.f;
-    if(f==='seats')F.seats=+c.dataset.x;else if(f==='type'){F.type=c.dataset.x;if(!F.type)F.ready=false}else if(f==='clear')F={seats:0,type:'',ready:false,fits:false};else F[f]=!F[f];
+    if(f==='seats')F.seats=+c.dataset.x;else if(f==='style'||f==='cox'){F[f]=c.dataset.x;setType()}else if(f==='clear')F={seats:0,style:'',cox:'',type:'',ready:false,fits:false};else F[f]=!F[f];
     try{localStorage.setItem('vrcBoatFilter',JSON.stringify(F))}catch(e){}drawChips();draw()})};
   const row=i=>`<button type="button" class="pki${i.v===sel.value?' sel':''}${i.v===''?' none':''}" data-v="${esc(i.v)}" ${i.off?'disabled':''}><span>${esc(i.t)}${kind==='boat'&&F.type&&i.cur&&!rigIs(i.cur,F.type)?' <small class="muted">· needs re-rig</small>':''}</span></button>`;
   const draw=()=>{const q=fold(inp.value).trim().split(/\s+/).filter(Boolean);let h='';
