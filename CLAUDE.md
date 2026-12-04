@@ -226,6 +226,10 @@ language, and keep the "propose → preview link → merge" workflow.
   another program ends overlapping ones the day before (`moved:true` → no email) or removes ones not yet started;
   migration / approvals use the highest program; Admin page offers "Keep the highest" for duplicates. `levelOf(m)` =
   `m.level` or the highest program on file (current or past regs), editable under Edit member.
+  **Profile Membership** = stacked `.mreg` rows (phone-friendly, no table). One program per season: `bySea` flag (⚠ "In N
+  programs" + "Keep X" deletes the others), per-reg **Remove** (`regRemoveForm`, deletes – for mistakes; End early keeps
+  the record), regForm `#regWarn` when another same-season program exists. `registerMember` deletes an overlapping reg
+  that would be left with ≤1 day; `regReplaced` (endedOn ≤ start) rows are hidden, with "Remove them" / Admin "Tidy".
 - **Slack messages** (see `docs/SLACK.md`): `memberPrefs/{uid}.notify` email|slack|both (My profile → "How the portal
   reaches you", shown to members only once `slackStatus/state.ok`; admins always). `sendOnce` routes every recipient
   (`functions/slack.js` `route`, tests/slack.test.mjs): Slack DM via bot token (GitHub secret `SLACK_BOT_TOKEN` →

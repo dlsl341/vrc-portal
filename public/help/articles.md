@@ -226,7 +226,11 @@ Members can only book programs they're registered in. **Admin page → Program r
 - **Register several members**: pick the program (and a *paid-through* date for quarterly payers), tick the names, **Register**.
 - **Payments due or lapsed** lists quarterly payers whose paid-through date is within 14 days or past – **+1 quarter** extends to the next quarter end (31 Dec, 31 Mar, 30 Jun, 30 Sep).
 - **Registered last season but not this one** helps with renewals at the start of October.
-- On a member's profile, **Membership → + Register**, **Edit**, **+1 quarter** or **End early** (last day + reason – their later bookings are cancelled with no fee and they're emailed).
+- On a member's profile, **Membership → + Register**, **Edit** or **+1 quarter**.
+- **Remove** takes someone out of a program they were put in by mistake, as if they'd never been registered. Their bookings and history stay.
+- **End early** is for someone **leaving** part-way through. Pick their last day and a reason; their later bookings are cancelled with no fee and they're emailed.
+- **One program per season.** Registering someone in a new program moves them: the old one is removed, or ended the day before if it had already started, and the form warns you first. If a member is ever in two programs for the same season, their profile shows a red **⚠ In 2 programs** flag with **Keep …** buttons.
+- Leftover registrations that were replaced on their first day are hidden. Remove them from the profile, or all at once with **Tidy … replaced registrations** on the Admin page.
 - **One program per member at a time.** Registering someone in a new program ends the old one the day before (no email). If anyone ends up in two, the Admin page offers **Keep the highest** – Rec or Para if they have it, otherwise Junior → Novice → Intermediate → Masters.
 - New members: **+ Add member** has *Register for 2026/27*; approving a join request registers them in the highest program they asked for.
 - A member's **Level** defaults to the highest program on file and can be changed under Edit member; it's separate from their registrations. Who can book is recalculated every night (or **↻ Recalculate who can book now**).
