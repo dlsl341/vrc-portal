@@ -317,6 +317,13 @@ Private/prefs docs are keyed by **member id** until the member links an account,
   on ≤700px, search box (accent-insensitive, all words must match option text + optgroup label), optgroup headings,
   boat filters (options carry `data-seats/rigs/cur/lmin/lmax`; Seats · Rig (Any/Sculling/Sweep) + Cox (Any/Coxed/No cox), combined with AND on the same rig (`F.type` = e.g. 'sweep coxed'; `rigIs` checks every word) · tick boxes (`.chip.tog`, ✓ box when on): "Rigged that way now" · "Fits my weight" from `memberPrivate.weightKg`; saved in localStorage `vrcBoatFilter`; the chosen type pre-selects a matching rig via `S._pkType` in `drawRig`), and suggestions on top (`pickSuggest`: boats you used lately; you + people you row with). The real
   `<select>` stays (`.ss-native`, hidden) so forms read it as before; choosing dispatches `change`.
+- **Speed (Dec 2026 check):** snapshot listeners call `renderSoon()` (one `render()` per animation frame + bumps
+  `S._dv`), not `render()` – ~45 listeners used to redraw the page 45× at start-up (Members page froze ~30 s at phone
+  speed). `allActs()` is cached per `S._dv` with a per-member index (`S._acts.by`, used by `memberActs`); walk-ins use a
+  sessionId|date → people map. Anything that changes S.bookings/activity/openErg/attendance must go through a listener
+  (or bump `S._dv`). `sub(col,key,optional,shape)` can shape the query – mailLog (50) and viewAsLog (20) load only the
+  newest. Firestore uses `persistentLocalCache` (IndexedDB, multi-tab) in the adapter; `signOutAll` terminates and clears
+  it. The demo / ui-fake shims export no-op versions of those functions.
 - Photos are resized client-side (damage ≤1600px JPEG, profile 400px square).
 
 ## Working on it

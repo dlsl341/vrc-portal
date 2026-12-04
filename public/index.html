@@ -580,13 +580,16 @@ async function resolveProfiles(){
   if(!need.length)return;
   try{const ps=await S.user.profiles(need);for(const id of need)S.profiles[id]=ps&&ps[id]||{};render()}catch(e){}
 }
-function subDoc(path,key,onData){S.db.doc(path).onSnapshot(snap=>{const o={...(S[key]||{})};if(snap.exists)o[snap.id]=snap.data();else delete o[snap.id];S[key]=o;if(onData)onData(snap);render()},()=>{})}
-function sub(col,key,optional){
-  S.db.collection(col).onSnapshot(snap=>{
+/* Data arrives from ~45 live listeners; redraw once per frame instead of once per listener, and bump S._dv so
+   derived data (allActs) is rebuilt only when something actually changed. */
+let _rq=0;function renderSoon(){S._dv=(S._dv||0)+1;if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;render()})}
+function subDoc(path,key,onData){S.db.doc(path).onSnapshot(snap=>{const o={...(S[key]||{})};if(snap.exists)o[snap.id]=snap.data();else delete o[snap.id];S[key]=o;if(onData)onData(snap);renderSoon()},()=>{})}
+function sub(col,key,optional,shape){
+  (shape?shape(S.db.collection(col)):S.db.collection(col)).onSnapshot(snap=>{
     const o={};snap.docs.forEach(d=>o[d.id]=d.data());S[key]=o;
     if(!snap.metadata.fromCache&&!optional)S.loaded[key]=true;
     if(Object.values(S.loaded).every(Boolean)){clearTimeout(S._slowT);S.slow=false}
-    render();clearTimeout(profileReq);profileReq=setTimeout(resolveProfiles,300);
+    renderSoon();clearTimeout(profileReq);profileReq=setTimeout(resolveProfiles,300);
   },err=>{if(!optional||err.code==='revoked')S.error=err.code;if(!optional)S.loaded[key]=true;render()});
 }
 async function init(){
@@ -610,7 +613,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true);sub('viewAsLog','vaLog',true)}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true,q=>q.orderBy('at','desc').limit(50));sub('viewAsLog','vaLog',true,q=>q.orderBy('at','desc').limit(20))}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -1264,7 +1267,7 @@ const canSeePrivate=id=>canAdmin()||(!!S.me&&!!S.members[id]&&S.members[id].link
 function mName(id){const m=S.members[id];return m?(m.displayName||'Member'):'(removed member)'}
 function initials(n){return (n||'?').replace(/[^\p{L}\s-]/gu,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?'}
 function avatar(id,size=40){const ph=prefsOf(id).photo;return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${esc(initials(mName(id)))}${ph?`<img class="avph" src="${esc(blobUrl(ph))}" alt="" loading="lazy">`:''}</span>`}
-function memberActs(id){return allActs().filter(a=>a.memberId===id).map(a=>[a.bookingId||'',a]).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)))}
+function memberActs(id){allActs();return (S._acts.by[id]||[]).map(a=>[a.bookingId||'',a]).sort((a,b)=>String(b[1].date).localeCompare(String(a[1].date)))}
 function memberStats(id){
   const acts=memberActs(id).map(x=>x[1]);const t=today();
   const past=acts.filter(a=>a.date<=t),up=acts.filter(a=>a.date>t).reverse();
@@ -1746,11 +1749,17 @@ function seatsFor(rig){const n=parseInt(rig,10)||1;return {rowers:n,cox:/\+/.tes
 
 /* person-session records from imported history + bookings (used by member stats & boat crews) */
 function allActs(){
+  if(S._acts&&S._acts.v===S._dv&&S._acts.va===S.va)return S._acts.list;
+  const list=buildActs(),by={};list.forEach(a=>(by[a.memberId]||(by[a.memberId]=[])).push(a));
+  S._acts={v:S._dv,va:S.va,list,by};return list;
+}
+function buildActs(){
   const out=[];for(const a of Object.values(S.activity))out.push(a);
   for(const [bid,b] of Object.entries(S.bookings)){if(!bMembers(b).length)continue;const s=S.sessions[b.sessionId]||{};
     for(const mid of bMembers(b))out.push({memberId:mid,date:b.date,session:s.title||'Session',program:progOf(b.sessionId).name||'',type:s.type==='erg'?'erg':'row',boatId:b.boatId||null,rig:b.rig||'',sessionId:b.sessionId,bookingId:bid})}
   for(const o of Object.values(S.openErg||{}))out.push({memberId:o.memberId,date:o.date,session:`Open erg · Erg ${o.erg}`,program:'Open erg',type:'erg'});
-  for(const a of Object.values(S.attendance||{})){const booked=new Set(sessionPeople(a.sessionId,a.date));const s=S.sessions[a.sessionId]||{};
+  const peopleAt={};for(const b of Object.values(S.bookings)){const k=b.sessionId+'|'+b.date;(peopleAt[k]||(peopleAt[k]=new Set()));bMembers(b).forEach(m=>peopleAt[k].add(m))}
+  for(const a of Object.values(S.attendance||{})){const booked=peopleAt[a.sessionId+'|'+a.date]||new Set();const s=S.sessions[a.sessionId]||{};
     for(const [mid,mk] of Object.entries(a.marks||{}))if(!booked.has(mid)&&mk!=='absent')out.push({memberId:mid,date:a.date,session:s.title||'Session',program:progOf(a.sessionId).name||'',type:s.type==='erg'?'erg':'row',sessionId:a.sessionId,walkIn:true})}
   return out;
 }

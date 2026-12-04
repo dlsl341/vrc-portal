@@ -23,6 +23,7 @@ const listeners=new Set();let seq=0;
 const segs=(base,parts)=>[...(base&&base.path?base.path.split('/'):[]),...parts.flatMap(p=>String(p).split('/'))];
 const mkRef=path=>{const p=path.split('/');return p.length%2===0?{type:'doc',path,id:p[p.length-1]}:{type:'col',path,id:p[p.length-1]}};
 export function initializeFirestore(){return {path:''}}
+export const persistentLocalCache=()=>undefined,persistentMultipleTabManager=()=>undefined,terminate=async()=>{},clearIndexedDbPersistence=async()=>{};
 export function doc(base,...parts){if(base.type==='col'&&parts.length===0)return mkRef(base.path+'/demo'+Date.now().toString(36)+(++seq));return mkRef(segs(base,parts).join('/'))}
 export function collection(base,...parts){return mkRef(segs(base,parts).join('/'))}
 export function where(f,op,v){return {f,op,v}}export const orderBy=()=>null,limit=()=>null;

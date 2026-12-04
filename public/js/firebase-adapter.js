@@ -15,7 +15,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   initializeFirestore, doc, collection, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc,
-  onSnapshot, query, where, orderBy, limit
+  onSnapshot, query, where, orderBy, limit,
+  persistentLocalCache, persistentMultipleTabManager, terminate, clearIndexedDbPersistence
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {
   getStorage, ref, uploadBytes, getDownloadURL, deleteObject
@@ -24,7 +25,13 @@ import { firebaseConfig } from './config.js';
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
+// Keep a copy of the data on the device (IndexedDB, shared between tabs): the portal opens instantly from it and
+// Firestore only sends what changed (when the last visit was within ~30 min) instead of every document again.
+// Cleared on sign-out (signOutAll). Falls back to memory-only if the browser can't store it (e.g. private mode).
+let fs;
+try { fs = initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { fs = initializeFirestore(app, { ignoreUndefinedProperties: true }); }
+const signOutAll = () => signOut(auth).then(() => terminate(fs)).then(() => clearIndexedDbPersistence(fs)).catch(() => {}).then(() => location.reload());
 const storage = getStorage(app);
 
 const state = { user: null, settings: null, isOwner: false, isAdmin: false, isMember: false, memberId: null };
@@ -96,7 +103,7 @@ const userApi = Object.freeze({
     }));
     return out;
   },
-  signOut: () => signOut(auth).then(() => location.reload()),
+  signOut: signOutAll,
   email: () => (state.user && state.user.email) || ''
 });
 function displayNameOf(u) { return (u && (u.displayName || (u.email || '').split('@')[0])) || ''; }
@@ -223,7 +230,7 @@ async function ownerSetup(user) {
       try { await setDoc(doc(fs, 'config', 'settings'), { ownerUid: user.uid, ownerName: displayNameOf(user), createdAt: new Date().toISOString() }); res(); }
       catch (e) { g.querySelector('#gMsg').textContent = 'Someone else has already set up this portal. Reload to continue.'; }
     };
-    g.querySelector('#gOut').onclick = () => signOut(auth).then(() => location.reload());
+    g.querySelector('#gOut').onclick = signOutAll;
   });
 }
 
@@ -248,7 +255,7 @@ function addAccountMenu(user) {
   const b = document.createElement('button');
   b.id = 'signOut'; b.className = 'melink'; b.type = 'button'; b.title = user.email || '';
   b.textContent = 'Sign out'; b.style.background = 'none'; b.style.cursor = 'pointer';
-  b.onclick = () => signOut(auth).then(() => location.reload());
+  b.onclick = signOutAll;
   mods.appendChild(b);
 }
 
