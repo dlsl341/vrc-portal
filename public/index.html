@@ -2291,18 +2291,19 @@ async function uploadPhotos(files){
 }
 function photoStrip(ids){return ids&&ids.length?`<div class="thumbs">${ids.map(id=>`<img src="${esc(blobUrl(id))}" data-photo="${esc(id)}" loading="lazy" alt="Damage photo">`).join('')}</div>`:''}
 /* picker inside a form: returns getter for selected files */
-function photoPicker(root){
+function photoPicker(root,max=MAX_PHOTOS){
   const files=[];const list=root.querySelector('.phlist'),inp=root.querySelector('input[type=file]'),add=root.querySelector('.phadd');
   const draw=()=>{list.innerHTML=files.map((f,i)=>`<span class="ph"><img src="${f.url}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">×</button></span>`).join('');
     list.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{URL.revokeObjectURL(files[+b.dataset.rm].url);files.splice(+b.dataset.rm,1);draw()});
-    add.style.display=files.length>=MAX_PHOTOS?'none':''};
-  inp.onchange=()=>{for(const f of inp.files){if(files.length>=MAX_PHOTOS)break;if(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name))files.push({file:f,url:URL.createObjectURL(f)})}inp.value='';draw()};
+    add.style.display=files.length>=max?'none':''};
+  inp.onchange=()=>{let extra=0,bad=0;for(const f of inp.files){if(!(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name))){bad++;continue}if(files.length>=max){extra++;continue}files.push({file:f,url:URL.createObjectURL(f)})}inp.value='';draw();
+    if(extra)toast(`Up to ${max} images – ${extra===1?'1 was':extra+' were'} left out. Remove one (×) to swap it.`);else if(bad)toast('Only images can be attached.')};
   draw();return ()=>files.map(f=>f.file);
 }
-function photoField(){return `<div class="fld full" id="phField"><label>Photos <span class="tag">· optional, up to ${MAX_PHOTOS}</span></label><div class="phrow"><div class="phlist"></div><label class="btn sm phadd"><input type="file" accept="image/*" multiple hidden>📷 Take or add photo</label></div><div class="hint" id="phHint">On a phone you can take a photo straight from the camera.</div></div>`}
-async function enablePhotoField(){const root=$('#phField');if(!root)return null;const a=await assetsNs();
-  if(!a){root.querySelector('.phrow').style.display='none';$('#phHint').textContent='Photo uploads aren’t available for your account yet – please post photos in the maintenance channel.';return null}
-  return photoPicker(root);}
+function photoField(max=MAX_PHOTOS,label='Photos',btn='📷 Take or add photo',hint='On a phone you can take a photo straight from the camera.'){return `<div class="fld full" id="phField"><label>${label} <span class="tag">· optional, up to ${max}</span></label><div class="phrow"><div class="phlist"></div><label class="btn sm phadd"><input type="file" accept="image/*" multiple hidden>${btn}</label></div><div class="hint" id="phHint">${hint}</div></div>`}
+async function enablePhotoField(max=MAX_PHOTOS,noUpload='Photo uploads aren’t available for your account yet – please post photos in the maintenance channel.'){const root=$('#phField');if(!root)return null;const a=await assetsNs();
+  if(!a){root.querySelector('.phrow').style.display='none';$('#phHint').textContent=noUpload;return null}
+  return photoPicker(root,max);}
 function addPhotosToIssue(iid){
   const i=S.issues[iid];if(!i)return;
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;
@@ -3748,14 +3749,14 @@ function fbForm(type,id){
     ${fld(bug?'What went wrong? (one line)':type==='idea'?'Your idea in one line':'Summary',`<input name="title" required maxlength="140" value="${esc(x.title||'')}" placeholder="${bug?'e.g. Erg 14 shows as free but I can’t book it':type==='idea'?'e.g. Let coaches message their whole class':'e.g. Booking on my phone is great!'}">`,'full')}
     ${fld(bug?'Details':type==='idea'?'Why would it help? How should it work?':'Details',`<textarea name="details" rows="4" maxlength="4000">${esc(x.details||'')}</textarea>`,'full')}
     ${bug?fld('Steps to make it happen',`<textarea name="steps" rows="3" maxlength="2000" placeholder="1. Open … 2. Tap … 3. See …">${esc(x.steps||'')}</textarea>`,'full')+fld('What did you expect instead?',`<input name="expected" maxlength="500" value="${esc(x.expected||'')}">`,'full'):''}
-    ${id?'':fld('Screenshot (optional)',`<input type="file" id="fbShot" accept="image/*" multiple>`,'full','Up to 3 images. Your phone/computer details are added automatically to help find bugs.')}
-  </div>${formFoot(id?'Save':'Send')}</form>`,()=>wireForm({validate:fd=>fd.title.trim()?null:'Give it a short title.',msg:id?'Saved':'Thanks – sent! You can follow its status here.',
+    ${id?'':photoField(3,'Screenshots','📷 Add screenshots','Pick several at once or add them one by one – tap × to remove one. Your phone/computer details are added automatically to help find bugs.')}
+  </div>${formFoot(id?'Save':'Send')}</form>`,()=>{let getShots=()=>[];if(!id)enablePhotoField(3,'Screenshot uploads aren’t available for your account – describe what you saw instead.').then(g=>{if(g)getShots=g});wireForm({validate:fd=>fd.title.trim()?null:'Give it a short title.',msg:id?'Saved':'Thanks – sent! You can follow its status here.',
     save:async fd=>{const data={type:fd.type,page:fd.page,title:fd.title.trim(),details:(fd.details||'').trim(),steps:(fd.steps||'').trim(),expected:(fd.expected||'').trim(),updatedAt:nowIso()};
       if(id)return S.db.doc('feedback/'+id).update(data);
-      const fs=[...(($('#fbShot')||{}).files||[])].slice(0,3);if(fs.length)$('#mSave').textContent='Uploading…';
+      const fs=getShots().slice(0,3);if(fs.length)$('#mSave').textContent=`Uploading ${fs.length} image${fs.length>1?'s':''}…`;
       const photos=fs.length?await uploadPhotos(fs):[];
       await S.db.collection('feedback').add({...data,status:'new',by:S.me,memberId:myMemberId()||null,name:(S.members[myMemberId()]||{}).displayName||'',
-        device:fbDevice(),version:fbVer(),photos,votes:{[S.me]:nowIso()},at:nowIso()})}}));
+        device:fbDevice(),version:fbVer(),photos,votes:{[S.me]:nowIso()},at:nowIso()})}})});
 }
 function fbStatusForm(id){const x=S.feedback[id];
   openModal(`<h3>Status / reply</h3><p class="muted" style="margin-top:-6px">${esc(x.title)}</p><form id="mform"><div class="fg">
