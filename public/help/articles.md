@@ -39,12 +39,27 @@ Home is your personal dashboard:
 2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. Narrow the list with the filters: **Seats** (1, 2, 4, 8), **Rig** (Sculling or Sweep) and **Cox** (Coxed or No cox) – pick one of each, e.g. Sweep + Coxed for a 4+ – plus two tick boxes: **Rigged that way now** (hides boats that would need a re-rig) and **Fits my weight** (compares *your own* weight on your profile with the boat's weight range). A tick box is on when it's filled in and outlined in navy. The portal remembers your filters for next time, and picks a matching rig when you choose the boat. Boats you've used lately are listed first.
 3. Tap each seat (bow → stroke) and type a few letters of a name. You and the people you usually row with are listed first. Add a cox if the boat needs one, and leave a seat **open** to let others join.
 4. Erg sessions: tap **Sign me up** – you get the next free erg in your program's block.
-5. Add it to your calendar when asked (Google, Outlook or a calendar file).
+5. Add it to your calendar when asked (Google, Outlook or a calendar file) – or let the portal do it for you, see [Your calendar](#help-calendar).
 
 - You can book a program's sessions while you're **registered** in that program for the date (see *Programs, seasons and registration*).
 - Booking opens **6 days before** (some programs differ) and closes when the session starts.
 - See a boat with an **open seat**? Tap **Join**. Changed your mind? **Leave** keeps the rest of the crew booked.
 - Boats that are out of service, being maintained or **away at a regatta** don't appear in the list.
+
+## calendar | Your calendar | all | me
+Your bookings can go into your calendar by themselves. On **My profile → Edit my details → Calendar** choose:
+- **Send every booking to my calendar automatically** – the club emails you a calendar invite for each booking you're in. Google, Apple and Outlook calendars add it on their own (no need to open the email). When the boat, crew, erg or time changes, the event updates; if you leave or the booking or class is cancelled, it's removed. It works for open erg too.
+- **Ask me after each booking** – the "Add to calendar" choices pop up each time.
+- **Don't ask** – use **📅 Calendar** on a booking whenever you want.
+
+You can also tap **Send all my bookings automatically** in the pop-up after you book.
+
+Event names say what you're doing:
+- Erg sessions: **Erg Session 1: Steady State** – the number is the session's place in that day's order for your program (the first slot is 1, the second is 2), and the type is set by your coaches.
+- On the water: **On Water: Spirit of 56** (the boat's name), or **On Water** until a coach assigns the boat.
+- The event description has your erg number or boat and the whole crew, the coach, and a link to the sign-out sheet.
+
+> Not seeing invites in Google Calendar? In Google Calendar settings → *Events from Gmail / Add invitations to my calendar*, choose **From everyone**. Invites use the email on your profile.
 
 ## membership | Programs, seasons and registration | all | me
 Programs like **Novice, Intermediate and Masters** run for a season from **1 October to 30 September** – written as e.g. **2026/27 Masters**.
@@ -288,6 +303,9 @@ Or, the first time only, bring in an existing spreadsheet:
 - **⬇ CSV** downloads the whole grid.
 - Overdue teams show on your Home page and at the top of the list. Teams also get a reminder a week before each due date and a nudge 3 days after.
 - **Parts requests** go to members with the **Inventory team** role (Edit member → Roles). If nobody has that role, they go to admins. Change a request's status to *Ordered* or *Done* in the list.
+
+## coach-session-types | Erg session types (calendar names) | coach | session
+Coaches of a program (and admins) set what each erg day is called in members' calendars – for example Monday *Race Pieces*, Tuesday *Steady State*. Open any erg session of your program and tap **Set session type** (or **Change session type**) under the title. Enter a type for each day; leave a day blank for just "Erg Session 1". New invites and updates use the new name from then on – events already in calendars change the next time that booking changes.
 
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.

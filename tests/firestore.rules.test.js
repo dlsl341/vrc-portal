@@ -482,3 +482,16 @@ test('maintenance sign-ups: join while open and with room, leave any time, only 
   await assertFails(updateDoc(doc(as('alice'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'] }));       // sign-ups closed
   await assertSucceeds(updateDoc(doc(as('carol'), 'maintTeams/t1'), { crew: ['m_bob', 'm_alice'] }));     // admin assigns
 });
+
+test('erg session types: admins and the program\'s coaches edit, members only read', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+  });
+  const t = { days: { 0: 'Race Pieces', 1: 'Steady State' }, updatedAt: 'now', by: 'x' };
+  await assertSucceeds(getDoc(doc(as('alice'), 'sessionTypes/masters')));
+  await assertFails(setDoc(doc(as('alice'), 'sessionTypes/masters'), t));                       // a member
+  await assertSucceeds(setDoc(doc(as('dan'), 'sessionTypes/masters'), t));                      // coach of Masters
+  await assertFails(setDoc(doc(as('dan'), 'sessionTypes/novice'), t));                           // not his program
+  await assertFails(setDoc(doc(as('dan'), 'sessionTypes/masters'), { ...t, extra: 1 }));
+  await assertSucceeds(setDoc(doc(as('carol'), 'sessionTypes/novice'), t));                      // admin
+});

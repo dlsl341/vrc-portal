@@ -411,6 +411,7 @@ tr.inact td{opacity:.55}
 .mybk h4{display:flex;justify-content:space-between;align-items:center}
 .mb .calmini{float:right;border:0;background:none;cursor:pointer;font-size:14px;padding:0 0 0 6px;opacity:.7}
 .mb .calmini:hover{opacity:1}
+.shead .stype{margin:2px 0 0;font-size:13px;color:var(--ink2)}.shead .stype .lnk{font-size:12px;margin-left:6px;background:none;border:0;cursor:pointer;padding:0}
 
 .phrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .phlist{display:flex;gap:8px;flex-wrap:wrap}
@@ -609,7 +610,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true);sub('viewAsLog','vaLog',true)}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true);sub('viewAsLog','vaLog',true)}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -1506,13 +1507,13 @@ function selfForm(id){
     ${fld('Birth year',`<input name="birthYear" type="number" min="1920" max="2015" value="${esc(pr.birthYear||'')}" placeholder="e.g. 1972">`,'','For Masters age categories. Others only see your age band, e.g. “D”.')}
     ${fld('Experience',`<select name="experience"><option value="">—</option>${EXPERIENCE.map(x=>`<option ${pr.experience===x?'selected':''}>${x}</option>`).join('')}</select>`)}
     ${fld('About me',`<input name="bio" value="${esc(pr.bio||'')}" placeholder="Optional, shown to members">`)}
-    ${fld('Calendar',`<label class="tog" style="padding-top:4px"><input type="checkbox" name="calPrompt" value="1" ${pr.calPrompt!==false?'checked':''}> Offer to add sessions to my calendar when I book</label>`,'full','Your email decides which calendar is suggested first.')}
+    ${fld('Calendar',`<select name="calMode"><option value="sync" ${pr.calSync===true?'selected':''}>Send every booking to my calendar automatically</option><option value="ask" ${pr.calSync!==true&&pr.calPrompt!==false?'selected':''}>Ask me after each booking</option><option value="off" ${pr.calSync!==true&&pr.calPrompt===false?'selected':''}>Don’t ask – I’ll use 📅 Calendar on a booking</option></select>`,'full','“Automatically” emails a calendar invite from the club for each booking you’re in (Google, Apple and Outlook add it by themselves), updates it when the boat, crew or time changes and removes it if you leave or it’s cancelled. Uses the email below.')}
     <div class="full fsub">Private details · visible to you and admins only</div>
     ${contactFields(pv)}
   </div><p class="muted" style="font-size:12px;margin:10px 0 0">Your name, programs and PCOC status are managed by admins. Ask a coach if they need updating.</p>${formFoot('Save')}</form>`,()=>{wireAvatarField(id).then(x=>av=x);wireForm({msg:'Your details are saved',
     save:async fd=>{
       const ph=await savePhoto(av,pr.photo);
-      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:!!(fd._c.calPrompt||[]).length,photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
+      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:fd.calMode!=='off',calSync:fd.calMode==='sync',photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
       await S.db.doc('memberPrivate/'+S.me).set({...(privOf(id)||{}),...privFrom(fd)});
     }})});
 }
@@ -1847,6 +1848,7 @@ function viewSession(){
   return `<div class="shead" style="--pc:${esc(p.color||'#888')}">
     <a href="#programs" class="lnk">‹ Back to schedule</a>
     <div class="sh-row"><div><div class="tag" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--pc)">${esc(p.name||'')} · ${erg?'Erg':'On water'}</div><h2>${esc(s.title)}</h2>
+    ${erg?`<p class="stype">📅 ${esc(sessEventTitle(id,''))}${canSessionTypes(s.programId)?` <button class="lnk" id="sTypeEdit" type="button">${sessType(id)?'Change session type':'Set session type'}</button>`:''}</p>`:''}
     <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p></div>
     <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
     ${o.note||s.notes?`<div class="tag" style="margin-top:6px">${esc(o.note||s.notes)}</div>`:''}
@@ -1875,7 +1877,7 @@ function bindPrograms(){
   if(!S.sess)return;
   const {id,date:d}=S.sess;
   const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
-  on('#bookNew',()=>bookingForm(id,d,null,null));
+  on('#bookNew',()=>bookingForm(id,d,null,null));on('#sTypeEdit',()=>sessionTypesForm(S.sessions[id].programId));
   on('#ergMe',()=>{const me=myMemberId();if(!me&&canManage(id))return ergForm(id,d);ergSignup(id,d,me)});
   on('#ergOther',()=>ergForm(id,d));
   on('#wlJoin',()=>joinWait(id,d));on('#wlLeave',()=>leaveWait(wlKey(id,d,myMemberId())));
@@ -2062,14 +2064,14 @@ function cancelBooking(bid){
   const b=S.bookings[bid];const boat=S.boats[b.boatId];
   openModal(`<h3>Cancel this booking?</h3><p class="muted" style="margin-top:-6px">${boat?esc(boat.name)+' · ':''}${esc(bMembers(b).map(mName).join(', '))}. Everyone in the crew is removed from the session.</p>${bMembers(b).includes(myMemberId())?lateWarn(b.sessionId,b.date):''}<form id="mform">${needsReason(b.sessionId,b)?`<div class="fg">${reasonFld().replace('Reason for the change','Reason for cancelling')}</div>`:''}${formFoot('Cancel booking',true)}</form>`,
     ()=>wireForm({msg:'Booking cancelled',validate:fd=>needsReason(b.sessionId,b)&&!(fd.editNote||'').trim()?'Add a reason – the crew will see it.':null,
-      save:async fd=>{if(needsReason(b.sessionId,b)){const st=editStamp(fd.editNote.trim());await S.db.doc('bookings/'+bid).update({cancelNote:st.editNote,cancelledBy:st.editedBy,cancelledByName:st.editedByName,cancelledAt:st.editedAt})}await S.db.doc('bookings/'+bid).delete()},after:()=>{const me=myMemberId();if(me&&prefsOf(me).calPrompt!==false)cancelledDialog(bid,b)}}));
+      save:async fd=>{if(needsReason(b.sessionId,b)){const st=editStamp(fd.editNote.trim());await S.db.doc('bookings/'+bid).update({cancelNote:st.editNote,cancelledBy:st.editedBy,cancelledByName:st.editedByName,cancelledAt:st.editedAt})}await S.db.doc('bookings/'+bid).delete()},after:()=>{const me=myMemberId();if(me&&prefsOf(me).calSync!==true&&prefsOf(me).calPrompt!==false)cancelledDialog(bid,b)}}));
 }
 async function leaveBooking(bid){
   const b=S.bookings[bid],me=myMemberId();if(!b||!me)return;
   const crew=(b.crew||[]).map(x=>x===me?null:x),cox=b.cox===me?null:b.cox;
   const lr=lateNow(b.sessionId,b.date);if(lr&&!confirm(`This is a late cancellation (less than ${lr.lateHours} h before the start). A ${money(lr.lateFee)} fee applies unless someone else takes your spot. Leave anyway?`))return;
   const ok=await guarded(()=>S.db.doc('bookings/'+bid).update({crew,cox,open:true,updatedAt:nowIso()}),'You’ve left the crew');
-  if(ok&&prefsOf(me).calPrompt!==false)cancelledDialog(bid,b);
+  if(ok&&prefsOf(me).calSync!==true&&prefsOf(me).calPrompt!==false)cancelledDialog(bid,b);
 }
 async function joinBooking(bid){
   const b=S.bookings[bid],me=myMemberId();if(!b||!me)return;
@@ -2205,13 +2207,29 @@ function calProvider(email){const dom=(email.split('@')[1]||'').toLowerCase();
   if(/^(outlook|hotmail|live|msn)\./.test(dom))return 'outlook';
   if(/^(icloud|me|mac)\.com$/.test(dom))return 'apple';
   return email?'other':'';}
+/* calendar event names (same rules as functions/calsync.js): "Erg Session N: <type>" by slot order that day, "On Water: <boat>" */
+function sessSlot(sid){const s=S.sessions[sid];if(!s)return 1;const same=Object.entries(S.sessions).filter(([,x])=>x&&x.active!==false&&x.programId===s.programId&&x.weekday===s.weekday&&(x.type||'water')===(s.type||'water'));
+  if(!same.some(([k])=>k===sid))same.push([sid,s]);same.sort(([ka,a],[kb,b])=>String(a.start||'99:99').localeCompare(String(b.start||'99:99'))||ka.localeCompare(kb));return same.findIndex(([k])=>k===sid)+1}
+function sessType(sid){const s=S.sessions[sid];if(!s)return '';const t=(S.stypes||{})[s.programId];return String(((t&&t.days)||{})[String(s.weekday)]||'').trim()}
+function sessEventTitle(sid,boatName){const s=S.sessions[sid]||{};if(s.type==='erg'){const t=sessType(sid);return `Erg Session ${sessSlot(sid)}${t?': '+t:''}`}return boatName?`On Water: ${boatName}`:'On Water'}
+const WEEKDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function canSessionTypes(pid){if(canAdmin())return true;const me=myMemberId(),m=me&&S.members[me];return !!(m&&(m.roles||[]).includes('coach')&&(m.coachPrograms||[]).includes(pid))}
+function sessionTypesForm(pid){const p=S.programs[pid]||{},t=((S.stypes||{})[pid]||{}).days||{};
+  const ergDays=new Set(Object.values(S.sessions).filter(x=>x&&x.programId===pid&&x.type==='erg'&&x.active!==false).map(x=>x.weekday));
+  const sugg=[...new Set(['Steady State','Race Pieces','Intervals','Technique','Test piece',...Object.values(S.stypes||{}).flatMap(x=>Object.values(x.days||{}))].filter(Boolean))];
+  openModal(`<h3>${esc(p.name||'Program')} · erg session types</h3><p class="muted" style="margin-top:-6px">Used in calendar event names, e.g. “Erg Session 1: Steady State”. Changes apply to new invites and updates from now on.</p><form id="mform"><div class="fg">
+    ${WEEKDAYS.map((w,i)=>ergDays.has(i)||t[i]?fld(w,`<input name="d${i}" list="stypeList" maxlength="40" value="${esc(t[i]||'')}" placeholder="e.g. Steady State">`):'').join('')}
+    <datalist id="stypeList">${sugg.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Session types saved',save:fd=>{const days={};WEEKDAYS.forEach((w,i)=>{const v=(fd['d'+i]||'').trim();if(v)days[i]=v});
+    return S.db.doc('sessionTypes/'+pid).set({days,updatedAt:nowIso(),by:S.me})}}));
+}
 function eventFor(bid,b){
   const s=S.sessions[b.sessionId]||{},boat=S.boats[b.boatId],p=progOf(b.sessionId);
   const what=boat?`${b.rig||boat.currentRig} ${boat.name}`:(s.type==='erg'?(b.erg?`Erg ${b.erg}`:'Erg'):'');
-  const title=`${s.title||'Rowing session'}${what?' · '+what:''}`;
+  const title=sessEventTitle(b.sessionId,boat?boat.name:'');
   const crew=bMembers(b).map(mName);
   const link=`${PORTAL_URL}#s-${b.sessionId}-${b.date.replace(/-/g,'')}`;
-  const details=[`${p.name||'Club'} session at Vancouver Rowing Club.`,coachOf(b.sessionId,b.date)?`Coach: ${coachOf(b.sessionId,b.date)}`:'',boat?`Boat: ${what}`:'',s.type==='erg'&&b.erg?`Erg: ${b.erg}`:'',crew.length>1?`Crew: ${crew.join(', ')}${b.cox?' (cox '+mName(b.cox)+')':''}`:'',b.notes?`Notes: ${b.notes}`:'',`Sign-out sheet: ${link}`].filter(Boolean).join('\n');
+  const details=[s.type==='erg'&&b.erg?`Erg: ${b.erg}`:'',boat?`Boat: ${what}`:'',s.type!=='erg'&&crew.length?`Crew: ${crew.join(', ')}${b.cox?' (cox '+mName(b.cox)+')':''}`:'',coachOf(b.sessionId,b.date)?`Coach: ${coachOf(b.sessionId,b.date)}`:'',p.name?`Program: ${p.name}`:'',b.notes?`Notes: ${b.notes}`:'',`Sign-out sheet: ${link}`].filter(Boolean).join('\n');
   let start=null,end=null,allDay=!s.start;
   if(!allDay){start=clubInstant(b.date,s.start);end=s.end?clubInstant(b.date,s.end):new Date(start.getTime()+90*60000)}
   return {uid:`${bid}@vrc-rowing-portal`,title,details,start,end,allDay,date:b.date,link,seq:Math.floor(Date.parse(b.updatedAt||b.at||nowIso())/1000)||0};
@@ -2253,15 +2271,17 @@ function calendarDialog(bid,b,justBooked){
     <div class="calcard"><b>${esc(e.title)}</b><div class="tag">${dayLabel(b.date,true)} · ${esc(timeRange(S.sessions[b.sessionId]||{}))}</div>${bMembers(b).length>1?`<div class="tag">Crew: ${esc(bMembers(b).map(mName).join(', '))}</div>`:''}</div>
     <p class="muted" style="margin:12px 0 8px;font-size:13px">${email?`Add it to the calendar for <b>${esc(email)}</b> – it includes a 1-hour reminder and a link back to the sign-out sheet.`:`Add it to your calendar. <a href="#me" id="calMe">Add your email in My profile</a> and we’ll suggest the right calendar automatically.`}</p>
     ${calButtons(e,bid)}
-    ${justBooked&&me?`<label class="tog" style="margin-top:14px"><input type="checkbox" id="calNoAsk" ${pr.calPrompt===false?'checked':''}> Don’t ask after each booking</label>`:''}
+    ${justBooked&&me?`<div class="callout" style="margin-top:14px;font-size:13px"><b>Tired of adding each one?</b> Turn on automatic calendar invites – every booking goes into your calendar by itself and stays up to date. <button class="btn sm" id="calAuto" type="button" ${email?'':'disabled title="Add your email in My profile first"'}>Send all my bookings automatically</button></div>
+    <label class="tog" style="margin-top:10px"><input type="checkbox" id="calNoAsk" ${pr.calPrompt===false?'checked':''}> Don’t ask after each booking</label>`:''}
     <div class="mfoot"><button class="btn" id="calDone">Done</button></div>`,()=>{
       $('#calDone').onclick=closeModal;
       const ci=$('#calIcs');if(ci)ci.onclick=async()=>{if(await saveIcs([e],`vrc-${b.date}-${(S.sessions[b.sessionId]||{}).title||'session'}.ics`.replace(/[^\w.-]+/g,'-').toLowerCase()))toast('Calendar file ready – open it to add the event')};
+      const ca=$('#calAuto');if(ca)ca.onclick=async()=>{const ok=await guarded(()=>S.db.doc('memberPrefs/'+S.me).set({...prefsOf(me),calSync:true,calPrompt:true,updatedAt:nowIso()}),'Done – this booking and future ones will arrive as calendar invites');if(ok)closeModal()};
       const nm=$('#calNoAsk');if(nm)nm.onchange=()=>{S.db.doc('memberPrefs/'+S.me).set({...prefsOf(me),calPrompt:!nm.checked,updatedAt:nowIso()}).catch(()=>{})};
       const cm=$('#calMe');if(cm)cm.onclick=()=>closeModal();
     });
 }
-function maybeCalendar(bid,b){const me=myMemberId();if(!me||!b||!bMembers(b).includes(me))return;if(prefsOf(me).calPrompt===false){toast('Booked');return}calendarDialog(bid,b,true)}
+function maybeCalendar(bid,b){const me=myMemberId();if(!me||!b||!bMembers(b).includes(me))return;if(prefsOf(me).calSync===true){toast('Booked – a calendar invite is on its way to your email');return}if(prefsOf(me).calPrompt===false){toast('Booked');return}calendarDialog(bid,b,true)}
 async function allMyIcs(){
   const me=myMemberId(),t=today();if(!me)return;
   const list=Object.entries(S.bookings).filter(([,b])=>b.date>=t&&bMembers(b).includes(me));
@@ -3032,7 +3052,7 @@ function viewOpenErg(){
    <p class="tag" style="margin:8px 0 0">Erg 18 is kept for Para athletes. Programmed erg sessions always come first.</p></div>`;
 }
 function oeEvent(id,o){const link=`${PORTAL_URL}#openerg`;
-  return {uid:`oe-${id}@vrc-rowing-portal`,title:`Open erg · Erg ${o.erg} · VRC`,details:[`Open erg booking at Vancouver Rowing Club.`,`Erg ${o.erg}`,o.notes?`Workout: ${o.notes}`:'',`Details: ${link}`].filter(Boolean).join('\n'),
+  return {uid:`oe-${id}@vrc-rowing-portal`,title:'Open Erg',details:[`Open erg booking at Vancouver Rowing Club.`,`Erg ${o.erg}`,o.notes?`Workout: ${o.notes}`:'',`Details: ${link}`].filter(Boolean).join('\n'),
     start:clubInstant(o.date,o.start),end:clubInstant(o.date,o.end),allDay:false,date:o.date,link,seq:0}}
 function oeCalendar(id,justBooked){const o=S.openErg[id];if(!o)return;const e=oeEvent(id,o);
   openModal(`<h3>${justBooked?'Erg booked ✓':'Add to your calendar'}</h3><div class="calcard"><b>Erg ${o.erg}</b><div class="tag">${dayLabel(o.date,true)} · ${fmtTime(o.start)} – ${fmtTime(o.end)}</div></div>
@@ -3055,7 +3075,7 @@ function bindOpenErg(){
     const free=oeErgsFree(d,a,e,me);if(!free.length)return toast('All ergs are taken for that time');
     b.disabled=true;let newId=null;
     const ok=await guarded(async()=>{const r=await S.db.collection('openErg').add({memberId:me,by:S.me,date:d,start:S.oeStart,end:toHM(e),erg:free[0],notes:($('#oeNotes').value||'').trim().slice(0,120),at:nowIso()});newId=r.id},'');
-    b.disabled=false;if(ok){S.oeStart=null;render();setTimeout(()=>oeCalendar(newId,true),300)}}}
+    b.disabled=false;if(ok){S.oeStart=null;render();if(prefsOf(myMemberId()).calSync===true)toast('Erg booked – a calendar invite is on its way to your email');else setTimeout(()=>oeCalendar(newId,true),300)}}}
 }
 
 

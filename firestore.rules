@@ -96,6 +96,13 @@ service cloud.firestore {
     match /boatModels/{id}  { allow read: if canUse(); allow write: if isAdmin(); }
     match /programs/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
     match /sessions/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
+    // Erg session types by weekday ("Steady State", "Race Pieces") used in calendar event names.
+    // Admins, or coaches assigned to that program (Edit member → "Coaches these programs").
+    match /sessionTypes/{pid} {
+      allow read: if canUse();
+      allow write: if isAdmin() || (isCoach() && pid in get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', [])
+                                    && request.resource.data.keys().hasOnly(['days', 'updatedAt', 'by']));
+    }
     match /occurrences/{id} {
       allow read: if canUse();
       allow write: if isAdmin();

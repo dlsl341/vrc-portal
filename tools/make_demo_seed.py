@@ -34,6 +34,9 @@ put('appSettings/features', {'feedback': True})
 for k, v in P.items(): put('programs/' + k, v)
 for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': 'Jordan H' if v['programId'] == 'masters' else ''})
 for k, v in BOATS.items(): put('boats/' + k, {**v, 'source': 'Demo fleet'})
+# erg session types by weekday (0 = Mon) – used in calendar event names "Erg Session 1: Steady State"
+for _p in ('masters', 'novice'):
+    put('sessionTypes/' + _p, {'days': {'0': 'Race Pieces', '1': 'Steady State', '2': 'Steady State', '3': 'Race Pieces'}, 'updatedAt': '@T-30', 'by': 'demo-admin'})
 
 for mid, dn, fn, ln, prog in members:
     roles = ['rower'] + (['coach'] if mid == COACH else []) + (['cox'] if random.random() < .08 else [])
