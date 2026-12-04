@@ -350,7 +350,7 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - **Navigation**: Home first; desktop header groups pages in dropdowns (Programs ▾ Weekly schedule/Open erg/Coxswains ·
   Training ▾ Results/Leaderboard/Club challenges · Fleet ▾ Boats/Issues/Maintenance/Regattas · Members · Feedback · Admin; Help = round ? by My profile). The admin role chip hides below 1380px and the nav tightens
   below 1180/1080px so the header fits. ≤1020px: ☰ slide-in
-  menu (`#mnav`); ≤700px also a bottom tab bar (Home, Programs, Training, Fleet, Menu). Any `[data-v]` link gets `.on`; badges use `.nb-issues` /
+  menu (`#mnav`); desktop dropdowns: one open at a time (mouseenter closes other `.open` groups), `.shut` hides a group's menu after a page is picked until the mouse leaves; ≤700px also a bottom tab bar (Home, Programs, Training, Fleet, Menu). Any `[data-v]` link gets `.on`; badges use `.nb-issues` /
   `.nb-claims`; `[data-admin]` shows for admins. Add a new page to all three places.
 - Style: VRC red `#ea3c42` (`--red`), near-black `#231f20`, Libre Baskerville headings, Inter body.
 
