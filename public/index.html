@@ -48,6 +48,7 @@ header .wrap{display:flex;align-items:center;gap:18px;height:64px}
 .topnav .grp.on .gbtn,.topnav .solo.on{color:var(--red-d);border-bottom-color:var(--red)}
 .topnav .dd{display:none;position:absolute;top:100%;left:0;min-width:200px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:0 0 10px 10px;box-shadow:0 12px 28px rgba(0,0,0,.12);padding:6px;z-index:40}
 .topnav .grp:hover .dd,.topnav .grp.open .dd{display:block}
+.topnav .grp.shut .dd{display:none!important}
 .topnav .dd a{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
 .topnav .dd a:hover{background:var(--paper)}.topnav .dd a.on{color:var(--red-d);font-weight:700;background:#fdeeee}
 .n{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;font-style:normal;font-weight:700;margin-left:5px;line-height:17px;letter-spacing:0}
@@ -648,6 +649,12 @@ document.addEventListener('click',e=>{
   document.querySelectorAll('.topnav .grp.open').forEach(g=>{if(!gb||g!==gb.parentElement){g.classList.remove('open');g.querySelector('.gbtn').setAttribute('aria-expanded','false')}});
   if(gb){const g=gb.parentElement;const o=!g.classList.contains('open');g.classList.toggle('open',o);gb.setAttribute('aria-expanded',o?'true':'false')}
   if(e.target.closest('.topnav .dd a'))document.querySelectorAll('.topnav .grp.open').forEach(g=>g.classList.remove('open'));
+});
+/* desktop dropdowns: only one open at a time, and close as soon as a page is picked (not when the mouse leaves) */
+document.querySelectorAll('.topnav .grp').forEach(g=>{
+  g.addEventListener('mouseenter',()=>document.querySelectorAll('.topnav .grp.open').forEach(o=>{if(o!==g){o.classList.remove('open');o.querySelector('.gbtn').setAttribute('aria-expanded','false')}}));
+  g.addEventListener('mouseleave',()=>g.classList.remove('shut'));
+  g.querySelector('.dd')&&g.querySelector('.dd').addEventListener('click',e=>{if(e.target.closest('a')){g.classList.add('shut');document.activeElement&&document.activeElement.blur()}});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);document.querySelectorAll('.topnav .grp.open').forEach(g=>g.classList.remove('open'))}});
 function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&S.view!=='help')S.prevView=S.sess?'session':S.view;const h=S.guest?'me':location.hash.replace('#','');const m=h.match(/^s-([a-z0-9-]+)-(\d{8})$/);
