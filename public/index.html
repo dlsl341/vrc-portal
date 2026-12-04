@@ -472,6 +472,8 @@ body.va .role{background:#2a5d9c;color:#fff}
 .mguide{margin:8px 0;background:#f7f6f3;border-radius:10px;padding:8px 12px}.mguide summary{cursor:pointer;font-weight:600;font-size:14px}.mguide div{font-size:14px;margin-top:6px}
 .mteams{margin-bottom:28px}
 .show-s{display:none}@media(max-width:700px){.show-s{display:block}}
+.mregs{margin-top:8px}.mreg{padding:10px 0;border-top:1px solid var(--line)}.mreg:first-child{border-top:0}
+.mreg-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mreg-h b{font-size:15px}.mreg-d{font-size:13px;color:var(--ink2);margin-top:4px}
 </style>
 </head>
 <body>
@@ -3986,7 +3988,7 @@ S.regs={};S.regJob={};S.regAdminSeason=null;S.regPick=new Set();S.regQ='';
 const quarterEnd=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m<=3?`${y}-03-31`:m<=6?`${y}-06-30`:m<=9?`${y}-09-30`:`${y}-12-31`};
 const nextQuarter=d=>quarterEnd(addDays(quarterEnd(d),1));
 const effEnd=r=>[r.end,r.paidThrough,r.endedOn].filter(Boolean).sort()[0]||r.end;
-function regState(r){const t=today(),e=effEnd(r);if(r.endedOn&&r.endedOn<t)return ['Ended early','s-retired'];if(r.endedOn)return ['Ending '+fmtDate(r.endedOn),'s-repair'];
+function regState(r){const t=today(),e=effEnd(r);if(r.endedOn&&r.endedOn<t)return [r.moved&&r.endReason?r.endReason:'Ended early','s-retired'];if(r.endedOn)return ['Ending '+fmtDate(r.endedOn),'s-repair'];
   if(r.start>t)return ['Starts '+fmtDate(r.start),'s-repair'];if(e<t)return r.paidThrough&&r.paidThrough<r.end?['Payment lapsed','s-dnr']:['Finished','s-retired'];
   if(r.paidThrough&&r.paidThrough<r.end&&pd(r.paidThrough)-pd(t)<=14*864e5)return ['Due '+fmtDate(r.paidThrough),'s-repair'];return ['Active','s-available']}
 // other live registrations of this member that overlap [from,to] (excluding this program)
@@ -3995,20 +3997,29 @@ async function registerMember(mid,prog,season,o){const rg=seasonRange(season),t=
   const start=o.start||(t>rg.from&&t<=rg.to?t:rg.from);
   // one program at a time: an overlapping registration ends the day before (or is removed if it hadn't started)
   for(const [k,r] of regOverlaps(mid,prog,start,o.end||rg.to)){
-    if(r.start>=start)await S.db.doc('registrations/'+k).delete();
+    if(addDays(start,-1)<=r.start)await S.db.doc('registrations/'+k).delete();   // would be left with a day or less – just remove it
     else await S.db.doc('registrations/'+k).update({endedOn:addDays(start,-1),endReason:'Moved to '+prog,moved:true,updatedAt:nowIso(),by:S.me});
   }
   await S.db.doc('registrations/'+regId(mid,season,prog)).set({memberId:mid,program:prog,season,start,end:o.end||rg.to,paidThrough:o.paidThrough||null,endedOn:null,endReason:'',by:S.me,at:nowIso()},{merge:true});
 }
+const regReplaced=r=>!!(r.endedOn&&r.start&&r.endedOn<=r.start);
+const regDates=(a,b)=>{const A=fmtDate(a),B=fmtDate(b);return a&&b&&a.slice(0,4)===b.slice(0,4)?`${A.replace(/, \d{4}$/,'')} – ${B}`:`${A} – ${B}`};
 function membershipHtml(id,self){
   const m=S.members[id]||{},adm=canAdmin();
   const L=adm?Object.entries(S.regs||{}).filter(([,r])=>r.memberId===id).map(([k,r])=>[k,r]):(m.regs||[]).map((r,i)=>[null,{program:r.program,season:r.season,start:r.from,end:r.end||r.to,paidThrough:r.paidThrough,endedOn:r.ended?r.to:null}]);
   L.sort((a,b)=>String(b[1].start).localeCompare(String(a[1].start)));
+  const hid=L.filter(([,r])=>regReplaced(r)),show=L.filter(([,r])=>!regReplaced(r));
+  const bySea={};if(adm)show.filter(([,r])=>!r.endedOn).forEach(([k,r])=>(bySea[r.season]=bySea[r.season]||[]).push([k,r]));
+  const dup=Object.entries(bySea).filter(([,x])=>x.length>1);
   return `<div class="sec"><div class="ch-ct"><h4 style="margin:0">Membership</h4>${adm?`<button class="btn sm pri" data-mregnew="${esc(id)}">+ Register</button>`:''}</div>
-    ${L.length?`<table class="feetbl" style="margin-top:6px"><tr><th>Season</th><th>Program</th><th>Dates</th><th>Paid through</th><th></th>${adm?'<th></th>':''}</tr>${L.map(([k,r])=>{const st=regState(r);
-      return `<tr><td>${esc(r.season)}</td><td><b>${esc(r.program)}</b></td><td>${fmtDate(r.start).replace(/, \d{4}$/,'')} – ${fmtDate(effEnd(r))}${r.endReason?`<div class="tag">${esc(r.endReason)}</div>`:''}</td><td>${r.paidThrough?fmtDate(r.paidThrough):'<span class="muted">full season</span>'}</td><td><span class="pill ${st[1]}">${st[0]}</span></td>
-        ${adm?`<td class="nowrap">${!r.endedOn&&r.paidThrough&&r.paidThrough<r.end?`<button class="btn sm" data-mregq="${esc(k)}" title="Paid through the next quarter">+1 quarter</button> `:''}<button class="btn sm" data-mregedit="${esc(k)}">Edit</button>${!r.endedOn&&effEnd(r)>=today()?` <button class="btn sm dan" data-mregend="${esc(k)}">End early</button>`:''}</td>`:''}</tr>`}).join('')}</table>`
+    ${dup.map(([sea,x])=>`<div class="callout bad" style="margin:8px 0 0">⚠ <b>In ${x.length} programs for ${esc(sea)}</b> (${esc(x.map(([,r])=>r.program).join(' and '))}). Members should be in one program per season – keep one:<div class="actions" style="margin:8px 0 0">${x.map(([k,r])=>`<button class="btn sm" data-mregkeep="${esc(k)}">Keep ${esc(r.program)}</button>`).join('')}</div></div>`).join('')}
+    ${show.length?`<div class="mregs">${show.map(([k,r])=>{const st=regState(r);
+      return `<div class="mreg"><div class="mreg-h"><b>${esc(r.program)}</b><span class="tag">${esc(r.season)}</span><span class="pill ${st[1]}">${esc(st[0])}</span></div>
+        <div class="mreg-d">${regDates(r.start,effEnd(r))} · ${r.paidThrough?`paid through ${fmtDate(r.paidThrough)}`:'paid for the full season'}${r.endReason&&!(r.moved&&st[0]===r.endReason)?` · ${esc(r.endReason)}`:''}</div>
+        ${adm?`<div class="actions" style="margin:8px 0 0">${!r.endedOn&&r.paidThrough&&r.paidThrough<r.end&&r.end>=today()?`<button class="btn sm" data-mregq="${esc(k)}" title="Paid through the next quarter">+1 quarter</button>`:''}<button class="btn sm" data-mregedit="${esc(k)}">Edit</button>${!r.endedOn&&effEnd(r)>=today()?`<button class="btn sm" data-mregend="${esc(k)}" title="They’re leaving: pick their last day; later bookings are cancelled">End early</button>`:''}<button class="btn sm dan" data-mregdel="${esc(k)}" title="Registered by mistake: take them out of this program">Remove</button></div>`:''}
+      </div>`}).join('')}</div>`
       :`<p class="muted" style="margin:4px 0 0">${self?'You’re not registered in a program yet – talk to a club admin.':'Not registered in any program.'}</p>`}
+    ${adm&&hid.length?`<p class="tag" style="margin:8px 0 0">${hid.length} registration${hid.length===1?' was':'s were'} replaced on ${hid.length===1?'its':'their'} first day (${esc(hid.map(([,r])=>r.program).join(', '))}) – hidden. <a href="#" data-mregtidy="${esc(id)}">Remove ${hid.length===1?'it':'them'}</a></p>`:''}
     ${self&&!adm?'<p class="tag" style="margin:6px 0 0">You can book a program’s sessions while your registration covers the date. Your results and history always stay visible.</p>':''}</div>`;
 }
 function regForm(mid,key){
@@ -4020,7 +4031,11 @@ function regForm(mid,key){
     ${fld('Ends',`<input type="date" name="end" value="${esc(r?r.end:'')}">`,'','Blank = end of the season (30 Sep).')}
     ${fld('Paid through',`<input type="date" name="paidThrough" value="${esc(r&&r.paidThrough||'')}">`,'full','For quarterly payers: booking stops after this date until it’s extended. Leave blank if the whole season is paid.')}
     <div class="full chips">${['12-31','03-31','06-30','09-30'].map(q=>`<button type="button" class="chip" data-pq="${q}">to ${q==='12-31'?'31 Dec':q==='03-31'?'31 Mar':q==='06-30'?'30 Jun':'30 Sep'}</button>`).join('')}</div>
+    <div class="full" id="regWarn"></div>
   </div>${formFoot(r?'Save':'Register')}</form>`,()=>{
+    const warn=()=>{const f=$('#mform');if(r||!f)return;const L=Object.values(S.regs||{}).filter(x=>x.memberId===mid&&x.season===f.season.value&&x.program!==f.program.value&&!x.endedOn&&!regReplaced(x));
+      $('#regWarn').innerHTML=L.length?`<div class="callout">Already in <b>${esc(L.map(x=>x.program).join(', '))}</b> for ${esc(f.season.value)}. One program per season: registering moves them to <b>${esc(f.program.value)}</b> – ${esc(L.map(x=>x.program).join(', '))} ${L.length===1?'is':'are'} removed (or ended the day before, if already under way).</div>`:''};
+    if(!r){$('#mform').program.onchange=warn;$('#mform').season.onchange=warn;warn()}
     document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>{const f=$('#mform'),sea=r?r.season:f.season.value,y0=+sea.slice(0,4),q=b.dataset.pq;f.paidThrough.value=`${q==='12-31'?y0:y0+1}-${q}`});
     wireForm({validate:fd=>fd.end&&fd.start&&fd.end<fd.start?'The end is before the start.':null,msg:r?'Registration saved':'Registered',
       save:async fd=>{if(r)return S.db.doc('registrations/'+key).update({start:fd.start||r.start,end:fd.end||r.end,paidThrough:fd.paidThrough||null,updatedAt:nowIso(),by:S.me});
@@ -4030,6 +4045,9 @@ function regForm(mid,key){
         await registerMember(mid,fd.program,fd.season,{start:fd.start,end:fd.end,paidThrough:fd.paidThrough})}});
   });
 }
+function regRemoveForm(key){const r=S.regs[key];if(!r)return;
+  openModal(`<h3>Remove ${esc(mName(r.memberId))} from ${esc(r.program)}?</h3><p>Takes them out of the ${esc(r.season)} ${esc(r.program)} program, as if they’d never been registered in it – use this for a mistake or a switch before they’ve started.</p><p class="tag">Their bookings, results and history stay. If they’re <b>leaving</b> part-way through the season, use <b>End early</b> instead – it keeps the record and cancels their later bookings.</p><form id="mform">${formFoot('Remove from program',true)}</form>`,
+    ()=>wireForm({msg:`Removed from ${r.program}`,save:async()=>{await S.db.doc('registrations/'+key).delete();await S.db.doc('regJobs/request').set({at:nowIso(),by:S.me})}}))}
 function regEndForm(key){const r=S.regs[key],fut=Object.values(S.bookings||{}).filter(b=>b.date>today()&&bMembers(b).includes(r.memberId)).length;
   openModal(`<h3>End ${esc(mName(r.memberId))}’s ${esc(r.season)} ${esc(r.program)} early</h3><form id="mform"><div class="fg">
     ${fld('Last day they can book',`<input type="date" name="endedOn" required value="${today()}">`)}
@@ -4042,6 +4060,12 @@ function bindMembership(root,id){
   root.querySelectorAll('[data-mregnew]').forEach(el=>el.onclick=()=>regForm(el.dataset.mregnew,null));
   root.querySelectorAll('[data-mregedit]').forEach(el=>el.onclick=()=>regForm(id,el.dataset.mregedit));
   root.querySelectorAll('[data-mregend]').forEach(el=>el.onclick=()=>regEndForm(el.dataset.mregend));
+  root.querySelectorAll('[data-mregdel]').forEach(el=>el.onclick=()=>regRemoveForm(el.dataset.mregdel));
+  root.querySelectorAll('[data-mregkeep]').forEach(el=>el.onclick=()=>{const keep=S.regs[el.dataset.mregkeep];if(!keep)return;
+    const other=Object.entries(S.regs).filter(([k,r])=>k!==el.dataset.mregkeep&&r.memberId===keep.memberId&&r.season===keep.season&&!r.endedOn);
+    guarded(async()=>{for(const [k] of other)await S.db.doc('registrations/'+k).delete();await S.db.doc('regJobs/request').set({at:nowIso(),by:S.me})},`Kept ${keep.program} – removed ${other.map(([,r])=>r.program).join(', ')}`)});
+  root.querySelectorAll('[data-mregtidy]').forEach(el=>el.onclick=e=>{e.preventDefault();const L=Object.entries(S.regs||{}).filter(([,r])=>r.memberId===el.dataset.mregtidy&&regReplaced(r));
+    guarded(async()=>{for(const [k] of L)await S.db.doc('registrations/'+k).delete();await S.db.doc('regJobs/request').set({at:nowIso(),by:S.me})},`Removed ${L.length} replaced registration${L.length===1?'':'s'}`)});
   root.querySelectorAll('[data-mregq]').forEach(el=>el.onclick=()=>{const r=S.regs[el.dataset.mregq],nx=nextQuarter(r.paidThrough>today()?r.paidThrough:today()),to=nx>r.end?r.end:nx;
     guarded(()=>S.db.doc('registrations/'+el.dataset.mregq).update({paidThrough:to,updatedAt:nowIso(),by:S.me}),'Paid through '+fmtDate(to))});
 }
@@ -4065,7 +4089,7 @@ function regAdminHtml(){
       <div class="fee-h" style="margin-top:8px"><select id="regBulkProg">${progs.map(p=>`<option>${esc(p)}</option>`).join('')}</select><input id="regBulkPaid" type="date" title="Paid through (optional)"><input id="regQ" placeholder="Filter names" value="${esc(S.regQ)}" style="max-width:180px"><button class="btn sm pri" id="regBulk" ${S.regPick.size?'':'disabled'}>Register ${S.regPick.size||''}</button></div>
       <div class="rb-list">${pick.map(([k,m])=>`<label class="rb"><input type="checkbox" data-regpick="${esc(k)}" ${S.regPick.has(k)?'checked':''}> ${esc(m.displayName)}${(m.programs||[]).length?` <span class="tag">${esc(m.programs.join(', '))}</span>`:''}</label>`).join('')}</div>
       <p class="tag">“Paid through” is for quarterly payers – leave blank for the full season.</p></details>
-    <div class="actions"><button class="btn sm" id="regRecalc" title="Normally runs every night">↻ Recalculate who can book now</button>${S.regJob&&S.regJob.regJob&&S.regJob.regJob.at?`<span class="tag">last run ${new Date(S.regJob.regJob.at).toLocaleString()}</span>`:''}</div></div>`;
+    <div class="actions"><button class="btn sm" id="regRecalc" title="Normally runs every night">↻ Recalculate who can book now</button>${(()=>{const n=Object.values(S.regs||{}).filter(regReplaced).length;return n?`<button class="btn sm" id="regTidy" title="Left over when someone moved program on their first day">Tidy ${n} replaced registration${n===1?'':'s'}</button>`:''})()}${S.regJob&&S.regJob.regJob&&S.regJob.regJob.at?`<span class="tag">last run ${new Date(S.regJob.regJob.at).toLocaleString()}</span>`:''}</div></div>`;
 }
 function bindRegAdmin(){
   const m=$('#main');if(!m||!$('.reg-adm'))return;const on=(sel,f)=>{const e=$(sel);if(e)e.onclick=f};
@@ -4087,6 +4111,8 @@ function bindRegAdmin(){
   m.querySelectorAll('[data-regkeep]').forEach(el=>el.onclick=()=>guarded(()=>keep(el.dataset.regkeep),'Kept the highest program'));
   on('#regKeepAll',()=>{const sea=S.regAdminSeason||seasonOf(today()),ids=[...new Set(Object.values(S.regs).filter(r=>r.season===sea&&!r.endedOn).map(r=>r.memberId))].filter(mid=>Object.values(S.regs).filter(r=>r.memberId===mid&&r.season===sea&&!r.endedOn).length>1);
     if(confirm(`Keep only the highest program for ${ids.length} members? The lower registrations are removed (no emails, bookings stay).`))guarded(async()=>{for(const x of ids)await keep(x)},'Done – one program each')});
+  on('#regTidy',()=>{const L=Object.entries(S.regs||{}).filter(([,r])=>regReplaced(r));if(!confirm(`Remove ${L.length} registrations that were replaced on their first day? Nothing else changes.`))return;
+    guarded(async()=>{for(const [k] of L)await S.db.doc('registrations/'+k).delete();await S.db.doc('regJobs/request').set({at:nowIso(),by:S.me})},'Tidied up')});
   on('#regRecalc',()=>guarded(()=>S.db.doc('regJobs/request').set({at:nowIso(),by:S.me}),'Recalculating – takes a few seconds'));
 }
 function viewCoxswains(){
