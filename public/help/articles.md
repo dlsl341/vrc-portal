@@ -47,7 +47,7 @@ Home is your personal dashboard:
 - Boats that are out of service, being maintained or **away at a regatta** don't appear in the list.
 
 ## workouts | This week's workout | all | workouts
-Coaches post what each program is working on this week. You'll see **This week's workout** for your program at the top of **Home**, and every week (this week, coming up and earlier ones) under **Training ▾ Weekly workouts**.
+Coaches post what each program is working on this week. You'll see **This week's workout** for your program near the top of **Home** – one line with the title; tap **See workout** to open it, and every week (this week, coming up and earlier ones) under **Training ▾ Weekly workouts**.
 
 When a coach posts it, members of the program get it by email (or Slack, if you chose that). Don't want the message? **My profile → Edit my details → Weekly workouts** – untick it; the workout still shows on Home.
 
