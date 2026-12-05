@@ -34,6 +34,18 @@ put('appSettings/features', {'feedback': True})
 for k, v in P.items(): put('programs/' + k, v)
 for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': 'Jordan H' if v['programId'] == 'masters' else ''})
 for k, v in BOATS.items(): put('boats/' + k, {**v, 'source': 'Demo fleet'})
+# weekly workouts (this week + next) and private coach feedback for the demo member
+put('weeklyWorkouts/demo-ww-masters-0', {'programId': 'masters', 'week': '@W0:0', 'title': 'Base building – long steady pieces',
+    'body': '- **Mon** – Race pieces: 4 × 1000m / 4′ rest, r26–28\n- **Tue / Wed** – Steady state: 2 × 20′ UT2 @ r18–20\n- **Thu** – Race pieces: 8 × 500m / 2′ rest\n- **Sat** – On the water: long steady row, focus on clean catches',
+    'links': [{'label': 'Concept2 technique videos', 'url': 'https://www.concept2.com/training/rowing-technique'}], 'by': 'demo-coach', 'byName': members[1][1], 'at': '@T-2', 'updatedAt': '@T-2', 'notify': True, 'notifiedAt': '@T-2'})
+put('weeklyWorkouts/demo-ww-masters-1', {'programId': 'masters', 'week': '@W1:0', 'title': 'Test week', 'body': '- **Tue** – 2k test (warm up 20′)\n- **Thu** – easy 30′ r18', 'links': [],
+    'by': 'demo-coach', 'byName': members[1][1], 'at': '@T-1', 'updatedAt': '@T-1', 'notify': False})
+put('weeklyWorkouts/demo-ww-intermediate-0', {'programId': 'intermediate', 'week': '@W0:0', 'title': 'Technique week', 'body': 'Pause drills at body-over on every outing. Erg: 3 × 15′ r20.', 'links': [],
+    'by': 'demo-coach', 'byName': members[1][1], 'at': '@T-3', 'updatedAt': '@T-3', 'notify': True, 'notifiedAt': '@T-3'})
+put('coachNotes/demo-cn1', {'kind': 'member', 'memberIds': [MEMBER], 'text': 'Great improvement on your 2k pacing – the middle 1000 was much more even. Next: hold r28 through the third 500.',
+    'links': [], 'clips': [], 'date': '@D-2', 'by': 'demo-coach', 'byMember': COACH, 'byName': members[1][1], 'at': '@T-2', 'updatedAt': '@T-2'})
+put('coachNotes/demo-cn2', {'kind': 'member', 'memberIds': [MEMBER, members[5][0]], 'text': 'Crew feedback from Saturday: timing at the catch is getting sharper. Work on matching the release.',
+    'links': [], 'clips': [], 'date': '@D-4', 'by': 'demo-coach', 'byMember': COACH, 'byName': members[1][1], 'at': '@T-4', 'updatedAt': '@T-4'})
 # erg session types by weekday (0 = Mon) – used in calendar event names "Erg Session 1: Steady State"
 for _p in ('masters', 'novice'):
     put('sessionTypes/' + _p, {'days': {'0': 'Race Pieces', '1': 'Steady State', '2': 'Steady State', '3': 'Race Pieces'}, 'updatedAt': '@T-30', 'by': 'demo-admin'})
