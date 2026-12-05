@@ -4069,7 +4069,7 @@ function homeWorkoutsHtml(){const ws=weekStartOf(today());const mine=myProgIds()
       <summary><span class="ww-p">${esc(p.name||'Program')}</span><span class="ww-mt">${esc(w.title||'This week’s workout')}</span><span class="ww-go">See workout</span></summary>
       <div class="ww-mb">${w.body?`<div class="ww-b md">${mdLite(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
         <div class="tag" style="margin-top:6px">Posted by ${esc(w.byName||'a coach')}${canSessionTypes(w.programId)?` · <button class="lnk" type="button" data-wwedit="${esc(id)}">Edit</button>`:''}</div></div></details>`};
-  return `<div class="sec"><h4><span>This week’s workout</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(row).join('')}
+  return `<div class="sec"><h4><span>This week’s workouts</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(row).join('')}
     ${missing.length?`<div class="callout" style="margin-top:8px">No workout posted yet this week for ${missing.map(pid=>`<button class="lnk" data-wwpost="${esc(pid)}" type="button">${esc(S.programs[pid].name)}</button>`).join(', ')}.</div>`:''}</div>`}
 
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wwd){S.wwOpen=S.wwOpen||{};S.wwOpen[d.dataset.wwd]=d.open}},true);
