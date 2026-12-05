@@ -41,4 +41,4 @@ export async function updateDoc(r,d){if(store[r.path]===undefined){const e=new E
   for(const [k,v] of Object.entries(copy(d))){const ks=k.split('.');let o=store[r.path];ks.slice(0,-1).forEach(x=>{o=o[x]=(o[x]&&typeof o[x]==='object')?o[x]:{}});o[ks[ks.length-1]]=v}notify()}
 export async function deleteDoc(r){delete store[r.path];notify()}
 export async function addDoc(c,d){const r=doc(c);await setDoc(r,d);return r}
-export function onSnapshot(r,next,err){const fire=()=>{try{next(r.type==='doc'?snapD(r):snapQ(r))}catch(e){err&&err(e)}};listeners.add(fire);setTimeout(fire,0);return()=>listeners.delete(fire)}
+export function onSnapshot(r,next,err){if(next&&typeof next==='object'&&!next.call){next=err;err=arguments[3]}const fire=()=>{try{next(r.type==='doc'?snapD(r):snapQ(r))}catch(e){err&&err(e)}};listeners.add(fire);setTimeout(fire,0);return()=>listeners.delete(fire)}
