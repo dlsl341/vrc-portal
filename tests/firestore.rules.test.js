@@ -510,9 +510,10 @@ test('weekly workouts: everyone reads, admins and the program\'s coaches post', 
 
 test('coach feedback is private to the people it is about, coaches and admins', async () => {
   await env.withSecurityRulesDisabled(async ctx => {
-    await setDoc(doc(ctx.firestore(), 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
-    await setDoc(doc(ctx.firestore(), 'coachNotes/n1'), { kind: 'crew', memberIds: ['m_alice'], text: 'Good catch timing', by: 'dan' });
-    await setDoc(doc(ctx.firestore(), 'coachNotes/n2'), { kind: 'result', memberIds: ['m_bob'], text: 'Pace the middle 1000', by: 'dan' });
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'coachNotes/n1'), { kind: 'crew', memberIds: ['m_alice'], text: 'Good catch timing', by: 'dan' });
+    await setDoc(doc(db, 'coachNotes/n2'), { kind: 'result', memberIds: ['m_bob'], text: 'Pace the middle 1000', by: 'dan' });
   });
   const A = as('alice'), D = as('dan'), C = as('carol');   // one connection per person for the whole test
   await assertSucceeds(getDoc(doc(A, 'coachNotes/n1')));                 // about her
