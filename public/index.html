@@ -4044,7 +4044,7 @@ function viewWorkouts(){const mine=myProgIds(),coach=coachProgIds();const all=Ob
   const ws=weekStartOf(today());const list=Object.entries(S.wworkouts||{}).filter(([,w])=>sel==='all'||w.programId===sel).sort((a,b)=>b[1].week.localeCompare(a[1].week)||(S.programs[a[1].programId]||{name:''}).name.localeCompare((S.programs[b[1].programId]||{name:''}).name));
   const grp=(t,xs)=>xs.length?`<h3 class="reg-sh">${t}</h3><div class="ww-list">${xs.map(([id,w])=>wwCard(id,w)).join('')}</div>`:'';
   const now=list.filter(([,w])=>w.week===ws),next=list.filter(([,w])=>w.week>ws).reverse(),past=list.filter(([,w])=>w.week<ws);
-  return `<div class="ph"><div><h2>Weekly workouts</h2><p class="sub">What each program is working on this week${coach.length?' – post yours for the programs you coach':''}.</p></div>${coach.length?`<button class="btn pri" id="wwNew">+ Post a workout</button>`:''}</div>
+  return `<div class="page-h"><div><h2>Weekly workouts</h2><p>What each program is working on this week${coach.length?' – post yours for the programs you coach':''}.</p></div>${coach.length?`<button class="btn pri" id="wwNew">+ Post a workout</button>`:''}</div>
    <div class="chips" style="margin:0 0 14px"><button class="chip ${sel==='all'?'on':''}" data-wwp="all">All programs</button>${all.map(pid=>`<button class="chip ${sel===pid?'on':''}" data-wwp="${esc(pid)}">${esc(S.programs[pid].name)}</button>`).join('')}</div>
    ${list.length?grp('This week',now)+grp('Coming up',next)+grp('Earlier',past):`<div class="empty">No workouts posted yet${coach.length?' – tap “+ Post a workout”.':'.'}</div>`}`}
 const onClick=(sel,fn)=>{const e=$(sel);if(e)e.onclick=fn};
@@ -4098,7 +4098,7 @@ function resultNotesHtml(id,r){const n=notesFor(x=>x.resultId===id).length;const
 function viewCoachFb(){const coach=canCoachNotes(),me=myMemberId();
   const q=(S.cnQ||'').trim().toLowerCase();
   const list=notesFor(n=>coach||(n.memberIds||[]).includes(me)).filter(([,n])=>!q||(n.memberIds||[]).some(m=>mName(m).toLowerCase().includes(q))||(n.byName||'').toLowerCase().includes(q));
-  return `<div class="ph"><div><h2>Coach feedback</h2><p class="sub">${coach?'Feedback and videos for crews and rowers. Each note is only visible to the people it’s for, coaches and admins.':'Feedback and videos your coaches have shared with you. Only you (and your crew, for crew feedback) and coaches can see these.'}</p></div>${coach?`<button class="btn pri" id="cnNew">+ Feedback for a rower</button>`:''}</div>
+  return `<div class="page-h"><div><h2>Coach feedback</h2><p>${coach?'Feedback and videos for crews and rowers. Each note is only visible to the people it’s for, coaches and admins.':'Feedback and videos your coaches have shared with you. Only you (and your crew, for crew feedback) and coaches can see these.'}</p></div>${coach?`<button class="btn pri" id="cnNew">+ Feedback for a rower</button>`:''}</div>
    ${coach?`<input class="srch" id="cnQ" placeholder="Search by rower or coach" value="${esc(S.cnQ||'')}" style="max-width:320px;margin-bottom:12px">`:''}
    ${list.length?list.slice(0,100).map(([id,n])=>noteCard(id,n)).join(''):`<div class="empty">${coach?'No feedback yet. Add it from a session sheet (💬 Feedback on a boat), a result, or “+ Feedback for a rower”.':'No feedback yet – it will show up here when a coach shares some.'}</div>`}`}
 function bindCoachFb(){onClick('#cnNew',()=>coachNoteForm({kind:'member'}));const qi=$('#cnQ');if(qi)qi.oninput=()=>{S.cnQ=qi.value;const p=qi.selectionStart;render();const n=$('#cnQ');if(n){n.focus();n.setSelectionRange(p,p)}};
