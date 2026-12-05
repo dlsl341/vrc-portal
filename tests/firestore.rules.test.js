@@ -514,13 +514,14 @@ test('coach feedback is private to the people it is about, coaches and admins', 
     await setDoc(doc(ctx.firestore(), 'coachNotes/n1'), { kind: 'crew', memberIds: ['m_alice'], text: 'Good catch timing', by: 'dan' });
     await setDoc(doc(ctx.firestore(), 'coachNotes/n2'), { kind: 'result', memberIds: ['m_bob'], text: 'Pace the middle 1000', by: 'dan' });
   });
-  await assertSucceeds(getDoc(doc(as('alice'), 'coachNotes/n1')));                 // about her
-  await assertFails(getDoc(doc(as('alice'), 'coachNotes/n2')));                    // about someone else
-  await assertSucceeds(getDocs(query(collection(as('alice'), 'coachNotes'), where('memberIds', 'array-contains', 'm_alice'))));
-  await assertFails(getDocs(collection(as('alice'), 'coachNotes')));               // can't list everything
-  await assertSucceeds(getDoc(doc(as('dan'), 'coachNotes/n2')));                   // coach
-  await assertSucceeds(getDoc(doc(as('carol'), 'coachNotes/n2')));                 // admin
-  await assertFails(addDoc(collection(as('alice'), 'coachNotes'), { memberIds: ['m_bob'], text: 'x', by: 'alice' })); // members can't post
-  await assertSucceeds(addDoc(collection(as('dan'), 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'dan' }));
-  await assertFails(addDoc(collection(as('dan'), 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'someoneelse' }));
+  const A = A, D = D, C = C;   // one connection per person for the whole test
+  await assertSucceeds(getDoc(doc(A, 'coachNotes/n1')));                 // about her
+  await assertFails(getDoc(doc(A, 'coachNotes/n2')));                    // about someone else
+  await assertSucceeds(getDocs(query(collection(A, 'coachNotes'), where('memberIds', 'array-contains', 'm_alice'))));
+  await assertFails(getDocs(collection(A, 'coachNotes')));               // can't list everything
+  await assertSucceeds(getDoc(doc(D, 'coachNotes/n2')));                   // coach
+  await assertSucceeds(getDoc(doc(C, 'coachNotes/n2')));                 // admin
+  await assertFails(addDoc(collection(A, 'coachNotes'), { memberIds: ['m_bob'], text: 'x', by: 'alice' })); // members can't post
+  await assertSucceeds(addDoc(collection(D, 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'dan' }));
+  await assertFails(addDoc(collection(D, 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'someoneelse' }));
 });
