@@ -282,6 +282,16 @@ language, and keep the "propose → preview link → merge" workflow.
   click handler for `data-cn*` / `data-ww*`. Videos: links (YouTube/Vimeo embedded by `videoEmbed`) or ≤3 clips ≤100 MB uploaded
   via adapter `upload(file,{folder:'clips'})` → Storage `clips/<id>/<name>` (storage.rules: video/*, <100 MB). Server
   `coachNoteNotify` messages each person (not the author) once (`cn_<id>_<mid>`) with a link to the note.
+- **Coach schedule** (`#coaching`, Programs ▾ Coach schedule `[data-cs]`, shown when `appSettings/features.coachSchedule === true`
+  (Admin page toggle `#csTog`) to admins + members with the coach role). Shared pure logic **`public/js/coachsched.js` = `functions/coachsched.js`**
+  (must be identical – tests/coachsched.test.mjs checks; the app imports it as `CS`): `occurrences`, `availOf`, `scheduleIssues`
+  (nocoach ≤48 h, clash, away-but-assigned, open sub <24 h), `needsReminder`. Data: `coachSlots/{sid_YYYYMMDD}` {sessionId, date,
+  programId, coach} (members read – `coachOf` shows the slot's coach when on; coaches may only add/remove themselves, admins any),
+  `coachAvail/{memberId}` {dates{key: yes|no}, away[{from,to,note}]}, `subRequests` {slotId, sessionId, date, programId, from, to
+  any|memberId, note, status open→accepted (by a coach of the program)→taken|stale, cancelled}. Server: `coachSubAsked` (messages the
+  asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
+  `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
+  Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 
@@ -305,7 +315,7 @@ language, and keep the "propose → preview link → merge" workflow.
 `bookings` (sessionId, date, boatId, rig, crew[] seat order bow→stroke with nulls for open seats, cox, erg, open, crewMix, pcoc, captain, createdBy) ·
 `results` (memberId, by uid, date, type erg|water, machine?, program, sessionId?, bookingId?, workout, km, timeSec, watts?, cals?, spm?, hr?, notes, likes{uid:iso}) ·
 `openErg` (memberId, by, date, start, end, erg, notes) · `coxAvail/{memberId}` · `waitlist` · `feeRules` · `fees` · `feeRuns` · `feeReports` ·
-`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` · `sessionTypes` · `weeklyWorkouts` · `coachNotes` ·
+`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` · `weeklyWorkouts` · `coachNotes` · `coachSlots` · `coachAvail` · `subRequests` · `sessionTypes` ·
 `maintJobs` (boatId, task, date, start, end, crew[], crewNeeded, notes, status scheduled|done|cancelled) ·
 `activity` (imported pre-portal history) · `crews` (designated crews) · `issues` · `maintenance` · `events`.
 Private/prefs docs are keyed by **member id** until the member links an account, then moved to the **uid** (see `approveClaim`, `unlinkForm`, `mergeForm`).
@@ -360,7 +370,7 @@ Private/prefs docs are keyed by **member id** until the member links an account,
   `regattas` once `canRegatta()` is true (`S._regSub`) – don't gate subscriptions on roles at start-up.
 - UI smoke tests in previous sessions served `public/` and swapped the gstatic Firebase modules for
   in-memory fakes via Playwright request routing – a quick way to exercise flows without a project.
-- **Navigation**: Home first; desktop header groups pages in dropdowns (Programs ▾ Weekly schedule/Open erg/Coxswains ·
+- **Navigation**: Home first; desktop header groups pages in dropdowns (Programs ▾ Weekly schedule/Open erg/Coxswains/Coach schedule ·
   Training ▾ Results/Leaderboard/Club challenges/Weekly workouts/Coach feedback · Fleet ▾ Boats/Issues/Maintenance/Regattas · Members · Feedback · Admin; Help = round ? by My profile). The admin role chip hides below 1380px and the nav tightens
   below 1180/1080px so the header fits. ≤1020px: ☰ slide-in
   menu (`#mnav`); desktop dropdowns: one open at a time (mouseenter closes other `.open` groups), `.shut` hides a group's menu after a page is picked until the mouse leaves; ≤700px also a bottom tab bar (Home, Programs, Training, Fleet, Menu). Any `[data-v]` link gets `.on`; badges use `.nb-issues` /

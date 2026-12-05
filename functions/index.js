@@ -14,9 +14,10 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail } from './mail.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { slotNumber, sessionTypeOf, eventTitle, eventDescription, calTargets } from './calsync.js';
+import { scheduleIssues, needsReminder, weekStart as csWeekStart, addDays as csAddDays } from './coachsched.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
 import { remindersDue } from './maintenance.js';
@@ -494,6 +495,78 @@ export const coachNoteNotify = onDocumentCreated({ document: 'coachNotes/{id}', 
     const to = await emailForMember(mid); if (!to) continue;
     await sendOnce(`cn_${event.params.id}_${mid}`, to, coachNoteEmail({ firstName: String(await memberName(mid)).split(' ')[0], coach: n.byName,
       context, text: n.text, videos: (n.clips || []).length + (n.links || []).length, link: `${SITE}/#coachfb-${event.params.id}` }));
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Coach schedule (only while appSettings/features.coachSchedule is on). Logic in coachsched.js (same file as the portal's).
+const csEnabled = async () => { const f = await db.doc('appSettings/features').get(); return f.exists && f.data().coachSchedule === true; };
+async function csWhat(sessionId, date) {
+  const s = await db.doc('sessions/' + sessionId).get(); const sd = s.exists ? s.data() : {};
+  const p = sd.programId ? await db.doc('programs/' + sd.programId).get() : null;
+  const pn = p && p.exists ? p.data().name : '', ti = sd.title || '';
+  return [ti.toLowerCase().startsWith(pn.toLowerCase()) ? ti : [pn, ti].filter(Boolean).join(' '), date, sd.start || ''].filter(Boolean).join(' ');
+}
+const coachesOfProgram = async pid => (await db.collection('members').where('coachPrograms', 'array-contains', pid).get()).docs
+  .filter(d => (d.data().roles || []).includes('coach') && d.data().status !== 'inactive').map(d => d.id);
+// New sub request → message the coach asked, or every other coach of the program.
+export const coachSubAsked = onDocumentCreated({ document: 'subRequests/{id}', region: REGION }, async (event) => {
+  const r = event.data && event.data.data(); if (!r || r.status !== 'open' || !(await csEnabled())) return;
+  const who = r.to && r.to !== 'any' ? [r.to] : (await coachesOfProgram(r.programId)).filter(m => m !== r.from);
+  const what = await csWhat(r.sessionId, r.date), from = await memberName(r.from);
+  for (const mid of who) {
+    const to = await emailForMember(mid); if (!to) continue;
+    await sendOnce(`csask_${event.params.id}_${mid}`, to, coachSubAskEmail({ firstName: String(await memberName(mid)).split(' ')[0], from, what, note: r.note, link: `${SITE}/#coaching` }));
+  }
+});
+// A coach said yes → move the session to them (if the requester still holds it) and tell the requester.
+export const coachSubTaken = onDocumentUpdated({ document: 'subRequests/{id}', region: REGION }, async (event) => {
+  const before = event.data.before.data(), after = event.data.after.data();
+  if (before.status !== 'open' || after.status !== 'accepted' || !after.takenBy) return;
+  const slotRef = db.doc('coachSlots/' + after.slotId);
+  const ok = await db.runTransaction(async tx => {
+    const sl = await tx.get(slotRef);
+    if (!sl.exists || sl.data().coach !== after.from) { tx.update(event.data.after.ref, { status: 'stale' }); return false; }
+    tx.update(slotRef, { coach: after.takenBy, by: 'sub', subFrom: after.from, updatedAt: new Date().toISOString() });
+    tx.update(event.data.after.ref, { status: 'taken' });
+    return true;
+  });
+  if (!ok) return;
+  const to = await emailForMember(after.from); if (!to) return;
+  await sendOnce(`cstaken_${event.params.id}`, to, coachSubTakenEmail({ firstName: String(await memberName(after.from)).split(' ')[0],
+    taker: await memberName(after.takenBy), what: await csWhat(after.sessionId, after.date), link: `${SITE}/#coaching` }));
+});
+// Daily 08:20 (UTC-7): admins get one digest of new problems; on Thursdays coaches who haven't set next week get a reminder.
+export const coachScheduleDaily = onSchedule({ schedule: '20 8 * * *', region: REGION, timeZone: 'Etc/GMT+7' }, async () => {
+  if (!(await csEnabled())) return;
+  const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
+  const map = snap => Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+  const [sessions, occ, slots, avail, subs, members] = await Promise.all([
+    db.collection('sessions').get().then(map), db.collection('occurrences').where('date', '>=', today).get().then(map),
+    db.collection('coachSlots').where('date', '>=', today).get().then(map), db.collection('coachAvail').get().then(map),
+    db.collection('subRequests').where('status', '==', 'open').get().then(map), db.collection('members').get().then(map)]);
+  const name = id => (members[id] || {}).displayName || 'A coach';
+  const what = (sid, d) => [((sessions[sid] || {}).title || sid), d, (sessions[sid] || {}).start || ''].join(' ');
+  const issues = scheduleIssues({ sessions, occ, slots, avail, subs, nowMs: Date.now(), days: 3 });
+  const fresh = [];
+  for (const i of issues) {   // only mention each problem once
+    const key = `csiss_${i.kind}_${i.key}`.replace(/[^\w-]/g, '_');
+    const seen = await db.doc('mailLog/' + key).get(); if (seen.exists) continue;
+    await db.doc('mailLog/' + key).set({ kind: 'coachIssue', at: new Date().toISOString() });
+    fresh.push(i.kind === 'nocoach' ? `No coach yet: ${what(i.sid, i.date)}` : i.kind === 'away' ? `${name(i.coach)} is marked away but on ${what(i.sid, i.date)}`
+      : i.kind === 'clash' ? `${name(i.coach)} is on two sessions at once on ${i.date}: ${(sessions[i.sid] || {}).title} and ${(sessions[i.other] || {}).title}`
+      : `Nobody has taken ${name(i.coach)}'s sub request for ${what(i.sid, i.date)}`);
+  }
+  if (fresh.length) for (const to of await adminEmails('coachEmails'))
+    await sendOnce(`csdig_${today}_${to}`, to, coachDigestEmail({ lines: fresh, link: `${SITE}/#coaching` }));
+  if (new Date(today + 'T12:00:00Z').getUTCDay() === 4) {   // Thursday
+    const ws = csAddDays(csWeekStart(today), 7);
+    const coaches = Object.entries(members).filter(([, m]) => (m.roles || []).includes('coach') && m.status !== 'inactive' && (m.coachPrograms || []).length)
+      .map(([mid, m]) => ({ mid, programs: m.coachPrograms }));
+    for (const mid of needsReminder({ coaches, sessions, occ, slots, avail, ws })) {
+      const to = await emailForMember(mid); if (!to) continue;
+      await sendOnce(`csrem_${ws}_${mid}`, to, coachReminderEmail({ firstName: String(name(mid)).split(' ')[0], week: ws, link: `${SITE}/#coaching` }));
+    }
   }
 });
 

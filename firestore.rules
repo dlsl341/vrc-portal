@@ -115,6 +115,38 @@ service cloud.firestore {
                     && request.resource.data.memberIds is list && request.resource.data.memberIds.size() > 0;
       allow delete: if isAdmin() || (isCoach() && resource.data.by == request.auth.uid);
     }
+    // ---- Coach schedule (Admin page switch). Assignments are readable by members (the session page shows the coach);
+    // availability and sub requests only by coaches and admins.
+    function myCoachPrograms() { return get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []); }
+    match /coachSlots/{id} {
+      allow read: if canUse();
+      allow write: if isAdmin();
+      // a coach of the program may put themselves on an empty session, or take themselves off one they hold
+      allow create, update: if isCoach() && request.resource.data.programId in myCoachPrograms()
+        && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coach', 'by', 'at', 'updatedAt'])
+        && ((request.resource.data.coach == myMemberId()
+              && (resource == null || resource.data.get('coach', null) == null || resource.data.coach == myMemberId()))
+            || (request.resource.data.coach == null && resource != null && resource.data.get('coach', null) == myMemberId()));
+    }
+    match /coachAvail/{mid} {
+      allow read: if isAdmin() || isCoach();
+      allow write: if isAdmin() || (isCoach() && mid == myMemberId());
+    }
+    match /subRequests/{id} {
+      allow read: if isAdmin() || isCoach();
+      allow create: if isCoach() && request.resource.data.from == myMemberId() && request.resource.data.status == 'open'
+        && get(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId)).data.get('coach', null) == myMemberId();
+      allow update: if isAdmin()
+        // the requester can cancel
+        || (isCoach() && resource.data.from == myMemberId() && request.resource.data.status == 'cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt']))
+        // another coach of the program (asked, or "any") can say yes while it's open; the server then moves the session
+        || (isCoach() && resource.data.status == 'open' && resource.data.from != myMemberId()
+            && resource.data.programId in myCoachPrograms() && (resource.data.to == 'any' || resource.data.to == myMemberId())
+            && request.resource.data.status == 'accepted' && request.resource.data.takenBy == myMemberId()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'takenBy', 'takenAt']));
+      allow delete: if isAdmin();
+    }
     // Erg session types by weekday ("Steady State", "Race Pieces") used in calendar event names.
     // Admins, or coaches assigned to that program (Edit member → "Coaches these programs").
     match /sessionTypes/{pid} {

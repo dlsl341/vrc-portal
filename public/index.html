@@ -416,6 +416,10 @@ tr.inact td{opacity:.55}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
+.cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
+.cs-s{min-width:220px;flex:1}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
+.cs-sub{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-sub:first-of-type{border-top:0}
+.cs-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.cs-wl{font-weight:600;padding:0 8px}.cs-iss ul{margin:6px 0 0;padding-left:18px}
 .shead .stype{margin:2px 0 0;font-size:13px;color:var(--ink2)}.shead .stype .lnk{font-size:12px;margin-left:6px;background:none;border:0;cursor:pointer;padding:0}
 
 .phrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -489,7 +493,7 @@ body.va .role{background:#2a5d9c;color:#fff}
       <img src="img/vrc-logo.png" alt="Vancouver Rowing Club" width="48" height="48">
       <div class="brand-t"><h1><b>VRC</b> Rowing</h1><small>Rowers portal</small></div>
     </a>
-    <nav class="topnav" aria-label="Main"><a class="solo" href="#home" data-v="home">Home</a><div class="grp" data-g="programs"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Programs<i>▾</i></button><div class="dd"><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a></div></div><div class="grp" data-g="training"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Training<i>▾</i></button><div class="dd"><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div></div><div class="grp" data-g="fleet"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Fleet<span class="n nb-issues" hidden></span><i>▾</i></button><div class="dd"><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div></div><a class="solo" href="#members" data-v="members">Members</a><a class="solo" href="#feedback" data-v="feedback" data-fb hidden>Feedback</a><a class="solo" href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></nav>
+    <nav class="topnav" aria-label="Main"><a class="solo" href="#home" data-v="home">Home</a><div class="grp" data-g="programs"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Programs<i>▾</i></button><div class="dd"><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div></div><div class="grp" data-g="training"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Training<i>▾</i></button><div class="dd"><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div></div><div class="grp" data-g="fleet"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Fleet<span class="n nb-issues" hidden></span><i>▾</i></button><div class="dd"><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div></div><a class="solo" href="#members" data-v="members">Members</a><a class="solo" href="#feedback" data-v="feedback" data-fb hidden>Feedback</a><a class="solo" href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></nav>
     <div class="mods">
       <span class="role" id="role">Connecting…</span>
       <a href="#help" data-v="help" class="helplink" title="Help &amp; how-to" aria-label="Help and how-to guides">?</a>
@@ -501,7 +505,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 <div class="mnav" id="mnav" aria-hidden="true"><div class="mn-scrim" data-close></div>
   <aside class="mn-panel" aria-label="Menu">
     <div class="mn-top"><img src="img/vrc-logo.png" alt="" width="40" height="40"><div><b>VRC Rowing</b><small id="mnRole"></small></div><button type="button" class="mn-x" data-close aria-label="Close menu">×</button></div>
-    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
+    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
     <div class="mn-sec mn-acct"><a href="#me" data-v="me">My profile</a><button type="button" id="mnSignOut">Sign out</button></div>
   </aside>
 </div>
@@ -516,6 +520,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 <div class="toast" id="toast"></div>
 
 <script type="module">
+import * as CS from './js/coachsched.js';
 import { CONCEPT2 } from './js/config.js';
 /* ---------- constants ---------- */
 const RIGS=['1x','2x','2-','2+','4x','4x+','4-','4+','8+','8x+'];
@@ -668,7 +673,7 @@ function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&
   else if(/^coachfb-.+$/.test(h)){S.sess=null;S.view='coachfb'}
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
-  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','workouts','coachfb'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
+  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
@@ -677,10 +682,13 @@ function render(){
   if(!S._regSub&&S.db&&!S.guest&&canRegatta()){S._regSub=1;sub('regattas','regattas',true)}
   // coach notes are private: coaches/admins load all, members only those about them (rules require the filter). Wait for roles.
   if(!S._cnSub&&S.db&&!S.guest&&!S.va&&(S.isAdmin||S.loaded.members)){const mm=myMemberId();if(canCoachNotes()){S._cnSub=1;sub('coachNotes','cnotes',true)}else if(mm){S._cnSub=1;sub('coachNotes','cnotes',true,q=>q.where('memberIds','array-contains',mm))}}   // roles come from members, so check on every render
+  // coach schedule: everyone needs the assignments (coach names on sessions); availability + sub requests are coaches/admins only
+  if(csOn()&&S.db&&!S.guest){if(!S._csSlots){S._csSlots=1;sub('coachSlots','cslots',true,q=>q.where('date','>=',addDays(today(),-7)))}
+    if(!S._csStaff&&!S.va&&(S.isAdmin||S.loaded.members)&&csStaff()){S._csStaff=1;sub('coachAvail','coachAv',true);sub('subRequests','csubs',true,q=>q.where('date','>=',addDays(today(),-7)))}}   // roles come from members, so check on every render
   const curV=S.view==='manage'||S.view==='import'?'programs':S.view;
   document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===curV));
   document.querySelectorAll('.topnav .grp').forEach(g=>g.classList.toggle('on',!!g.querySelector('a.on')));
-  const TAB={home:'home',programs:'programs',openerg:'programs',coxswains:'programs',manage:'programs',results:'results',leaderboard:'results',challenges:'results',workouts:'results',coachfb:'results',fleet:'fleet',issues:'fleet',maintenance:'fleet',members:'members'};
+  const TAB={home:'home',programs:'programs',openerg:'programs',coxswains:'programs',coaching:'programs',manage:'programs',results:'results',leaderboard:'results',challenges:'results',workouts:'results',coachfb:'results',fleet:'fleet',issues:'fleet',maintenance:'fleet',members:'members'};
   document.querySelectorAll('.tabbar [data-tab]').forEach(a=>a.classList.toggle('on',TAB[S.view]===a.dataset.tab));
   const role=$('#role');
   if(!S.db&&S.error!=='nodb')role.textContent='Connecting…';
@@ -688,7 +696,7 @@ function render(){
   else role.innerHTML=S.isAdmin?'<b>Admin</b> · full access':(canMember()?'<b>Member</b>':'<b>Welcome</b> · link your profile');
   const openIss=Object.values(S.issues).filter(i=>i.status!=='resolved').length;
   document.querySelectorAll('.nb-issues').forEach(x=>{x.hidden=!openIss;x.textContent=openIss});
-  {const pc=S.isAdmin?pendingClaims().length:0;document.querySelectorAll('[data-admin]').forEach(x=>x.hidden=!S.isAdmin);document.querySelectorAll('[data-fb]').forEach(x=>x.hidden=!fbVisible());document.querySelectorAll('[data-reg]').forEach(x=>x.hidden=S.guest||!(canRegatta()||myMemberId()));document.querySelectorAll('.nb-claims').forEach(x=>{x.hidden=!pc;x.textContent=pc})}
+  {const pc=S.isAdmin?pendingClaims().length:0;document.querySelectorAll('[data-admin]').forEach(x=>x.hidden=!S.isAdmin);document.querySelectorAll('[data-fb]').forEach(x=>x.hidden=!fbVisible());document.querySelectorAll('[data-cs]').forEach(x=>x.hidden=!csStaff());document.querySelectorAll('[data-reg]').forEach(x=>x.hidden=S.guest||!(canRegatta()||myMemberId()));document.querySelectorAll('.nb-claims').forEach(x=>{x.hidden=!pc;x.textContent=pc})}
   {const mr=$('#mnRole');if(mr)mr.textContent=$('#role').textContent}
   vaBar();
   const m=$('#main');
@@ -698,8 +706,8 @@ function render(){
   if(loading){m.innerHTML=`<div class="banner">${S.slow?'The fleet data can’t be reached yet. It will appear here once the connection recovers.':'Loading the fleet…'}</div>`;return}
   const stale=S.slow?`<div class="callout">Connection is slow – what you see may be out of date.</div>`:'';
   syncMyAdmin();
-  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
-  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
+  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
+  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
   if(S.open)renderDrawer();else if(S.openM)renderMemberDrawer();
 }
 
@@ -1441,6 +1449,7 @@ function bindMembers(){
   {const q=$('#vaQ');if(q)q.oninput=()=>{S.vaQ=q.value;const pos=q.selectionStart;render();const n=$('#vaQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}}
   m.querySelectorAll('[data-viewas]').forEach(el=>el.onclick=()=>startViewAs(el.dataset.viewas));
   {const b=$('#slackCheck');if(b)b.onclick=()=>slackJob('status',b,()=>'✓ Slack is connected')}
+  {const t=$('#csTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),coachSchedule:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Coach schedule turned on':'Coach schedule turned off')}
   {const t=$('#fbTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),feedback:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Feedback tab shown to everyone':'Feedback tab hidden from members')}
   {const t=$('#claimMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({claimEmails:t.checked},{merge:true}),t.checked?'You’ll get join request emails':'Join request emails off')}
   {const t=$('#issueMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({issueEmails:t.checked},{merge:true}),t.checked?'You’ll get damage report emails':'Damage report emails off')}
@@ -1698,7 +1707,7 @@ const regOk=(mid,d)=>{const m=S.members[mid];if(!m)return false;if(!('bookableUn
 const regNote=(mid,d)=>{const m=S.members[mid]||{},L=(m.regs||[]);const lapsed=L.find(r=>r.to<d&&!r.ended&&r.paidThrough&&r.paidThrough===r.to);
   return lapsed?`Your ${esc(lapsed.season)} ${esc(lapsed.program)} registration is paid through ${fmtDate(lapsed.paidThrough)}.`:`You’re not registered in a program for ${fmtDate(d)}.`};
 const capacity=(sid,d)=>occ(sid,d).capacity||(S.sessions[sid]||{}).capacity||0;
-const coachOf=(sid,d)=>occ(sid,d).coach||(S.sessions[sid]||{}).coach||'';
+const coachOf=(sid,d)=>{if(typeof csOn==='function'&&csOn()){const c=((S.cslots||{})[occKey(sid,d)]||{}).coach;if(c)return mName(c)}return occ(sid,d).coach||(S.sessions[sid]||{}).coach||''};
 const safetyOf=(sid,d)=>occ(sid,d).safety||(S.sessions[sid]||{}).safety||'';
 function sessBookings(sid,d){return Object.entries(S.bookings).filter(([,b])=>b.sessionId===sid&&b.date===d&&bMembers(b).length).sort((a,b)=>(a[1].erg||0)-(b[1].erg||0)||String(a[1].at).localeCompare(String(b[1].at)))}
 /* Erg groups: numbered ergs reserved per program (e.g. Masters 1-12, Intermediate 13-17, Para 18).
@@ -4115,6 +4124,89 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-cnb],[data
   else if(ds.wwedit)workoutForm(ds.wwedit);
   else if(ds.wwpost)workoutForm(null,ds.wwpost);
 });
+/* ---------- Coach schedule (admin switch: appSettings/features.coachSchedule) ----------
+   coachSlots/{sid_YYYYMMDD} {sessionId,date,programId,coach memberId|null,by,at,updatedAt} – who coaches each session (members read
+   it so the session page shows the coach). coachAvail/{memberId} {dates{"sid_YYYYMMDD":"yes"|"no"}, away[{from,to,note}]} and
+   subRequests {slotId,sessionId,date,programId,from,to "any"|memberId,note,status open|accepted|taken|stale|cancelled,takenBy}
+   – coaches + admins only. Shared logic in js/coachsched.js (same file as functions/coachsched.js). */
+const csOn=()=>feat().coachSchedule===true;
+const isCoachRole=()=>{const m=S.members[myMemberId()];return !!(m&&(m.roles||[]).includes('coach'))};
+const csStaff=()=>csOn()&&(canAdmin()||isCoachRole());
+const coachesOf=pid=>Object.entries(S.members).filter(([,m])=>(m.roles||[]).includes('coach')&&(m.coachPrograms||[]).includes(pid)&&m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName));
+const myCoachProgs=()=>{const m=S.members[myMemberId()];return (m&&(m.roles||[]).includes('coach')&&m.coachPrograms)||[]};
+const slotCoach=(sid,d)=>((S.cslots||{})[CS.slotKey(sid,d)]||{}).coach||null;
+const csName=(s,p)=>{const t=(s&&s.title)||'',n=(p&&p.name)||'';return t.toLowerCase().startsWith(n.toLowerCase())?t:[n,t].filter(Boolean).join(' ')};
+const csIssueText=i=>{const s=S.sessions[i.sid]||{},p=S.programs[i.programId]||{},when=`${esc(csName(s,p))} · ${esc(dayLabel(i.date))} ${esc(fmtTime(s.start||''))}`;
+  return i.kind==='nocoach'?`<b>No coach</b> for ${when}`:i.kind==='away'?`<b>${esc(mName(i.coach))}</b> is coaching ${when} but marked away`:i.kind==='clash'?`<b>${esc(mName(i.coach))}</b> is on two sessions at once: ${when} and ${esc((S.sessions[i.other]||{}).title||'')}`:`<b>Nobody has taken</b> ${esc(mName(i.coach))}’s sub request for ${when}`};
+function csIssues(){return CS.scheduleIssues({sessions:S.sessions,occ:S.occ,slots:S.cslots||{},avail:S.coachAv||{},subs:S.csubs||{},nowMs:Date.now(),days:14})}
+function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach schedule</h3>${csOn()?'This page is for coaches and admins.':'The coach schedule is switched off. An admin can turn it on from the Admin page.'}</div>`;
+  const me=myMemberId(),mine=myCoachProgs(),admin=canAdmin();
+  const ws0=CS.weekStart(today()),off=S.csWeek||0,ws=CS.addDays(ws0,7*off);
+  if(!S.csScope)S.csScope=mine.length?'mine':'all';
+  const scopeOk=pid=>S.csScope==='all'||mine.includes(pid);
+  const occs=CS.occurrences(S.sessions,S.occ,ws,7).filter(o=>scopeOk(o.programId));
+  const issues=csIssues();
+  const subs=Object.entries(S.csubs||{}).filter(([,r])=>r.status==='open'&&r.date>=today()).sort((a,b)=>a[1].date.localeCompare(b[1].date));
+  const a=(S.coachAv||{})[me]||{};
+  const subLine=([id,r])=>{const s=S.sessions[r.sessionId]||{},p=S.programs[r.programId]||{};const canTake=!!me&&r.from!==me&&mine.includes(r.programId)&&(r.to==='any'||r.to===me);
+    return `<div class="cs-sub"><div><b>${esc(mName(r.from))}</b> needs a sub · ${esc(csName(s,p))} · ${esc(dayLabel(r.date))} ${esc(fmtTime(s.start||''))}${r.to!=='any'?` <span class="tag">asked ${esc(r.to===me?'you':mName(r.to))}</span>`:''}${r.note?`<div class="tag">“${esc(r.note)}”</div>`:''}</div>
+      ${canTake?`<button class="btn sm pri" data-cstake="${esc(id)}">I’ll take it</button>`:''}${r.from===me||admin?`<button class="btn sm" data-cscxl="${esc(id)}">Cancel request</button>`:''}</div>`};
+  const day=d=>{const xs=occs.filter(o=>o.date===d);if(!xs.length)return '';return `<div class="cs-day"><div class="cx-dl">${esc(dayLabel(d))}</div>${xs.map(o=>{
+      const s=S.sessions[o.sid]||{},p=S.programs[o.programId]||{},c=slotCoach(o.sid,d),iCoach=mine.includes(o.programId),v=me?CS.availOf(S.coachAv,me,o.sid,d):null,past=CS.startMs(d,s.start)<Date.now();
+      const pending=Object.values(S.csubs||{}).some(r=>r.status==='open'&&r.slotId===o.key);
+      const who=coachesOf(o.programId);const avl=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='yes'&&mid!==c).map(([mid])=>mName(mid)),away=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='no').map(([mid])=>mName(mid));
+      return `<div class="cs-row"><div class="cs-s"><span class="dot" style="background:${esc(p.color||'#888')}"></span><b>${esc(csName(s,p))}</b> <span class="tag">${esc(timeRange(s))}</span>
+          <div class="cs-c">${c?`<span class="pill s-available">🧢 ${esc(c===me?'You':mName(c))}</span>`:`<span class="pill s-dnr">No coach yet</span>`}${pending?' <span class="pill s-repair">Sub requested</span>':''}${(avl.length||away.length)&&(admin||iCoach)?` <span class="tag">${avl.length?'Available: '+esc(avl.join(', ')):''}${avl.length&&away.length?' · ':''}${away.length?'Away: '+esc(away.join(', ')):''}</span>`:''}</div></div>
+        <div class="cs-a">${past?'':`${iCoach&&!c?`<button class="btn sm pri" data-csme="${esc(o.sid)}|${d}">I’ll coach</button>`:''}
+          ${c===me&&!pending?`<button class="btn sm" data-csneed="${esc(o.sid)}|${d}">Need a sub</button><button class="btn sm" data-csdrop="${esc(o.sid)}|${d}">Step down</button>`:''}
+          ${iCoach&&c!==me?`<span class="ci-seg"><button class="${v==='yes'?'on ci-present':''}" data-csav="${esc(o.sid)}|${d}|yes">✓ Available</button><button class="${v==='no'?'on ci-absent':''}" data-csav="${esc(o.sid)}|${d}|no">✗ Away</button></span>`:''}
+          ${admin?`<select class="cs-as" data-csas="${esc(o.sid)}|${d}"><option value="">Assign…</option><option value="-">— No coach —</option>${who.map(([mid,m])=>`<option value="${esc(mid)}" ${mid===c?'selected':''}>${esc(m.displayName)}</option>`).join('')}</select>`:''}`}</div></div>`}).join('')}</div>`};
+  const days=[...Array(7)].map((_,i)=>CS.addDays(ws,i));
+  return `<div class="page-h"><div><h2>Coach schedule</h2><p>Who’s coaching each session. Sign up for sessions in your programs, mark when you’re away, and ask for a sub if you can’t make it.</p></div>${me&&mine.length?`<button class="btn" id="csAway">+ Away time</button>`:''}</div>
+   ${issues.length&&(admin||issues.some(i=>mine.includes(i.programId)))?`<div class="callout bad cs-iss"><b>⚠ Needs attention</b><ul>${issues.filter(i=>admin||mine.includes(i.programId)).map(i=>`<li>${csIssueText(i)} <a class="lnk" href="#s-${esc(i.sid)}-${i.date.replace(/-/g,'')}">open</a></li>`).join('')}</ul></div>`:''}
+   ${subs.length?`<div class="sec"><h4><span>Sub requests</span></h4>${subs.map(subLine).join('')}</div>`:''}
+   ${(a.away||[]).filter(r=>(r.to||r.from)>=today()).length?`<div class="sec"><h4><span>Your away time</span></h4>${(a.away||[]).map((r,i)=>(r.to||r.from)>=today()?`<div class="cs-sub"><div>${esc(fmtDate(r.from))}${r.to&&r.to!==r.from?' – '+esc(fmtDate(r.to)):''}${r.note?` <span class="tag">${esc(r.note)}</span>`:''}</div><button class="btn sm" data-csawdel="${i}">Remove</button></div>`:'').join('')}</div>`:''}
+   <div class="cs-bar"><div class="chips"><button class="chip" data-csw="-1" ${off<=0?'disabled':''}>‹</button><span class="cs-wl">Week of ${esc(fmtDate(ws))}${off===0?' · this week':off===1?' · next week':''}</span><button class="chip" data-csw="1" ${off>=5?'disabled':''}>›</button></div>
+     <div class="chips">${mine.length?`<button class="chip ${S.csScope==='mine'?'on':''}" data-cssc="mine">My programs</button>`:''}<button class="chip ${S.csScope==='all'?'on':''}" data-cssc="all">All programs</button></div></div>
+   ${occs.length?days.map(day).join(''):'<div class="empty">No sessions this week.</div>'}`}
+async function csSetSlot(sid,d,coach){const k=CS.slotKey(sid,d);const s=S.sessions[sid]||{};
+  return guarded(()=>S.db.doc('coachSlots/'+k).set({sessionId:sid,date:d,programId:s.programId,coach:coach||null,by:S.me,updatedAt:nowIso()},{merge:true}),coach?(coach===myMemberId()?'You’re coaching it':'Coach assigned'):'Coach removed')}
+async function csSaveAvail(next){const me=myMemberId();return guarded(()=>S.db.doc('coachAvail/'+me).set({dates:next.dates||{},away:next.away||[],updatedAt:nowIso()}),'')}
+function csAwayForm(){const me=myMemberId();const a=(S.coachAv||{})[me]||{};
+  openModal(`<h3>Away time</h3><p class="muted" style="margin-top:-6px">You’ll count as away for every session in these dates – admins are flagged if you’re still on one.</p><form id="mform"><div class="fg">
+    ${fld('From',`<input type="date" name="from" value="${today()}" required>`)}${fld('To',`<input type="date" name="to" value="${today()}" required>`)}
+    ${fld('Note (optional)',`<input name="note" maxlength="80" placeholder="e.g. holiday">`,'full')}</div>${formFoot('Save')}</form>`,()=>wireForm({validate:fd=>fd.to<fd.from?'“To” is before “From”':null,msg:'Away time saved',
+    save:fd=>S.db.doc('coachAvail/'+me).set({dates:a.dates||{},away:[...(a.away||[]),{from:fd.from,to:fd.to,note:(fd.note||'').trim()}],updatedAt:nowIso()})}))}
+function csSubForm(sid,d){const s=S.sessions[sid]||{},pid=s.programId,me=myMemberId();const others=coachesOf(pid).filter(([mid])=>mid!==me);
+  openModal(`<h3>Ask for a sub</h3><p class="muted" style="margin-top:-6px">${esc(csName(s,S.programs[pid]))} · ${esc(dayLabel(d))} ${esc(fmtTime(s.start||''))}. The first coach to say yes takes the session; you stay on it until then.</p><form id="mform"><div class="fg">
+    ${fld('Ask',`<select name="to"><option value="any">All coaches of ${esc((S.programs[pid]||{}).name||'the program')}</option>${others.map(([mid,m])=>`<option value="${esc(mid)}">${esc(m.displayName)}${CS.availOf(S.coachAv,mid,sid,d)==='yes'?' (available)':''}</option>`).join('')}</select>`,'full')}
+    ${fld('Note (optional)',`<input name="note" maxlength="120" placeholder="e.g. Plan is in the weekly workout">`,'full')}</div>${formFoot('Send request')}</form>`,()=>wireForm({msg:'Sub request sent',
+    save:fd=>S.db.collection('subRequests').add({slotId:CS.slotKey(sid,d),sessionId:sid,date:d,programId:pid,from:me,to:fd.to||'any',note:(fd.note||'').trim(),status:'open',by:S.me,at:nowIso()})}))}
+function bindCoaching(){const me=myMemberId();
+  document.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{S.csWeek=Math.max(0,Math.min(5,(S.csWeek||0)+ +b.dataset.csw));render()});
+  document.querySelectorAll('[data-cssc]').forEach(b=>b.onclick=()=>{S.csScope=b.dataset.cssc;render()});
+  document.querySelectorAll('[data-csme]').forEach(b=>b.onclick=()=>{const [sid,d]=b.dataset.csme.split('|');csSetSlot(sid,d,me)});
+  document.querySelectorAll('[data-csdrop]').forEach(b=>b.onclick=()=>{const [sid,d]=b.dataset.csdrop.split('|');if(confirm('Step down from this session? It will show as having no coach (admins are flagged within 48 hours). To hand it to someone, use “Need a sub” instead.'))csSetSlot(sid,d,null)});
+  document.querySelectorAll('[data-csneed]').forEach(b=>b.onclick=()=>{const [sid,d]=b.dataset.csneed.split('|');csSubForm(sid,d)});
+  document.querySelectorAll('[data-csas]').forEach(x=>x.onchange=()=>{const [sid,d]=x.dataset.csas.split('|');if(!x.value)return;csSetSlot(sid,d,x.value==='-'?null:x.value)});
+  document.querySelectorAll('[data-csav]').forEach(b=>b.onclick=()=>{const [sid,d,v]=b.dataset.csav.split('|');const a=(S.coachAv||{})[me]||{};const k=CS.slotKey(sid,d);const dates={...(a.dates||{})};if(dates[k]===v)delete dates[k];else dates[k]=v;csSaveAvail({...a,dates})});
+  document.querySelectorAll('[data-csawdel]').forEach(b=>b.onclick=()=>{const a=(S.coachAv||{})[me]||{};const away=[...(a.away||[])];away.splice(+b.dataset.csawdel,1);csSaveAvail({...a,away})});
+  document.querySelectorAll('[data-cstake]').forEach(b=>b.onclick=()=>guarded(()=>S.db.doc('subRequests/'+b.dataset.cstake).update({status:'accepted',takenBy:me,takenAt:nowIso()}),'Thanks – the session is yours in a moment'));
+  document.querySelectorAll('[data-cscxl]').forEach(b=>b.onclick=()=>guarded(()=>S.db.doc('subRequests/'+b.dataset.cscxl).update({status:'cancelled',cancelledAt:nowIso()}),'Request cancelled'));
+  const aw=$('#csAway');if(aw)aw.onclick=csAwayForm;
+}
+function csHomeHtml(){if(!csStaff())return '';const me=myMemberId(),mine=myCoachProgs(),admin=canAdmin();
+  const iss=csIssues().filter(i=>admin||mine.includes(i.programId));
+  const ws=CS.weekStart(today());const myWeek=me?CS.occurrences(S.sessions,S.occ,today(),7).filter(o=>slotCoach(o.sid,o.date)===me):[];
+  const subs=Object.values(S.csubs||{}).filter(r=>r.status==='open'&&r.date>=today()&&r.from!==me&&mine.includes(r.programId)&&(r.to==='any'||r.to===me));
+  const todo=me&&mine.length&&CS.needsReminder({coaches:[{mid:me,programs:mine}],sessions:S.sessions,occ:S.occ,slots:S.cslots||{},avail:S.coachAv||{},ws:CS.addDays(ws,7)}).length;
+  const parts=[iss.length?`<a class="callout bad" href="#coaching">⚠ <b>${iss.length} coach schedule issue${iss.length===1?'':'s'}</b> – ${csIssueText(iss[0]).replace(/<[^>]+>/g,'')}${iss.length>1?' …':''} ›</a>`:'',
+    subs.length?`<a class="callout" href="#coaching">🙋 <b>${subs.length} sub request${subs.length===1?'':'s'}</b> you could take ›</a>`:'',
+    todo?`<a class="callout" href="#coaching">🗓 Set your coaching for <b>next week</b> – sign up, or mark when you’re away ›</a>`:'',
+    myWeek.length?`<a class="callout" href="#coaching">🧢 You’re coaching <b>${myWeek.length} session${myWeek.length===1?'':'s'}</b> in the next 7 days ›</a>`:''].filter(Boolean);
+  return parts.length?`<div class="home-alerts">${parts.join('')}</div>`:''}
+function csAdminHtml(){const on=csOn();
+  return `<div class="sec"><h4>Coach schedule</h4><label class="tog" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="csTog" ${on?'checked':''}> Turn on the <b>Coach schedule</b> (Programs ▾ Coach schedule)</label><p class="tag" style="margin:6px 0 0">Coaches sign up for sessions in the programs they coach, mark away time and ask for subs. Admins are flagged about sessions with no coach (48 h ahead), clashes, coaches marked away and unanswered sub requests; coaches get a Thursday reminder to set next week. Turning it off hides the page and stops the messages – nothing is deleted.</p></div>`}
 
 function mdLite(src){
   const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>')
@@ -4406,7 +4498,7 @@ function viewHome(){
      ${trend.some(x=>x.value)?columnChart(trend,{h:200}):'<div class="empty">Your trend appears once you’ve logged a few results.</div>'}
      ${trend.some(x=>x.value)?`<p class="tag" style="margin:6px 0 0">Average ${fmtKm(avg)} km per ${S.homeTrend==='month'?'month':'week'} over the previous 11 · this ${S.homeTrend==='month'?'month':'week'} so far ${fmtKm(trend[11].value)} km. Rowing only – bike/ski not included.</p>`:''}</div>
   </div>
-  <div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
+  ${csHomeHtml()}<div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
    ${up.length?`<div class="up-list">${up.slice(0,8).map(x=>`<a class="up ${x.cancelled?'cx':''}" href="${x.href}" style="--pc:${esc(x.color||'#2a5d9c')}"><div class="up-d"><b>${pd(x.d).getDate()}</b><span>${esc(pd(x.d).toLocaleDateString(undefined,{weekday:'short'}))}</span></div>
       <div class="up-b"><div><b>${esc(x.title)}</b>${x.cancelled?` <span class="pill s-dnr">Cancelled</span>`:''}</div><div class="tag">${x.t?esc(fmtTime(x.t))+' · ':''}${esc(x.sub)}</div></div><span class="up-k">${x.kind==='erg'?'Erg':x.kind==='maint'?'Maintenance':'On water'}</span></a>`).join('')}${up.length>8?`<p class="tag">+ ${up.length-8} more</p>`:''}</div>`
      :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`;
@@ -4526,7 +4618,7 @@ function viewAdmin(){
     <p class="tag" style="margin:10px 0 0">Approving links their sign-in to the member profile, so they can book and see their own details, and emails them a welcome message. Check the name, email and note match someone you know.</p></div>
   ${issueEmailToggle()}${claimEmailToggle()}
   ${regAdminHtml()}
-  ${fbAdminHtml()}
+  ${fbAdminHtml()}${csAdminHtml()}
   ${feesAdminHtml()}
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}

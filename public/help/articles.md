@@ -326,9 +326,23 @@ Coaches post for the programs they coach (set by an admin under Edit member → 
 - **Anyone:** **Training ▾ Coach feedback → + Feedback for a rower**.
 
 Videos: paste a link (best for long videos – upload to YouTube as **Unlisted** or to Google Drive) or add up to 3 short clips (100 MB each) straight from your phone. Only the people it's for, coaches and admins can see the feedback; they get a message unless you untick it.
+## coach-schedule | Coach schedule | coach | coaching
+When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach, week by week (up to 5 weeks ahead).
+- **I'll coach** – put yourself on a session that has no coach.
+- **✓ Available / ✗ Away** – tell admins and other coaches which sessions you could do. **+ Away time** marks whole days (holidays, trips).
+- **Need a sub** – ask all coaches of the program, or one coach. You stay on the session until someone says **I'll take it**; the first yes gets it and you get a message.
+- **Step down** – take yourself off (the session shows "No coach yet").
+
+Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder. Home shows what you're coaching, sub requests you could take, and anything that needs attention.
 
 ## coach-session-types | Erg session types (calendar names) | coach | session
 Coaches of a program (and admins) set what each erg day is called in members' calendars – for example Monday *Race Pieces*, Tuesday *Steady State*. Open any erg session of your program and tap **Set session type** (or **Change session type**) under the title. Enter a type for each day; leave a day blank for just "Erg Session 1". New invites and updates use the new name from then on – events already in calendars change the next time that booking changes.
+
+## admin-coach-schedule | Running the coach schedule | admin | coaching
+Turn it on (or off) on the **Admin page → Coach schedule**. Coaches only see programs listed under their name (Edit member → Coach role + "Coaches these programs").
+- Admins can **Assign…** any coach of that program to any session, or set "No coach".
+- **Needs attention** (on the page and on Home): sessions with no coach in the next 48 hours, a coach on two overlapping sessions, a coach on a session they marked away, and sub requests nobody has taken a day before.
+- A daily email at 8:20 lists new problems (each only once). Turning the feature off hides the page and stops all messages; nothing is deleted.
 
 ## admin-feedback | Handling feedback | admin | feedback
 On **Feedback**, use **Status / reply** to set a report's status and add a note everyone sees. Tick reports (or **Select all shown**) and **📋 Copy for Claude** – paste it into a chat with Claude to have the changes made, with a preview link to check before they go live.

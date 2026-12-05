@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart } from '../functions/coachsched.js';
+
+test('portal and server copies of the coach schedule logic are identical', () => {
+  assert.equal(readFileSync(new URL('../functions/coachsched.js', import.meta.url), 'utf8'),
+    readFileSync(new URL('../public/js/coachsched.js', import.meta.url), 'utf8'));
+});
+
+const S = {
+  'm-tue-erg': { programId: 'masters', weekday: 1, type: 'erg', start: '18:00', end: '19:00', active: true },
+  'm-tue-erg-2': { programId: 'masters', weekday: 1, type: 'erg', start: '18:30', end: '19:30', active: true },
+  'n-tue': { programId: 'novice', weekday: 1, type: 'water', start: '06:00', end: '07:30', active: true },
+  'm-sat': { programId: 'masters', weekday: 5, type: 'water', start: '07:00', end: '09:00', active: true },
+  'old': { programId: 'masters', weekday: 1, start: '05:00', end: '06:00', active: false },
+};
+const at = (d, hm) => Date.parse(`${d}T${hm}:00-07:00`);   // a Vancouver wall-clock time
+
+test('occurrences skip inactive and cancelled sessions', () => {
+  const o = occurrences(S, { [slotKey('n-tue', '2026-12-08')]: { cancelled: true } }, '2026-12-07', 7);
+  assert.deepEqual(o.map(x => x.key), ['m-tue-erg_20261208', 'm-tue-erg-2_20261208', 'm-sat_20261212']);
+  assert.equal(weekStart('2026-12-10'), '2026-12-07');
+});
+
+test('away time counts as not available', () => {
+  const avail = { c1: { dates: { 'm-sat_20261212': 'yes' }, away: [{ from: '2026-12-11', to: '2026-12-13' }] } };
+  assert.equal(availOf(avail, 'c1', 'm-sat', '2026-12-12'), 'no');
+  assert.equal(availOf(avail, 'c1', 'm-tue-erg', '2026-12-08'), null);
+});
+
+test('issues: no coach within 48 h, clashes, away-but-assigned, unanswered subs', () => {
+  const now = at('2026-12-07', '09:00');   // Monday morning
+  const slots = {
+    'm-tue-erg_20261208': { coach: 'c1' }, 'm-tue-erg-2_20261208': { coach: 'c1' },   // overlapping 18:00–19:00 / 18:30–19:30
+    'm-sat_20261212': { coach: 'c2' },
+  };
+  const avail = { c2: { away: [{ from: '2026-12-12', to: '2026-12-12' }] } };
+  const subs = { r1: { sessionId: 'm-tue-erg', date: '2026-12-08', from: 'c1', status: 'open' }, r2: { sessionId: 'm-sat', date: '2026-12-12', from: 'c2', status: 'open' } };
+  const iss = scheduleIssues({ sessions: S, occ: {}, slots, avail, subs, nowMs: now, days: 7 });
+  const k = iss.map(i => i.kind + ':' + i.key).sort();
+  assert.deepEqual(k, ['away:m-sat_20261212', 'clash:m-tue-erg_20261208|m-tue-erg-2_20261208', 'nocoach:n-tue_20261208']);
+  // 20 h before the Tuesday erg, the open sub request becomes an issue too
+  const later = scheduleIssues({ sessions: S, occ: {}, slots, avail, subs, nowMs: at('2026-12-07', '22:00'), days: 7 });
+  assert.ok(later.some(i => i.kind === 'sub' && i.key === 'r1'));
+  assert.ok(!later.some(i => i.kind === 'sub' && i.key === 'r2'));                      // Saturday is still days away
+});
+
+test('weekly reminder only for coaches who did nothing about next week', () => {
+  const coaches = [{ mid: 'c1', programs: ['masters'] }, { mid: 'c2', programs: ['masters'] }, { mid: 'c3', programs: ['novice'] },
+    { mid: 'c4', programs: ['masters'] }, { mid: 'c5', programs: ['juniors'] }];
+  const slots = { 'm-sat_20261212': { coach: 'c1' } };                                  // c1 is coaching
+  const avail = { c2: { dates: { 'm-tue-erg_20261208': 'no' } }, c4: { away: [{ from: '2026-12-01', to: '2026-12-08' }] } };
+  assert.deepEqual(needsReminder({ coaches, sessions: S, occ: {}, slots, avail, ws: '2026-12-07' }), ['c3']);   // c5 has no sessions
+});
