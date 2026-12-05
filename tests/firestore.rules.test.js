@@ -514,7 +514,7 @@ test('coach feedback is private to the people it is about, coaches and admins', 
     await setDoc(doc(ctx.firestore(), 'coachNotes/n1'), { kind: 'crew', memberIds: ['m_alice'], text: 'Good catch timing', by: 'dan' });
     await setDoc(doc(ctx.firestore(), 'coachNotes/n2'), { kind: 'result', memberIds: ['m_bob'], text: 'Pace the middle 1000', by: 'dan' });
   });
-  const A = A, D = D, C = C;   // one connection per person for the whole test
+  const A = as('alice'), D = as('dan'), C = as('carol');   // one connection per person for the whole test
   await assertSucceeds(getDoc(doc(A, 'coachNotes/n1')));                 // about her
   await assertFails(getDoc(doc(A, 'coachNotes/n2')));                    // about someone else
   await assertSucceeds(getDocs(query(collection(A, 'coachNotes'), where('memberIds', 'array-contains', 'm_alice'))));
