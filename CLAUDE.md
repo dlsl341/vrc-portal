@@ -347,6 +347,7 @@ Private/prefs docs are keyed by **member id** until the member links an account,
   (or bump `S._dv`). `sub(col,key,optional,shape)` can shape the query – mailLog (50) and viewAsLog (20) load only the
   newest. Firestore uses `persistentLocalCache` (IndexedDB, multi-tab) in the adapter – listeners pass `includeMetadataChanges: true` so the server's "nothing changed" confirmation reaches `sub()` and `S.loaded` (otherwise the "Connection is slow" banner shows after 10 s); `signOutAll` terminates and clears
   it. The demo / ui-fake shims export no-op versions of those functions.
+- **Session sheet on phones** (≤700px): `.t.sheet` rows become stacked cards (number · crew, boat, buttons; header and `.hide-s` hidden); `.sgrid` is `minmax(0,1fr)` so it never widens the page; `html{text-size-adjust:100%}` stops iOS from enlarging text.
 - Photos are resized client-side (damage ≤1600px JPEG, profile 400px square).
 
 ## Working on it
