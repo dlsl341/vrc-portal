@@ -415,6 +415,8 @@ tr.inact td{opacity:.55}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
+.ww-mini{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:#fff;margin-bottom:8px}.ww-mini summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}.ww-mini summary::-webkit-details-marker{display:none}
+.ww-mt{flex:1;min-width:140px;font-weight:600}.ww-go{font-size:13px;color:var(--red-d);font-weight:600;white-space:nowrap}.ww-go::after{content:' ›'}.ww-mini[open] .ww-go::after{content:' ▾'}.ww-mini[open] .ww-go{color:var(--ink2)}.ww-mb{padding:0 12px 12px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
 .cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
 .cs-s{min-width:220px;flex:1}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
@@ -4062,8 +4064,15 @@ function homeWorkoutsHtml(){const ws=weekStartOf(today());const mine=myProgIds()
   const cards=[...new Set([...mine,...coach])].map(pid=>wwFind(pid,ws)).filter(Boolean);
   const missing=coach.filter(pid=>!wwOf(pid,ws));
   if(!cards.length&&!missing.length)return '';
-  return `<div class="sec"><h4><span>This week’s workout</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(([id,w])=>wwCard(id,w)).join('')}
+  // compact on Home: one line per program (program · title); tap to open the full workout. Open state survives live redraws.
+  const row=([id,w])=>{const p=S.programs[w.programId]||{};return `<details class="ww-mini" data-wwd="${esc(id)}" style="--pc:${esc(p.color||'#2a5d9c')}" ${(S.wwOpen||{})[id]?'open':''}>
+      <summary><span class="ww-p">${esc(p.name||'Program')}</span><span class="ww-mt">${esc(w.title||'This week’s workout')}</span><span class="ww-go">See workout</span></summary>
+      <div class="ww-mb">${w.body?`<div class="ww-b md">${mdLite(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
+        <div class="tag" style="margin-top:6px">Posted by ${esc(w.byName||'a coach')}${canSessionTypes(w.programId)?` · <button class="lnk" type="button" data-wwedit="${esc(id)}">Edit</button>`:''}</div></div></details>`};
+  return `<div class="sec"><h4><span>This week’s workout</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(row).join('')}
     ${missing.length?`<div class="callout" style="margin-top:8px">No workout posted yet this week for ${missing.map(pid=>`<button class="lnk" data-wwpost="${esc(pid)}" type="button">${esc(S.programs[pid].name)}</button>`).join(', ')}.</div>`:''}</div>`}
+
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wwd){S.wwOpen=S.wwOpen||{};S.wwOpen[d.dataset.wwd]=d.open}},true);
 
 /* coach feedback */
 function noteCtx(n){if(n.kind==='crew'){const s=S.sessions[n.sessionId]||{},bt=S.boats[n.boatId];return `${esc(s.title||'Session')} · ${esc(fmtDate(n.date))}${bt?' · '+esc(bt.name):''}`}
