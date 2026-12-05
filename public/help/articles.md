@@ -317,7 +317,7 @@ Or, the first time only, bring in an existing spreadsheet:
 ## coach-workouts | Posting the weekly workout | coach | workouts
 Coaches post for the programs they coach (set by an admin under Edit member → "Coaches these programs"); admins for any program.
 1. **Training ▾ Weekly workouts → + Post a workout** (or the link on Home if this week's is missing).
-2. Pick the program and any day in the week. Add a title, the workout (**bold**, *italic*, lines starting with "- " for lists) and links – YouTube and Vimeo play right on the page.
+2. Pick the program and any day in the week. Add a title, the workout (type or paste it as you like – line breaks are kept, lines starting with "-" become bullets, pasted links become clickable, \*\*bold\*\* for emphasis) and links – YouTube and Vimeo play right on the page.
 3. Leave **Email / Slack the members** ticked to send it to the program. Edits later don't send it again.
 
 ## coach-feedback | Giving feedback and videos | coach | coachfb
