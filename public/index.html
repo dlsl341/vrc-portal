@@ -4493,7 +4493,7 @@ function viewHome(){
   const tile=(v,l,d)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${d?`<div class="dl">${d}</div>`:''}</div>`;
   return head+admin+
   (cxl.length?`<div class="callout bad" style="margin-bottom:14px"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'')+
-  homeNotesHtml()+homeWorkoutsHtml()+`<div class="stats">
+  homeNotesHtml()+`<div class="stats">
     ${tile(`${fmtKm(wk.km)}<small> km</small>`,'Rowed this week',deltaTxt(wk.km,pwk.km,'km')+(pwk.km||wk.km?' <span class="tag">vs same point last week</span>':''))}
     ${tile(`${wk.n}`,`Session${wk.n===1?'':'s'} logged this week`,att?`<span class="tag">${att} checked in by a coach</span>`:'')}
     ${tile(`${fmtKm(mo.km)}<small> km</small>`,'This month',deltaTxt(mo.km,pmo.km,'km')+(pmo.km||mo.km?' <span class="tag">vs last month</span>':''))}
@@ -4510,7 +4510,7 @@ function viewHome(){
   ${csHomeHtml()}<div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
    ${up.length?`<div class="up-list">${up.slice(0,8).map(x=>`<a class="up ${x.cancelled?'cx':''}" href="${x.href}" style="--pc:${esc(x.color||'#2a5d9c')}"><div class="up-d"><b>${pd(x.d).getDate()}</b><span>${esc(pd(x.d).toLocaleDateString(undefined,{weekday:'short'}))}</span></div>
       <div class="up-b"><div><b>${esc(x.title)}</b>${x.cancelled?` <span class="pill s-dnr">Cancelled</span>`:''}</div><div class="tag">${x.t?esc(fmtTime(x.t))+' · ':''}${esc(x.sub)}</div></div><span class="up-k">${x.kind==='erg'?'Erg':x.kind==='maint'?'Maintenance':'On water'}</span></a>`).join('')}${up.length>8?`<p class="tag">+ ${up.length-8} more</p>`:''}</div>`
-     :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`;
+     :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`+homeWorkoutsHtml();
 }
 function bindHome(){
   const m=$('#main');
