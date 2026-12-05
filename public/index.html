@@ -19,6 +19,7 @@ if(/(^|[?&])demo(=|&|$)/.test(location.search.slice(1))){window.__DEMO=true;var 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{
   --ink:#231f20; --ink2:#4a4647; --ink3:#86888b; --line:#dfe3e2; --paper:#f7f6f3; --card:#ffffff;
   --navy:#231f20; --water:#231f20; --water-l:#ececed; --red:#ea3c42; --red-d:#c92c32; --red-l:#fdeaea; --grey:#a7a9ac;
@@ -83,6 +84,14 @@ header .wrap{display:flex;align-items:center;gap:18px;height:64px}
   .menubtn{display:inline-flex}
 }
 @media (max-width:700px){
+  /* session sheet on phones: each booking is a stacked card (number · crew, boat, buttons) instead of a wide table */
+  .t.sheet,.t.sheet tbody{display:block}.t.sheet thead{display:none}
+  .t.sheet tr{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:8px;padding:10px 12px;border-bottom:1px solid #eef0ef}
+  .t.sheet tr.me{background:#fdf6f6}.t.sheet tr.me td{background:none}
+  .t.sheet td{display:block;padding:2px 0;border:0;min-width:0}.t.sheet td.num{grid-row:1 / span 4;width:auto}
+  .t.sheet td:not(.num){grid-column:2}.t.sheet td.hide-s{display:none}
+  .t.sheet td.ra{text-align:left;white-space:normal;padding-top:6px}.t.sheet td.ra .btn{margin:4px 6px 0 0}.t.sheet td.ra:empty{display:none}.t.sheet td.num .tag{display:none}
+
   .tabbar{display:flex}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   header .wrap{height:56px;padding:0 12px}
@@ -405,7 +414,7 @@ a.btn.pri{color:#fff}
 .seatgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 label.fl{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 tr.inact td{opacity:.55}
-@media (max-width:1000px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:1fr}.avail{position:static;max-height:none}}
+@media (max-width:1000px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}.avail{position:static;max-height:none}}
 @media (max-width:560px){.week{grid-template-columns:1fr}.seatgrid{grid-template-columns:1fr}.sh-row{flex-direction:column}}
 .calbtns{display:flex;gap:8px;flex-wrap:wrap}
 .calcard{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;display:grid;gap:3px}
