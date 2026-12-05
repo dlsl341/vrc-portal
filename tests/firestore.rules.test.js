@@ -495,3 +495,30 @@ test('erg session types: admins and the program\'s coaches edit, members only re
   await assertFails(setDoc(doc(as('dan'), 'sessionTypes/masters'), { ...t, extra: 1 }));
   await assertSucceeds(setDoc(doc(as('carol'), 'sessionTypes/novice'), t));                      // admin
 });
+
+test('coach schedule: coaches sign themselves up, ask for subs and take them; members only see assignments', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'members/m_bob'), { displayName: 'Bob (coach)', linkedUser: 'bob', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'coachSlots/s2_20261208'), { sessionId: 's2', date: '2026-12-08', programId: 'masters', coach: 'm_bob' });
+  });
+  const D = as('dan'), B = as('bob'), A = as('alice'), C = as('carol');
+  const slot = c => ({ sessionId: 's1', date: '2026-12-08', programId: 'masters', coach: c, by: 'x', updatedAt: 'now' });
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/s1_20261208'), slot('m_dan')));          // sign up for an empty session
+  await assertFails(setDoc(doc(B, 'coachSlots/s1_20261208'), slot('m_bob')));             // can't bump Dan
+  await assertFails(setDoc(doc(D, 'coachSlots/s9_20261208'), { ...slot('m_dan'), programId: 'novice' }));   // not his program
+  await assertFails(setDoc(doc(A, 'coachSlots/s3_20261208'), slot('m_alice')));           // members can't
+  await assertSucceeds(getDoc(doc(A, 'coachSlots/s1_20261208')));                         // …but can see who's coaching
+  await assertSucceeds(setDoc(doc(C, 'coachSlots/s1_20261208'), slot('m_bob')));          // admin assigns anyone
+  await assertSucceeds(setDoc(doc(D, 'coachAvail/m_dan'), { dates: { s1_20261208: 'no' }, away: [] }));
+  await assertFails(setDoc(doc(D, 'coachAvail/m_bob'), { dates: {}, away: [] }));
+  await assertFails(getDoc(doc(A, 'coachAvail/m_dan')));                                  // members can't see availability
+  // Bob holds s2 and asks for a sub; Dan takes it
+  const req = { slotId: 's2_20261208', sessionId: 's2', date: '2026-12-08', programId: 'masters', from: 'm_bob', to: 'any', status: 'open' };
+  await assertFails(setDoc(doc(D, 'subRequests/r0'), { ...req, from: 'm_dan' }));        // Dan doesn't hold s2
+  await assertSucceeds(setDoc(doc(B, 'subRequests/r1'), req));
+  await assertFails(updateDoc(doc(B, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_bob' }));   // can't take your own
+  await assertSucceeds(updateDoc(doc(D, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_dan', takenAt: 'now' }));
+  await assertFails(getDocs(collection(A, 'subRequests')));
+});

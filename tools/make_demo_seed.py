@@ -30,20 +30,34 @@ pid = {v['name']: k for k, v in P.items()}
 
 put('config/settings', {'ownerUid': 'demo-admin', 'clubName': 'Vancouver Rowing Club (demo)'})
 put('admins/demo-admin', {'memberId': ADMIN, 'at': '@T-60'})
-put('appSettings/features', {'feedback': True})
+put('appSettings/features', {'feedback': True, 'coachSchedule': True})
 for k, v in P.items(): put('programs/' + k, v)
 for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': 'Jordan H' if v['programId'] == 'masters' else ''})
 for k, v in BOATS.items(): put('boats/' + k, {**v, 'source': 'Demo fleet'})
+# coach schedule: this week and next – most Masters sessions covered, a few left open, one sub request
+COACH2 = members[3][0]
+msess = sorted([(k, v) for k, v in SESS.items() if v.get('programId') == 'masters' and v.get('active', True) is not False], key=lambda kv: (kv[1]['weekday'], kv[1].get('start', '')))
+for week in (0, 1):
+    for i, (sid, v) in enumerate(msess):
+        if (i + week) % 4 == 3: continue                      # leave some sessions without a coach
+        coach = COACH if (i + week) % 2 == 0 else COACH2
+        put(f'coachSlots/{sid}_@K{week}:{v["weekday"]}', {'sessionId': sid, 'date': f'@W{week}:{v["weekday"]}', 'programId': 'masters', 'coach': coach, 'by': 'demo', 'updatedAt': '@T-3'})
+put('coachAvail/' + COACH2, {'dates': {}, 'away': [{'from': '@W1:4', 'to': '@W1:6', 'note': 'Away for the weekend'}]})
+if msess:
+    sid, v = next(((k, x) for i, (k, x) in enumerate(msess) if (i + 1) % 4 != 3 and (i + 1) % 2 == 1), msess[0])
+    put('subRequests/demo-sub1', {'slotId': f'{sid}_@K1:{v["weekday"]}', 'sessionId': sid, 'date': f'@W1:{v["weekday"]}', 'programId': 'masters', 'from': COACH2, 'to': 'any',
+        'note': 'Work trip – plan is in the weekly workout', 'status': 'open', 'by': 'demo-x', 'at': '@T-1'})
 # erg session types by weekday (0 = Mon) – used in calendar event names "Erg Session 1: Steady State"
 for _p in ('masters', 'novice'):
     put('sessionTypes/' + _p, {'days': {'0': 'Race Pieces', '1': 'Steady State', '2': 'Steady State', '3': 'Race Pieces'}, 'updatedAt': '@T-30', 'by': 'demo-admin'})
 
 for mid, dn, fn, ln, prog in members:
-    roles = ['rower'] + (['coach'] if mid == COACH else []) + (['cox'] if random.random() < .08 else [])
+    roles = ['rower'] + (['coach'] if mid in (COACH, members[3][0]) else []) + (['cox'] if random.random() < .08 else [])
     m = {'displayName': dn, 'firstName': fn, 'lastName': ln, 'level': prog, 'programs': [prog], 'roles': roles, 'status': 'active', 'pcoc': prog in ('Masters', 'Rec'),
          'regs': [{'program': prog, 'season': '@SEASON', 'from': '@SS', 'to': '@SE', 'end': '@SE', 'ended': False}], 'bookableFrom': '@SS', 'bookableUntil': '@SE',
          'linkedUser': UIDS.get(mid), 'createdAt': '@T-90', 'source': 'Demo'}
     if mid == COACH: m['coachPrograms'] = ['masters', 'intermediate']
+    if mid == members[3][0]: m['coachPrograms'] = ['masters']
     if mid == ADMIN: m['siteAdmin'] = True
     put('members/' + mid, m)
     put(f'registrations/{mid}_@SID_{pid[prog]}', {'memberId': mid, 'program': prog, 'season': '@SEASON', 'start': '@SS', 'end': '@SE', 'by': 'demo-admin'})
