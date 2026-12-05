@@ -60,7 +60,9 @@ function wrapDoc(r) {
     set: (d, opts) => wrapP(opts ? setDoc(r, d, opts) : setDoc(r, d)),   // opts e.g. { merge: true }
     update: d => wrapP(updateDoc(r, d)),
     delete: () => wrapP(deleteDoc(r)),
-    onSnapshot: (next, err) => onSnapshot(r, s => next(snapDoc(s)), e => err && err(mapErr(e))),
+    // includeMetadataChanges: with the on-device cache the first snapshot is "fromCache"; when the server then confirms
+    // nothing changed, Firestore only tells us if we ask for metadata changes – without it the app thought the connection was slow.
+    onSnapshot: (next, err) => onSnapshot(r, { includeMetadataChanges: true }, s => next(snapDoc(s)), e => err && err(mapErr(e))),
     collection: p => wrapCol(collection(r, p))
   };
 }
@@ -70,7 +72,7 @@ function wrapQuery(q) {
     orderBy: (f, d) => wrapQuery(query(q, orderBy(f, d))),
     limit: n => wrapQuery(query(q, limit(n))),
     get: () => wrapP(getDocs(q).then(snapQuery)),
-    onSnapshot: (next, err) => onSnapshot(q, s => next(snapQuery(s)), e => err && err(mapErr(e)))
+    onSnapshot: (next, err) => onSnapshot(q, { includeMetadataChanges: true }, s => next(snapQuery(s)), e => err && err(mapErr(e)))
   };
 }
 function wrapCol(c) {

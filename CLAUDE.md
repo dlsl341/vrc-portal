@@ -345,7 +345,7 @@ Private/prefs docs are keyed by **member id** until the member links an account,
   speed). `allActs()` is cached per `S._dv` with a per-member index (`S._acts.by`, used by `memberActs`); walk-ins use a
   sessionId|date → people map. Anything that changes S.bookings/activity/openErg/attendance must go through a listener
   (or bump `S._dv`). `sub(col,key,optional,shape)` can shape the query – mailLog (50) and viewAsLog (20) load only the
-  newest. Firestore uses `persistentLocalCache` (IndexedDB, multi-tab) in the adapter; `signOutAll` terminates and clears
+  newest. Firestore uses `persistentLocalCache` (IndexedDB, multi-tab) in the adapter – listeners pass `includeMetadataChanges: true` so the server's "nothing changed" confirmation reaches `sub()` and `S.loaded` (otherwise the "Connection is slow" banner shows after 10 s); `signOutAll` terminates and clears
   it. The demo / ui-fake shims export no-op versions of those functions.
 - Photos are resized client-side (damage ≤1600px JPEG, profile 400px square).
 
