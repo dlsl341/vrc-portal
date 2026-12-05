@@ -256,3 +256,25 @@ ${lines.length && !cancel ? `<p>${lines.map(esc).join('<br>')}</p>` : ''}
 ${button(link, 'Open the sign-out sheet')}`);
   return { subject, html, text: `Hi ${firstName || 'there'},\n${note ? note + '\n' : ''}\n${title}\n${dateLabel(date)}${start ? ', ' + hmRange(start, end) : ''}\n${lines.join('\n')}\n${link}\n\nSwitch this off in My profile → Calendar.` };
 }
+
+// Coach schedule messages (sub requests, sub taken, admin digest, weekly reminder).
+export function coachSubAskEmail({ firstName, from, what, note, link }) {
+  return { subject: `Sub needed: ${what}`, html: frame('Can you coach this session?', `<p>Hi ${esc(firstName || 'there')},</p>
+<p><b>${esc(from)}</b> needs a sub for <b>${esc(what)}</b>.</p>${note ? `<p style="color:#555">“${esc(note)}”</p>` : ''}
+<p>The first coach to say yes takes the session.</p>${button(link, 'See the request')}`), text: `${from} needs a sub for ${what}.${note ? '\n"' + note + '"' : ''}\n${link}` };
+}
+export function coachSubTakenEmail({ firstName, taker, what, link }) {
+  return { subject: `${taker} is covering ${what}`, html: frame('Your sub is sorted', `<p>Hi ${esc(firstName || 'there')},</p>
+<p><b>${esc(taker)}</b> is now coaching <b>${esc(what)}</b>. You're off that session.</p>${button(link, 'Coach schedule')}`), text: `${taker} is now coaching ${what}.\n${link}` };
+}
+export function coachDigestEmail({ lines, link }) {
+  return { subject: `Coach schedule: ${lines.length} thing${lines.length === 1 ? '' : 's'} need${lines.length === 1 ? 's' : ''} attention`,
+    html: frame('Coach schedule check', `<p>These need an admin's eye:</p><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${button(link, 'Open the coach schedule')}`),
+    text: lines.map(l => '- ' + l).join('\n') + '\n\n' + link };
+}
+export function coachReminderEmail({ firstName, week, link }) {
+  return { subject: `Set your coaching for the week of ${dateLabel(week)}`, html: frame('Next week’s coach schedule', `<p>Hi ${esc(firstName || 'there')},</p>
+<p>You haven't signed up for any sessions or marked yourself away for the week of <b>${esc(dateLabel(week))}</b> yet.</p>
+<p>Open the coach schedule to say which sessions you'll coach, mark when you're available or away, or add away time.</p>${button(link, 'Set my week')}`),
+    text: `You haven't set your coaching for the week of ${dateLabel(week)} yet.\n${link}` };
+}
