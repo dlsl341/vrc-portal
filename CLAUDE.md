@@ -269,8 +269,8 @@ language, and keep the "propose → preview link → merge" workflow.
   `sessionTypes/{programId}` {days{"0".."6"}, updatedAt, by} – admins + coaches of the program (`canSessionTypes`, rules),
   edited from the erg session page ("Set session type", `sessionTypesForm`). With calSync on, booking/cancel/open-erg skip the
   calendar pop-ups. Tests: tests/calsync.test.mjs + rules test.
-- **Weekly workouts** (`#workouts`, Training ▾ Weekly workouts; Home shows compact `<details class="ww-mini">` rows at the bottom, under Coming up – program · title · "See workout", open state kept in `S.wwOpen` – via `homeWorkoutsHtml`): `weeklyWorkouts/{programId}_{Monday}`
-  {programId, week (Monday, `weekStartOf`), title, body (mdLite), links[{label,url}], by, byName, at, updatedAt, notify,
+- **Weekly workouts** (`#workouts`, Training ▾ Weekly workouts; program chips scroll sideways on phones (`.chips.scroll`, `chipsShowOn`); Home shows compact `<details class="ww-mini">` rows at the bottom, under Coming up – program · title · "See workout", open state kept in `S.wwOpen` – via `homeWorkoutsHtml`): `weeklyWorkouts/{programId}_{Monday}`
+  {programId, week (Monday, `weekStartOf`), title, body (rendered by `coachText` – keeps line breaks, -/•/– bullets, autolinks, **bold** only; also used for coach feedback), links[{label,url}], by, byName, at, updatedAt, notify,
   notifiedAt/notifiedCount (server)}. Found by fields (`wwFind`), not id. Write: admins + coaches of the program (`canSessionTypes`,
   rules). Server `weeklyWorkoutNotify` messages members whose `programs` contains the program name once (`ww_<id>_<mid>`),
   opt-out `memberPrefs.workoutMsgs=false` (profile tick box).

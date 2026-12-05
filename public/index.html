@@ -415,6 +415,8 @@ tr.inact td{opacity:.55}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
+.chips.scroll{overflow-x:auto;max-width:100%;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}.chips.scroll .chip{white-space:nowrap;flex:none}
+.ww-b,.cn-t{overflow-wrap:anywhere}.ww-b p,.cn-t p{margin:0 0 8px}.ww-b ul,.cn-t ul{margin:0 0 8px;padding-left:20px}.ww-b li,.cn-t li{margin:2px 0}
 .ww-mini{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:#fff;margin-bottom:8px}.ww-mini summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}.ww-mini summary::-webkit-details-marker{display:none}
 .ww-mt{flex:1;min-width:140px;font-weight:600}.ww-go{font-size:13px;color:var(--red-d);font-weight:600;white-space:nowrap}.ww-go::after{content:' ›'}.ww-mini[open] .ww-go::after{content:' ▾'}.ww-mini[open] .ww-go{color:var(--ink2)}.ww-mb{padding:0 12px 12px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
@@ -4030,7 +4032,7 @@ function clipsHtml(cs){return (cs||[]).map(c=>`<div class="vwrap clip"><video co
 /* weekly workouts */
 function wwCard(id,w,opts={}){const p=S.programs[w.programId]||{};const ed=canSessionTypes(w.programId);
   return `<div class="ww" style="--pc:${esc(p.color||'#2a5d9c')}"><div class="ww-h"><span class="ww-p">${esc(p.name||'Program')}</span><span class="tag">Week of ${esc(fmtDate(w.week))}</span>${ed&&!opts.noEdit?`<span style="margin-left:auto"><button class="btn sm" data-wwedit="${esc(id)}">Edit</button></span>`:''}</div>
-    ${w.title?`<h4 class="ww-t">${esc(w.title)}</h4>`:''}${w.body?`<div class="ww-b md">${mdLite(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
+    ${w.title?`<h4 class="ww-t">${esc(w.title)}</h4>`:''}${w.body?`<div class="ww-b md">${coachText(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
     <div class="tag" style="margin-top:6px">Posted by ${esc(w.byName||'a coach')}${w.updatedAt&&w.updatedAt!==w.at?' · updated '+fmtDate(String(w.updatedAt).slice(0,10)):''}</div></div>`}
 function workoutForm(id,pidPick,wkPick){const cur=id?(S.wworkouts||{})[id]:null;const progs=coachProgIds();if(!progs.length&&!cur)return toast('Only coaches of a program and admins can post workouts');
   const wk=cur?cur.week:(wkPick||weekStartOf(today()));const pid=cur?cur.programId:(pidPick&&progs.includes(pidPick)?pidPick:progs[0]);
@@ -4038,7 +4040,7 @@ function workoutForm(id,pidPick,wkPick){const cur=id?(S.wworkouts||{})[id]:null;
     ${fld('Program',cur?`<input value="${esc((S.programs[pid]||{}).name||'')}" disabled><input type="hidden" name="programId" value="${esc(pid)}">`:`<select name="programId">${progs.map(p=>`<option value="${esc(p)}" ${p===pid?'selected':''}>${esc(S.programs[p].name)}</option>`).join('')}</select>`)}
     ${fld('Week starting',cur?`<input value="${esc(fmtDate(wk))}" disabled><input type="hidden" name="week" value="${esc(wk)}">`:`<input type="date" name="week" value="${esc(wk)}" required>`,'','Any day picks that Monday–Sunday week.')}
     ${fld('Title',`<input name="title" maxlength="80" value="${esc(cur?cur.title||'':'')}" placeholder="e.g. Base building – long steady pieces">`,'full')}
-    ${fld('The workout',`<textarea name="body" rows="9" maxlength="5000" placeholder="Mon – 3 × 20′ UT2 @ r18–20&#10;Wed – 8 × 500m / 2′ rest…">${esc(cur?cur.body||'':'')}</textarea>`,'full','**bold**, *italic* and lines starting with “- ” for lists.')}
+    ${fld('The workout',`<textarea name="body" rows="9" maxlength="5000" placeholder="Mon – 3 × 20′ UT2 @ r18–20&#10;Wed – 8 × 500m / 2′ rest…">${esc(cur?cur.body||'':'')}</textarea>`,'full','Type or paste it as you like – line breaks are kept, lines starting with “-” become bullets, links become clickable, **bold** for emphasis.')}
     ${fld('Links & videos',`<textarea name="links" rows="3" placeholder="Technique video | https://youtu.be/…">${esc(cur?linksText(cur.links):'')}</textarea>`,'full','One per line, optionally “Label | link”. YouTube and Vimeo play right on the page.')}
     ${cur&&cur.notifiedAt?'':`<label class="tog full"><input type="checkbox" name="notify" value="1" checked> Email / Slack the members of this program when I save</label>`}
   </div>${formFoot(cur?'Save':'Post workout')}${cur?`<button type="button" class="btn dan" id="wwDel" style="margin-top:8px">Delete</button>`:''}</form>`,()=>{
@@ -4051,15 +4053,16 @@ function workoutForm(id,pidPick,wkPick){const cur=id?(S.wworkouts||{})[id]:null;
     const del=$('#wwDel');if(del)del.onclick=async()=>{if(!confirm('Delete this workout?'))return;if(await guarded(()=>S.db.doc('weeklyWorkouts/'+id).delete(),'Workout deleted'))closeModal()};
   })}
 function viewWorkouts(){const mine=myProgIds(),coach=coachProgIds();const all=Object.keys(S.programs).filter(pid=>Object.values(S.wworkouts||{}).some(w=>w.programId===pid)||coach.includes(pid)||mine.includes(pid));
-  if(S.wwProg&&!all.includes(S.wwProg))S.wwProg=null;const sel=S.wwProg||(mine[0]&&all.includes(mine[0])?mine[0]:'all');
+  if(S.wwProg&&S.wwProg!=='all'&&!all.includes(S.wwProg))S.wwProg=null;const sel=S.wwProg||(mine[0]&&all.includes(mine[0])?mine[0]:'all');
   const ws=weekStartOf(today());const list=Object.entries(S.wworkouts||{}).filter(([,w])=>sel==='all'||w.programId===sel).sort((a,b)=>b[1].week.localeCompare(a[1].week)||(S.programs[a[1].programId]||{name:''}).name.localeCompare((S.programs[b[1].programId]||{name:''}).name));
   const grp=(t,xs)=>xs.length?`<h3 class="reg-sh">${t}</h3><div class="ww-list">${xs.map(([id,w])=>wwCard(id,w)).join('')}</div>`:'';
   const now=list.filter(([,w])=>w.week===ws),next=list.filter(([,w])=>w.week>ws).reverse(),past=list.filter(([,w])=>w.week<ws);
   return `<div class="page-h"><div><h2>Weekly workouts</h2><p>What each program is working on this week${coach.length?' – post yours for the programs you coach':''}.</p></div>${coach.length?`<button class="btn pri" id="wwNew">+ Post a workout</button>`:''}</div>
-   <div class="chips" style="margin:0 0 14px"><button class="chip ${sel==='all'?'on':''}" data-wwp="all">All programs</button>${all.map(pid=>`<button class="chip ${sel===pid?'on':''}" data-wwp="${esc(pid)}">${esc(S.programs[pid].name)}</button>`).join('')}</div>
+   <div class="chips scroll" style="margin:0 0 14px"><button class="chip ${sel==='all'?'on':''}" data-wwp="all">All programs</button>${all.map(pid=>`<button class="chip ${sel===pid?'on':''}" data-wwp="${esc(pid)}">${esc(S.programs[pid].name)}</button>`).join('')}</div>
    ${list.length?grp('This week',now)+grp('Coming up',next)+grp('Earlier',past):`<div class="empty">No workouts posted yet${coach.length?' – tap “+ Post a workout”.':'.'}</div>`}`}
 const onClick=(sel,fn)=>{const e=$(sel);if(e)e.onclick=fn};
-function bindWorkouts(){onClick('#wwNew',()=>workoutForm(null,S.wwProg&&S.wwProg!=='all'?S.wwProg:null));document.querySelectorAll('[data-wwp]').forEach(b=>b.onclick=()=>{S.wwProg=b.dataset.wwp;render()})}
+function chipsShowOn(){document.querySelectorAll('.chips.scroll').forEach(c=>{const o=c.querySelector('.chip.on');if(o&&(o.offsetLeft+o.offsetWidth>c.scrollLeft+c.clientWidth||o.offsetLeft<c.scrollLeft))c.scrollLeft=o.offsetLeft-12})}
+function bindWorkouts(){chipsShowOn();onClick('#wwNew',()=>workoutForm(null,S.wwProg&&S.wwProg!=='all'?S.wwProg:null));document.querySelectorAll('[data-wwp]').forEach(b=>b.onclick=()=>{S.wwProg=b.dataset.wwp;render()})}
 function homeWorkoutsHtml(){const ws=weekStartOf(today());const mine=myProgIds(),coach=coachProgIds();
   const cards=[...new Set([...mine,...coach])].map(pid=>wwFind(pid,ws)).filter(Boolean);
   const missing=coach.filter(pid=>!wwOf(pid,ws));
@@ -4067,7 +4070,7 @@ function homeWorkoutsHtml(){const ws=weekStartOf(today());const mine=myProgIds()
   // compact on Home: one line per program (program · title); tap to open the full workout. Open state survives live redraws.
   const row=([id,w])=>{const p=S.programs[w.programId]||{};return `<details class="ww-mini" data-wwd="${esc(id)}" style="--pc:${esc(p.color||'#2a5d9c')}" ${(S.wwOpen||{})[id]?'open':''}>
       <summary><span class="ww-p">${esc(p.name||'Program')}</span><span class="ww-mt">${esc(w.title||'This week’s workout')}</span><span class="ww-go">See workout</span></summary>
-      <div class="ww-mb">${w.body?`<div class="ww-b md">${mdLite(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
+      <div class="ww-mb">${w.body?`<div class="ww-b md">${coachText(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
         <div class="tag" style="margin-top:6px">Posted by ${esc(w.byName||'a coach')}${canSessionTypes(w.programId)?` · <button class="lnk" type="button" data-wwedit="${esc(id)}">Edit</button>`:''}</div></div></details>`};
   return `<div class="sec"><h4><span>This week’s workouts</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(row).join('')}
     ${missing.length?`<div class="callout" style="margin-top:8px">No workout posted yet this week for ${missing.map(pid=>`<button class="lnk" data-wwpost="${esc(pid)}" type="button">${esc(S.programs[pid].name)}</button>`).join(', ')}.</div>`:''}</div>`}
@@ -4081,7 +4084,7 @@ function noteCtx(n){if(n.kind==='crew'){const s=S.sessions[n.sessionId]||{},bt=S
 function noteCard(id,n){const mineN=n.by===S.me;const about=(n.memberIds||[]).map(m=>`<span class="lnk" data-member="${esc(m)}">${esc(mName(m))}</span>`).join(', ');
   return `<div class="cnote" id="cn-${esc(id)}"><div class="cn-h">${n.byMember?avatar(n.byMember,30):''}<div style="flex:1;min-width:0"><b>${esc(n.byName||'Coach')}</b> <span class="tag">· ${esc(fmtDate(String(n.at||'').slice(0,10)))}</span><div class="tag">${noteCtx(n)}</div></div>
     ${mineN||canAdmin()?`<button class="btn sm" data-cnedit="${esc(id)}">Edit</button>`:''}</div>
-    <div class="tag cn-about">🔒 For ${about||'—'} and coaches</div>${n.text?`<div class="md cn-t">${mdLite(n.text)}</div>`:''}${clipsHtml(n.clips)}${(n.links||[]).length?`<div class="ww-l">${linksHtml(n.links)}</div>`:''}</div>`}
+    <div class="tag cn-about">🔒 For ${about||'—'} and coaches</div>${n.text?`<div class="md cn-t">${coachText(n.text)}</div>`:''}${clipsHtml(n.clips)}${(n.links||[]).length?`<div class="ww-l">${linksHtml(n.links)}</div>`:''}</div>`}
 const notesFor=f=>Object.entries(S.cnotes||{}).filter(([,n])=>f(n)).sort((a,b)=>String(b[1].at||'').localeCompare(String(a[1].at||'')));
 const MAX_CLIP=100*1024*1024;
 function coachNoteForm(ctx,id){const cur=id?(S.cnotes||{})[id]:null;if(cur)ctx={kind:cur.kind,bookingId:cur.bookingId,resultId:cur.resultId,sessionId:cur.sessionId,date:cur.date,boatId:cur.boatId,programId:cur.programId,people:cur.memberIds};
@@ -4176,7 +4179,7 @@ function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach sche
    ${subs.length?`<div class="sec"><h4><span>Sub requests</span></h4>${subs.map(subLine).join('')}</div>`:''}
    ${(a.away||[]).filter(r=>(r.to||r.from)>=today()).length?`<div class="sec"><h4><span>Your away time</span></h4>${(a.away||[]).map((r,i)=>(r.to||r.from)>=today()?`<div class="cs-sub"><div>${esc(fmtDate(r.from))}${r.to&&r.to!==r.from?' – '+esc(fmtDate(r.to)):''}${r.note?` <span class="tag">${esc(r.note)}</span>`:''}</div><button class="btn sm" data-csawdel="${i}">Remove</button></div>`:'').join('')}</div>`:''}
    <div class="cs-bar"><div class="chips"><button class="chip" data-csw="-1" ${off<=0?'disabled':''}>‹</button><span class="cs-wl">Week of ${esc(fmtDate(ws))}${off===0?' · this week':off===1?' · next week':''}</span><button class="chip" data-csw="1" ${off>=5?'disabled':''}>›</button></div>
-     <div class="chips">${mine.length?`<button class="chip ${S.csScope==='mine'?'on':''}" data-cssc="mine">My programs</button>`:''}<button class="chip ${S.csScope==='all'?'on':''}" data-cssc="all">All programs</button></div></div>
+     <div class="chips scroll">${mine.length?`<button class="chip ${S.csScope==='mine'?'on':''}" data-cssc="mine">My programs</button>`:''}<button class="chip ${S.csScope==='all'?'on':''}" data-cssc="all">All programs</button></div></div>
    ${occs.length?days.map(day).join(''):'<div class="empty">No sessions this week.</div>'}`}
 async function csSetSlot(sid,d,coach){const k=CS.slotKey(sid,d);const s=S.sessions[sid]||{};
   return guarded(()=>S.db.doc('coachSlots/'+k).set({sessionId:sid,date:d,programId:s.programId,coach:coach||null,by:S.me,updatedAt:nowIso()},{merge:true}),coach?(coach===myMemberId()?'You’re coaching it':'Coach assigned'):'Coach removed')}
@@ -4191,7 +4194,7 @@ function csSubForm(sid,d){const s=S.sessions[sid]||{},pid=s.programId,me=myMembe
     ${fld('Ask',`<select name="to"><option value="any">All coaches of ${esc((S.programs[pid]||{}).name||'the program')}</option>${others.map(([mid,m])=>`<option value="${esc(mid)}">${esc(m.displayName)}${CS.availOf(S.coachAv,mid,sid,d)==='yes'?' (available)':''}</option>`).join('')}</select>`,'full')}
     ${fld('Note (optional)',`<input name="note" maxlength="120" placeholder="e.g. Plan is in the weekly workout">`,'full')}</div>${formFoot('Send request')}</form>`,()=>wireForm({msg:'Sub request sent',
     save:fd=>S.db.collection('subRequests').add({slotId:CS.slotKey(sid,d),sessionId:sid,date:d,programId:pid,from:me,to:fd.to||'any',note:(fd.note||'').trim(),status:'open',by:S.me,at:nowIso()})}))}
-function bindCoaching(){const me=myMemberId();
+function bindCoaching(){chipsShowOn();const me=myMemberId();
   document.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{S.csWeek=Math.max(0,Math.min(5,(S.csWeek||0)+ +b.dataset.csw));render()});
   document.querySelectorAll('[data-cssc]').forEach(b=>b.onclick=()=>{S.csScope=b.dataset.cssc;render()});
   document.querySelectorAll('[data-csme]').forEach(b=>b.onclick=()=>{const [sid,d]=b.dataset.csme.split('|');csSetSlot(sid,d,me)});
@@ -4217,6 +4220,19 @@ function csHomeHtml(){if(!csStaff())return '';const me=myMemberId(),mine=myCoach
 function csAdminHtml(){const on=csOn();
   return `<div class="sec"><h4>Coach schedule</h4><label class="tog" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="csTog" ${on?'checked':''}> Turn on the <b>Coach schedule</b> (Programs ▾ Coach schedule)</label><p class="tag" style="margin:6px 0 0">Coaches sign up for sessions in the programs they coach, mark away time and ask for subs. Admins are flagged about sessions with no coach (48 h ahead), clashes, coaches marked away and unanswered sub requests; coaches get a Thursday reminder to set next week. Turning it off hides the page and stops the messages – nothing is deleted.</p></div>`}
 
+/* Coach-written text (weekly workouts, feedback) as typed or pasted: keeps every line break, lines starting with
+   "-", "–" or "•" become bullets, **bold** works, bare links become clickable, and single * are left alone. */
+function coachText(src){
+  const link=u=>{const t=u.replace(/[).,;:!?]+$/,''),rest=u.slice(t.length);return `<a class="lnk" href="${t}" target="_blank" rel="noopener">${t.replace(/^https?:\/\/(www\.)?/,'').replace(/\?.*$/,'')}</a>${rest}`};
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/https?:\/\/[^\s<]+/g,u=>link(u.replace(/&amp;/g,'&')).replace(/&(?!amp;|lt;|gt;|quot;|#39;)/g,'&amp;'));
+  const out=[];let list=null,para=[];
+  const fl=()=>{if(list){out.push(`<ul>${list.map(i=>`<li>${inl(i)}</li>`).join('')}</ul>`);list=null}};
+  const fp=()=>{if(para.length){out.push(`<p>${para.map(inl).join('<br>')}</p>`);para=[]}};
+  String(src||'').replace(/\r/g,'').split('\n').forEach(l=>{let m;
+    if(!l.trim()){fp();fl();return}
+    if((m=l.match(/^\s*[-–•]\s*(.+)$/))&&!/^\s*-{2,}/.test(l)){fp();(list||(list=[])).push(m[1]);return}
+    fl();para.push(l.trim())});
+  fp();fl();return out.join('')}
 function mdLite(src){
   const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m0,a,u)=>/^(#|https?:)/.test(u)?`<a class="lnk" href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${a}</a>`:a);
