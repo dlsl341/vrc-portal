@@ -46,6 +46,16 @@ Home is your personal dashboard:
 - See a boat with an **open seat**? Tap **Join**. Changed your mind? **Leave** keeps the rest of the crew booked.
 - Boats that are out of service, being maintained or **away at a regatta** don't appear in the list.
 
+## workouts | This week's workout | all | workouts
+Coaches post what each program is working on this week. You'll see **This week's workout** for your program at the top of **Home**, and every week (this week, coming up and earlier ones) under **Training ▾ Weekly workouts**.
+
+When a coach posts it, members of the program get it by email (or Slack, if you chose that). Don't want the message? **My profile → Edit my details → Weekly workouts** – untick it; the workout still shows on Home.
+
+## coachfb | Coach feedback and videos | all | coachfb
+Coaches can leave feedback – with videos – for your crew after a session, on one of your results, or just for you. When they do, you get a message and a note on **Home**; everything is under **Training ▾ Coach feedback**. On a session sheet or a result you'll also see **💬 coach notes**.
+
+Feedback is private: only the people it's for (you, or your crew for crew feedback) and the coaches can see it.
+
 ## calendar | Your calendar | all | me
 Your bookings can go into your calendar by themselves. On **My profile → Edit my details → Calendar** choose:
 - **Send every booking to my calendar automatically** – the club emails you a calendar invite for each booking you're in. Google, Apple and Outlook calendars add it on their own (no need to open the email). When the boat, crew, erg or time changes, the event updates; if you leave or the booking or class is cancelled, it's removed. It works for open erg too.
@@ -304,6 +314,18 @@ Or, the first time only, bring in an existing spreadsheet:
 - Overdue teams show on your Home page and at the top of the list. Teams also get a reminder a week before each due date and a nudge 3 days after.
 - **Parts requests** go to members with the **Inventory team** role (Edit member → Roles). If nobody has that role, they go to admins. Change a request's status to *Ordered* or *Done* in the list.
 
+## coach-workouts | Posting the weekly workout | coach | workouts
+Coaches post for the programs they coach (set by an admin under Edit member → "Coaches these programs"); admins for any program.
+1. **Training ▾ Weekly workouts → + Post a workout** (or the link on Home if this week's is missing).
+2. Pick the program and any day in the week. Add a title, the workout (**bold**, *italic*, lines starting with "- " for lists) and links – YouTube and Vimeo play right on the page.
+3. Leave **Email / Slack the members** ticked to send it to the program. Edits later don't send it again.
+
+## coach-feedback | Giving feedback and videos | coach | coachfb
+- **A crew:** on the session sheet (the day of the session or later), tap **💬 Feedback** next to the boat. Everyone in the boat is ticked – untick people to make it individual.
+- **A result:** tap **💬 Feedback** on the result (Results page or a profile).
+- **Anyone:** **Training ▾ Coach feedback → + Feedback for a rower**.
+
+Videos: paste a link (best for long videos – upload to YouTube as **Unlisted** or to Google Drive) or add up to 3 short clips (100 MB each) straight from your phone. Only the people it's for, coaches and admins can see the feedback; they get a message unless you untick it.
 ## coach-schedule | Coach schedule | coach | coaching
 When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach, week by week (up to 5 weeks ahead).
 - **I'll coach** – put yourself on a session that has no coach.

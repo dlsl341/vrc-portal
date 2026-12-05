@@ -96,6 +96,25 @@ service cloud.firestore {
     match /boatModels/{id}  { allow read: if canUse(); allow write: if isAdmin(); }
     match /programs/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
     match /sessions/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
+    // This week's workout per program: everyone reads; admins or that program's coaches post.
+    match /weeklyWorkouts/{id} {
+      allow read: if canUse();
+      allow create, update: if isAdmin() || (isCoach() && request.resource.data.programId
+                               in get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []));
+      allow delete: if isAdmin() || (isCoach() && resource.data.programId
+                               in get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []));
+    }
+    // Coach feedback (crews / results / rowers): only the people it's about, coaches and admins can read it.
+    match /coachNotes/{id} {
+      allow read: if isAdmin() || isCoach() || (isMember() && myMemberId() in resource.data.memberIds);
+      allow create: if (isAdmin() || isCoach()) && request.resource.data.by == request.auth.uid
+                    && request.resource.data.memberIds is list && request.resource.data.memberIds.size() > 0
+                    && request.resource.data.memberIds.size() <= 12;
+      allow update: if (isAdmin() || (isCoach() && resource.data.by == request.auth.uid))
+                    && request.resource.data.by == resource.data.by
+                    && request.resource.data.memberIds is list && request.resource.data.memberIds.size() > 0;
+      allow delete: if isAdmin() || (isCoach() && resource.data.by == request.auth.uid);
+    }
     // ---- Coach schedule (Admin page switch). Assignments are readable by members (the session page shows the coach);
     // availability and sub requests only by coaches and admins.
     function myCoachPrograms() { return get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []); }

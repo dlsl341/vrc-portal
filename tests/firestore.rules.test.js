@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { test, before, after, beforeEach } from 'node:test';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, addDoc, query, where } from 'firebase/firestore';
 
 let env;
 before(async () => {
@@ -494,6 +494,37 @@ test('erg session types: admins and the program\'s coaches edit, members only re
   await assertFails(setDoc(doc(as('dan'), 'sessionTypes/novice'), t));                           // not his program
   await assertFails(setDoc(doc(as('dan'), 'sessionTypes/masters'), { ...t, extra: 1 }));
   await assertSucceeds(setDoc(doc(as('carol'), 'sessionTypes/novice'), t));                      // admin
+});
+
+test('weekly workouts: everyone reads, admins and the program\'s coaches post', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+  });
+  const w = { programId: 'masters', week: '2026-12-07', title: 'Base', body: 'x', by: 'dan' };
+  await assertSucceeds(setDoc(doc(as('dan'), 'weeklyWorkouts/masters_2026-12-07'), w));
+  await assertFails(setDoc(doc(as('dan'), 'weeklyWorkouts/novice_2026-12-07'), { ...w, programId: 'novice' }));
+  await assertFails(setDoc(doc(as('alice'), 'weeklyWorkouts/masters_2026-12-14'), w));
+  await assertSucceeds(getDoc(doc(as('alice'), 'weeklyWorkouts/masters_2026-12-07')));
+  await assertSucceeds(setDoc(doc(as('carol'), 'weeklyWorkouts/novice_2026-12-07'), { ...w, programId: 'novice' }));
+});
+
+test('coach feedback is private to the people it is about, coaches and admins', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'coachNotes/n1'), { kind: 'crew', memberIds: ['m_alice'], text: 'Good catch timing', by: 'dan' });
+    await setDoc(doc(db, 'coachNotes/n2'), { kind: 'result', memberIds: ['m_bob'], text: 'Pace the middle 1000', by: 'dan' });
+  });
+  const A = as('alice'), D = as('dan'), C = as('carol');   // one connection per person for the whole test
+  await assertSucceeds(getDoc(doc(A, 'coachNotes/n1')));                 // about her
+  await assertFails(getDoc(doc(A, 'coachNotes/n2')));                    // about someone else
+  await assertSucceeds(getDocs(query(collection(A, 'coachNotes'), where('memberIds', 'array-contains', 'm_alice'))));
+  await assertFails(getDocs(collection(A, 'coachNotes')));               // can't list everything
+  await assertSucceeds(getDoc(doc(D, 'coachNotes/n2')));                   // coach
+  await assertSucceeds(getDoc(doc(C, 'coachNotes/n2')));                 // admin
+  await assertFails(addDoc(collection(A, 'coachNotes'), { memberIds: ['m_bob'], text: 'x', by: 'alice' })); // members can't post
+  await assertSucceeds(addDoc(collection(D, 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'dan' }));
+  await assertFails(addDoc(collection(D, 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'someoneelse' }));
 });
 
 test('coach schedule: coaches sign themselves up, ask for subs and take them; members only see assignments', async () => {

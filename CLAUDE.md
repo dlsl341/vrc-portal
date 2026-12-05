@@ -269,6 +269,19 @@ language, and keep the "propose → preview link → merge" workflow.
   `sessionTypes/{programId}` {days{"0".."6"}, updatedAt, by} – admins + coaches of the program (`canSessionTypes`, rules),
   edited from the erg session page ("Set session type", `sessionTypesForm`). With calSync on, booking/cancel/open-erg skip the
   calendar pop-ups. Tests: tests/calsync.test.mjs + rules test.
+- **Weekly workouts** (`#workouts`, Training ▾ Weekly workouts; Home card `homeWorkoutsHtml`): `weeklyWorkouts/{programId}_{Monday}`
+  {programId, week (Monday, `weekStartOf`), title, body (mdLite), links[{label,url}], by, byName, at, updatedAt, notify,
+  notifiedAt/notifiedCount (server)}. Found by fields (`wwFind`), not id. Write: admins + coaches of the program (`canSessionTypes`,
+  rules). Server `weeklyWorkoutNotify` messages members whose `programs` contains the program name once (`ww_<id>_<mid>`),
+  opt-out `memberPrefs.workoutMsgs=false` (profile tick box).
+- **Coach feedback** (`#coachfb`, `#coachfb-<id>` highlights one; Training ▾ Coach feedback): `coachNotes/{id}` {kind
+  crew|result|member, memberIds[] (who it's for – rules: only they + coaches + admins read; members subscribe with
+  `where('memberIds','array-contains',me)`, started in `render()` once members/roles load, `S._cnSub`), bookingId?, resultId?,
+  sessionId?, date, boatId?, programId?, text, links[], clips[{url,name,size,type}], by, byMember, byName, at, notify}. Buttons
+  `💬 Feedback` on session-sheet bookings (`bookingNotesHtml`, from the session day) and results (`resultNotesHtml`); global
+  click handler for `data-cn*` / `data-ww*`. Videos: links (YouTube/Vimeo embedded by `videoEmbed`) or ≤3 clips ≤100 MB uploaded
+  via adapter `upload(file,{folder:'clips'})` → Storage `clips/<id>/<name>` (storage.rules: video/*, <100 MB). Server
+  `coachNoteNotify` messages each person (not the author) once (`cn_<id>_<mid>`) with a link to the note.
 - **Coach schedule** (`#coaching`, Programs ▾ Coach schedule `[data-cs]`, shown when `appSettings/features.coachSchedule === true`
   (Admin page toggle `#csTog`) to admins + members with the coach role). Shared pure logic **`public/js/coachsched.js` = `functions/coachsched.js`**
   (must be identical – tests/coachsched.test.mjs checks; the app imports it as `CS`): `occurrences`, `availOf`, `scheduleIssues`
@@ -302,7 +315,7 @@ language, and keep the "propose → preview link → merge" workflow.
 `bookings` (sessionId, date, boatId, rig, crew[] seat order bow→stroke with nulls for open seats, cox, erg, open, crewMix, pcoc, captain, createdBy) ·
 `results` (memberId, by uid, date, type erg|water, machine?, program, sessionId?, bookingId?, workout, km, timeSec, watts?, cals?, spm?, hr?, notes, likes{uid:iso}) ·
 `openErg` (memberId, by, date, start, end, erg, notes) · `coxAvail/{memberId}` · `waitlist` · `feeRules` · `fees` · `feeRuns` · `feeReports` ·
-`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` · `coachSlots` · `coachAvail` · `subRequests` · `sessionTypes` ·
+`regattas` · `boatHolds` · `regattaPublic` · `regattaInterest` · `shiftSignups` · `driverApprovals` · `privateGear` · `appSettings/regatta` · `feedback` · `challenges` · `appSettings/features` · `weeklyWorkouts` · `coachNotes` · `coachSlots` · `coachAvail` · `subRequests` · `sessionTypes` ·
 `maintJobs` (boatId, task, date, start, end, crew[], crewNeeded, notes, status scheduled|done|cancelled) ·
 `activity` (imported pre-portal history) · `crews` (designated crews) · `issues` · `maintenance` · `events`.
 Private/prefs docs are keyed by **member id** until the member links an account, then moved to the **uid** (see `approveClaim`, `unlinkForm`, `mergeForm`).
@@ -358,7 +371,7 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - UI smoke tests in previous sessions served `public/` and swapped the gstatic Firebase modules for
   in-memory fakes via Playwright request routing – a quick way to exercise flows without a project.
 - **Navigation**: Home first; desktop header groups pages in dropdowns (Programs ▾ Weekly schedule/Open erg/Coxswains/Coach schedule ·
-  Training ▾ Results/Leaderboard/Club challenges · Fleet ▾ Boats/Issues/Maintenance/Regattas · Members · Feedback · Admin; Help = round ? by My profile). The admin role chip hides below 1380px and the nav tightens
+  Training ▾ Results/Leaderboard/Club challenges/Weekly workouts/Coach feedback · Fleet ▾ Boats/Issues/Maintenance/Regattas · Members · Feedback · Admin; Help = round ? by My profile). The admin role chip hides below 1380px and the nav tightens
   below 1180/1080px so the header fits. ≤1020px: ☰ slide-in
   menu (`#mnav`); desktop dropdowns: one open at a time (mouseenter closes other `.open` groups), `.shut` hides a group's menu after a page is picked until the mouse leaves; ≤700px also a bottom tab bar (Home, Programs, Training, Fleet, Menu). Any `[data-v]` link gets `.on`; badges use `.nb-issues` /
   `.nb-claims`; `[data-admin]` shows for admins. Add a new page to all three places.

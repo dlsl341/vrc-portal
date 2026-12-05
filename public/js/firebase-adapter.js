@@ -116,7 +116,9 @@ const assetsApi = Object.freeze({
     const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : type === 'image/gif' ? 'gif' : 'jpg';
     // documents (regatta entries etc.) keep their own file name under docs/<id>/
     const safe = String((opts && opts.name) || 'file').replace(/[^\w.\- ]+/g, '_').slice(-120);
-    const r = ref(storage, opts && opts.folder === 'docs' ? `docs/${id}/${safe}` : `photos/${id}.${ext}`);
+    // coach video clips keep their name under clips/<id>/ (≤100 MB, video/* – storage.rules)
+    const folder = opts && opts.folder;
+    const r = ref(storage, folder === 'docs' || folder === 'clips' ? `${folder}/${id}/${safe}` : `photos/${id}.${ext}`);
     try {
       await uploadBytes(r, blob, { contentType: type, cacheControl: 'public,max-age=31536000' });
       const url = await getDownloadURL(r);

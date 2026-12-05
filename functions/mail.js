@@ -257,6 +257,30 @@ ${button(link, 'Open the sign-out sheet')}`);
   return { subject, html, text: `Hi ${firstName || 'there'},\n${note ? note + '\n' : ''}\n${title}\n${dateLabel(date)}${start ? ', ' + hmRange(start, end) : ''}\n${lines.join('\n')}\n${link}\n\nSwitch this off in My profile → Calendar.` };
 }
 
+// This week's workout, sent to the members of a program when a coach posts it.
+export function weeklyWorkoutEmail({ firstName, program, week, title, body, coach, link }) {
+  const subject = `${program} – this week's workout${title ? ': ' + title : ''}`;
+  const lines = String(body || '').split('\n');
+  const html = frame(`${program} · week of ${dateLabel(week)}`, `<p>Hi ${esc(firstName || 'there')},</p>
+<p>${esc(coach || 'Your coach')} posted this week's workout${title ? `: <b>${esc(title)}</b>` : ''}.</p>
+${body ? `<div style="background:#f6f4f1;border-radius:8px;padding:12px 14px;white-space:pre-wrap">${lines.map(esc).join('<br>')}</div>` : ''}
+${button(link, 'See it in the portal')}
+<p style="color:#888;font-size:12px">You get these because you're in ${esc(program)}. Turn them off in My profile → Edit my details.</p>`);
+  return { subject, html, text: `Hi ${firstName || 'there'},\n${coach || 'Your coach'} posted this week's workout${title ? ': ' + title : ''}.\n\n${body || ''}\n\n${link}` };
+}
+
+// A coach left feedback (and maybe a video) for a rower or a crew.
+export function coachNoteEmail({ firstName, coach, context, text, videos, link }) {
+  const subject = `${coach || 'Your coach'} left you feedback${videos ? ' (with video)' : ''}`;
+  const snippet = String(text || '').slice(0, 1200);
+  const html = frame('New coach feedback', `<p>Hi ${esc(firstName || 'there')},</p>
+<p><b>${esc(coach || 'Your coach')}</b> left feedback${context ? ` on <b>${esc(context)}</b>` : ''}${videos ? ` with ${videos} video${videos === 1 ? '' : 's'}` : ''}.</p>
+${snippet ? `<div style="background:#f6f4f1;border-radius:8px;padding:12px 14px;white-space:pre-wrap">${esc(snippet)}</div>` : ''}
+${button(link, videos ? 'Watch and read it in the portal' : 'Read it in the portal')}
+<p style="color:#888;font-size:12px">Only you${context && /crew|·/.test(context) ? ', your crew' : ''} and the coaches can see this feedback.</p>`);
+  return { subject, html, text: `Hi ${firstName || 'there'},\n${coach || 'Your coach'} left feedback${context ? ' on ' + context : ''}.\n\n${snippet}\n\n${link}` };
+}
+
 // Coach schedule messages (sub requests, sub taken, admin digest, weekly reminder).
 export function coachSubAskEmail({ firstName, from, what, note, link }) {
   return { subject: `Sub needed: ${what}`, html: frame('Can you coach this session?', `<p>Hi ${esc(firstName || 'there')},</p>

@@ -23,6 +23,15 @@ service firebase.storage {
                         || request.resource.contentType.matches('application/(vnd\\.openxmlformats-officedocument\\..*|vnd\\.ms-excel|msword|octet-stream)'));
       allow delete: if request.auth != null;
     }
+    // Short coach video clips for feedback (longer videos are shared as YouTube / Drive links).
+    // The portal only shows a clip to the people the feedback is for (plus coaches); its link carries an unguessable token.
+    match /clips/{id}/{file} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.size < 100 * 1024 * 1024
+                    && request.resource.contentType.matches('video/.*');
+      allow delete: if request.auth != null;
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

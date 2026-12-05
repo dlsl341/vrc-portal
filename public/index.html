@@ -412,6 +412,10 @@ tr.inact td{opacity:.55}
 .mybk h4{display:flex;justify-content:space-between;align-items:center}
 .mb .calmini{float:right;border:0;background:none;cursor:pointer;font-size:14px;padding:0 0 0 6px;opacity:.7}
 .mb .calmini:hover{opacity:1}
+.ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
+.vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
+.cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
+.cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
 .cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
 .cs-s{min-width:220px;flex:1}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
 .cs-sub{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-sub:first-of-type{border-top:0}
@@ -489,7 +493,7 @@ body.va .role{background:#2a5d9c;color:#fff}
       <img src="img/vrc-logo.png" alt="Vancouver Rowing Club" width="48" height="48">
       <div class="brand-t"><h1><b>VRC</b> Rowing</h1><small>Rowers portal</small></div>
     </a>
-    <nav class="topnav" aria-label="Main"><a class="solo" href="#home" data-v="home">Home</a><div class="grp" data-g="programs"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Programs<i>▾</i></button><div class="dd"><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div></div><div class="grp" data-g="training"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Training<i>▾</i></button><div class="dd"><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a></div></div><div class="grp" data-g="fleet"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Fleet<span class="n nb-issues" hidden></span><i>▾</i></button><div class="dd"><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div></div><a class="solo" href="#members" data-v="members">Members</a><a class="solo" href="#feedback" data-v="feedback" data-fb hidden>Feedback</a><a class="solo" href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></nav>
+    <nav class="topnav" aria-label="Main"><a class="solo" href="#home" data-v="home">Home</a><div class="grp" data-g="programs"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Programs<i>▾</i></button><div class="dd"><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div></div><div class="grp" data-g="training"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Training<i>▾</i></button><div class="dd"><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div></div><div class="grp" data-g="fleet"><button type="button" class="gbtn" aria-haspopup="true" aria-expanded="false">Fleet<span class="n nb-issues" hidden></span><i>▾</i></button><div class="dd"><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div></div><a class="solo" href="#members" data-v="members">Members</a><a class="solo" href="#feedback" data-v="feedback" data-fb hidden>Feedback</a><a class="solo" href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></nav>
     <div class="mods">
       <span class="role" id="role">Connecting…</span>
       <a href="#help" data-v="help" class="helplink" title="Help &amp; how-to" aria-label="Help and how-to guides">?</a>
@@ -501,7 +505,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 <div class="mnav" id="mnav" aria-hidden="true"><div class="mn-scrim" data-close></div>
   <aside class="mn-panel" aria-label="Menu">
     <div class="mn-top"><img src="img/vrc-logo.png" alt="" width="40" height="40"><div><b>VRC Rowing</b><small id="mnRole"></small></div><button type="button" class="mn-x" data-close aria-label="Close menu">×</button></div>
-    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
+    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
     <div class="mn-sec mn-acct"><a href="#me" data-v="me">My profile</a><button type="button" id="mnSignOut">Sign out</button></div>
   </aside>
 </div>
@@ -619,7 +623,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true,q=>q.orderBy('at','desc').limit(50));sub('viewAsLog','vaLog',true,q=>q.orderBy('at','desc').limit(20))}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('weeklyWorkouts','wworkouts',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true,q=>q.orderBy('at','desc').limit(50));sub('viewAsLog','vaLog',true,q=>q.orderBy('at','desc').limit(20))}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -666,22 +670,25 @@ function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&
   const cm=h.match(/^challenge-([A-Za-z0-9_-]+)$/);
   if(m){S.view='programs';S.sess={id:m[1],date:m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6)}}
   else if(cm){S.sess=null;S.view='challenges';S.chOpen=cm[1]}
+  else if(/^coachfb-.+$/.test(h)){S.sess=null;S.view='coachfb'}
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
-  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
+  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- render ---------- */
 function render(){
   if(!S._regSub&&S.db&&!S.guest&&canRegatta()){S._regSub=1;sub('regattas','regattas',true)}
+  // coach notes are private: coaches/admins load all, members only those about them (rules require the filter). Wait for roles.
+  if(!S._cnSub&&S.db&&!S.guest&&!S.va&&(S.isAdmin||S.loaded.members)){const mm=myMemberId();if(canCoachNotes()){S._cnSub=1;sub('coachNotes','cnotes',true)}else if(mm){S._cnSub=1;sub('coachNotes','cnotes',true,q=>q.where('memberIds','array-contains',mm))}}   // roles come from members, so check on every render
   // coach schedule: everyone needs the assignments (coach names on sessions); availability + sub requests are coaches/admins only
   if(csOn()&&S.db&&!S.guest){if(!S._csSlots){S._csSlots=1;sub('coachSlots','cslots',true,q=>q.where('date','>=',addDays(today(),-7)))}
     if(!S._csStaff&&!S.va&&(S.isAdmin||S.loaded.members)&&csStaff()){S._csStaff=1;sub('coachAvail','coachAv',true);sub('subRequests','csubs',true,q=>q.where('date','>=',addDays(today(),-7)))}}   // roles come from members, so check on every render
   const curV=S.view==='manage'||S.view==='import'?'programs':S.view;
   document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===curV));
   document.querySelectorAll('.topnav .grp').forEach(g=>g.classList.toggle('on',!!g.querySelector('a.on')));
-  const TAB={home:'home',programs:'programs',openerg:'programs',coxswains:'programs',coaching:'programs',manage:'programs',results:'results',leaderboard:'results',challenges:'results',fleet:'fleet',issues:'fleet',maintenance:'fleet',members:'members'};
+  const TAB={home:'home',programs:'programs',openerg:'programs',coxswains:'programs',coaching:'programs',manage:'programs',results:'results',leaderboard:'results',challenges:'results',workouts:'results',coachfb:'results',fleet:'fleet',issues:'fleet',maintenance:'fleet',members:'members'};
   document.querySelectorAll('.tabbar [data-tab]').forEach(a=>a.classList.toggle('on',TAB[S.view]===a.dataset.tab));
   const role=$('#role');
   if(!S.db&&S.error!=='nodb')role.textContent='Connecting…';
@@ -699,8 +706,8 @@ function render(){
   if(loading){m.innerHTML=`<div class="banner">${S.slow?'The fleet data can’t be reached yet. It will appear here once the connection recovers.':'Loading the fleet…'}</div>`;return}
   const stale=S.slow?`<div class="callout">Connection is slow – what you see may be out of date.</div>`:'';
   syncMyAdmin();
-  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
-  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
+  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
+  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
   if(S.open)renderDrawer();else if(S.openM)renderMemberDrawer();
 }
 
@@ -1527,12 +1534,13 @@ function selfForm(id){
     ${fld('Experience',`<select name="experience"><option value="">—</option>${EXPERIENCE.map(x=>`<option ${pr.experience===x?'selected':''}>${x}</option>`).join('')}</select>`)}
     ${fld('About me',`<input name="bio" value="${esc(pr.bio||'')}" placeholder="Optional, shown to members">`)}
     ${fld('Calendar',`<select name="calMode"><option value="sync" ${pr.calSync===true?'selected':''}>Send every booking to my calendar automatically</option><option value="ask" ${pr.calSync!==true&&pr.calPrompt!==false?'selected':''}>Ask me after each booking</option><option value="off" ${pr.calSync!==true&&pr.calPrompt===false?'selected':''}>Don’t ask – I’ll use 📅 Calendar on a booking</option></select>`,'full','“Automatically” emails a calendar invite from the club for each booking you’re in (Google, Apple and Outlook add it by themselves), updates it when the boat, crew or time changes and removes it if you leave or it’s cancelled. Uses the email below.')}
+    ${fld('Weekly workouts',`<label class="tog" style="padding-top:4px"><input type="checkbox" name="workoutMsgs" value="1" ${pr.workoutMsgs!==false?'checked':''}> Send me my program’s weekly workout when a coach posts it</label>`,'full')}
     <div class="full fsub">Private details · visible to you and admins only</div>
     ${contactFields(pv)}
   </div><p class="muted" style="font-size:12px;margin:10px 0 0">Your name, programs and PCOC status are managed by admins. Ask a coach if they need updating.</p>${formFoot('Save')}</form>`,()=>{wireAvatarField(id).then(x=>av=x);wireForm({msg:'Your details are saved',
     save:async fd=>{
       const ph=await savePhoto(av,pr.photo);
-      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:fd.calMode!=='off',calSync:fd.calMode==='sync',photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
+      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:fd.calMode!=='off',calSync:fd.calMode==='sync',workoutMsgs:!!(fd._c.workoutMsgs||[]).length,photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
       await S.db.doc('memberPrivate/'+S.me).set({...(privOf(id)||{}),...privFrom(fd)});
     }})});
 }
@@ -1855,7 +1863,7 @@ function viewSession(){
     const canJoin=live&&!!me&&!amIn&&!mine&&b.open&&(b.crew||[]).some(x=>!x)&&canMember()&&((eligible(me,id)&&regd)||canAdmin());
     const crew=(b.crew||[]).map(x=>x?`<span class="lnk" data-member="${esc(x)}">${esc(mName(x))}</span>${markBadge(markOf(id,d,x))}`:'<span class="oseat">open seat</span>').join(', ')+(b.cox?` <span class="tag">· cox</span> <span class="lnk" data-member="${esc(b.cox)}">${esc(mName(b.cox))}</span>${markBadge(markOf(id,d,b.cox))}`:(boat&&/\+/.test(b.rig||'')?' <span class="tag">· cox</span> <span class="oseat">needed</span>':''));
     const logged=amIn&&Object.values(S.results).some(r=>r.bookingId===bid&&r.memberId===me);
-    const crewCell=crew+editedLine(b);
+    const crewCell=crew+editedLine(b)+bookingNotesHtml(bid,b,id,d);
     const acts=[amIn&&b.date<=today()&&!o.cancelled&&(b.date<today()||w.state==='closed')?(logged?'<span class="tag">✓ Result logged</span>':`<button class="btn sm pri" data-logres="${esc(bid)}">Log result</button>`):'',amIn&&b.date>=today()?`<button class="btn sm" data-bcal="${esc(bid)}" title="Add to my calendar">📅 Calendar</button>`:'',(isCapt||canManage(id))&&(live||canManage(id))?`<button class="btn sm" data-bedit="${esc(bid)}">Edit</button><button class="btn sm dan" data-bcancel="${esc(bid)}">Cancel</button>`:'',amIn&&!isCapt&&live?`<button class="btn sm" data-bleave="${esc(bid)}">Leave</button>`:'',canJoin?`<button class="btn sm pri" data-bjoin="${esc(bid)}">Join</button>`:''].join('');
     const eGrp=erg&&b.erg?ergGroupOf(id,b.erg):null;
     return erg?`<tr class="${amIn?'me':''}"><td class="num">${b.erg||i+1}${eGrp?`<div class="tag">${esc(eGrp.name)}</div>`:''}</td><td>${crewCell}</td><td class="hide-s">${esc(b.notes||'')}</td><td class="ra">${acts}</td></tr>`:
@@ -2531,7 +2539,7 @@ function resultCard(id,r,compact,inProfile){
     ${(mine||canAdmin())&&!compact?`<button class="btn sm" data-resedit="${esc(id)}">Edit</button>`:''}</div>
    <div class="res-main"><div>${(x=>`<span class="big">${x.v}</span> ${x.u}`)(fmtDist(kmOf(r)))}</div><div><span class="big">${fmtDur(r.timeSec,r.timeSec<1200&&r.timeSec%1!==0)}</span> time</div></div>
    ${extra?`<div class="res-x">${extra}</div>`:''}${r.notes&&!compact?`<div class="res-n">${esc(r.notes)}</div>`:''}
-   ${compact?'':`<div class="res-f"><button class="like ${iLiked(r)?'on':''}" ${mine||!canMember()?'disabled':''} data-like="${esc(id)}" title="${esc(lc?'Liked by '+likeNames(r):(mine?'Your result':'Like this result'))}">${iLiked(r)?'♥':'♡'} ${lc||''}</button>${lc?`<span class="tag">${esc(likeNames(r))}</span>`:''}</div>`}</div>`;
+   ${compact?'':`<div class="res-f"><button class="like ${iLiked(r)?'on':''}" ${mine||!canMember()?'disabled':''} data-like="${esc(id)}" title="${esc(lc?'Liked by '+likeNames(r):(mine?'Your result':'Like this result'))}">${iLiked(r)?'♥':'♡'} ${lc||''}</button>${lc?`<span class="tag">${esc(likeNames(r))}</span>`:''}<span class="res-cn">${resultNotesHtml(id,r)}</span></div>`}</div>`;
 }
 
 function viewResults(){
@@ -3996,6 +4004,126 @@ function loadHelp(){if(S._helpLoading)return;S._helpLoading=1;
 function parseHelp(t){t=t.replace(/<!--[\s\S]*?-->/g,'');const out=[];let cur=null;
   t.split('\n').forEach(l=>{const m=l.match(/^## (.+)$/);if(m){const [id,title,aud,page]=m[1].split('|').map(x=>x.trim());cur={id,title,aud:aud||'all',page:page||'',body:[]};out.push(cur)}else if(cur)cur.body.push(l)});
   out.forEach(a=>a.text=a.body.join('\n').trim());return out}
+/* ---------- Weekly workouts (by program) + coach feedback (crews / results) ----------
+   weeklyWorkouts/{programId}_{Monday}: posted by admins or that program's coaches, read by all members; messaged to the
+   program on posting (server weeklyWorkoutNotify). coachNotes/{id}: {kind crew|result|member, memberIds[] (who it's about),
+   bookingId?, resultId?, sessionId?, date, boatId?, programId?, text, links[], clips[{url,name,size,type}], by, byName, at}
+   – readable only by the people in memberIds + coaches + admins (rules); members load theirs with an array-contains query. */
+const isCoachMe=()=>{const m=S.members[myMemberId()];return !!(m&&(m.roles||[]).includes('coach'))};
+const canCoachNotes=()=>canAdmin()||isCoachMe();
+const coachProgIds=()=>Object.keys(S.programs).filter(pid=>canSessionTypes(pid)).sort((a,b)=>(S.programs[a].name||'').localeCompare(S.programs[b].name||''));
+const myProgIds=()=>{const m=S.members[myMemberId()];const n=(m&&m.programs)||[];return Object.keys(S.programs).filter(pid=>n.includes(S.programs[pid].name))};
+const wwId=(pid,wk)=>pid+'_'+wk;
+const wwFind=(pid,wk)=>Object.entries(S.wworkouts||{}).find(([,w])=>w.programId===pid&&w.week===wk);
+const wwOf=(pid,wk)=>{const f=wwFind(pid,wk);return f?f[1]:null};
+const linkLines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*\|\s*(https?:\/\/\S+)$/);return m?{label:m[1]||'',url:m[2]}:/^https?:\/\//.test(x)?{label:'',url:x}:null}).filter(Boolean).slice(0,8);
+const linksText=ls=>(ls||[]).map(l=>l.label?`${l.label} | ${l.url}`:l.url).join('\n');
+function videoEmbed(u){let m;
+  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)))return `<div class="vwrap"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="Video" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  if((m=u.match(/vimeo\.com\/(?:video\/)?(\d+)/)))return `<div class="vwrap"><iframe src="https://player.vimeo.com/video/${m[1]}" title="Video" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  return '';}
+function linksHtml(ls){return (ls||[]).map(l=>{const e=videoEmbed(l.url);return e?e+(l.label?`<div class="tag">${esc(l.label)}</div>`:''):`<a class="btn sm" href="${esc(l.url)}" target="_blank" rel="noopener">🔗 ${esc(l.label||(l.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]))}</a>`}).join(' ')}
+function clipsHtml(cs){return (cs||[]).map(c=>`<div class="vwrap clip"><video controls playsinline preload="metadata" src="${esc(c.url)}"></video></div>`).join('')}
+
+/* weekly workouts */
+function wwCard(id,w,opts={}){const p=S.programs[w.programId]||{};const ed=canSessionTypes(w.programId);
+  return `<div class="ww" style="--pc:${esc(p.color||'#2a5d9c')}"><div class="ww-h"><span class="ww-p">${esc(p.name||'Program')}</span><span class="tag">Week of ${esc(fmtDate(w.week))}</span>${ed&&!opts.noEdit?`<span style="margin-left:auto"><button class="btn sm" data-wwedit="${esc(id)}">Edit</button></span>`:''}</div>
+    ${w.title?`<h4 class="ww-t">${esc(w.title)}</h4>`:''}${w.body?`<div class="ww-b md">${mdLite(w.body)}</div>`:''}${(w.links||[]).length?`<div class="ww-l">${linksHtml(w.links)}</div>`:''}
+    <div class="tag" style="margin-top:6px">Posted by ${esc(w.byName||'a coach')}${w.updatedAt&&w.updatedAt!==w.at?' · updated '+fmtDate(String(w.updatedAt).slice(0,10)):''}</div></div>`}
+function workoutForm(id,pidPick,wkPick){const cur=id?(S.wworkouts||{})[id]:null;const progs=coachProgIds();if(!progs.length&&!cur)return toast('Only coaches of a program and admins can post workouts');
+  const wk=cur?cur.week:(wkPick||weekStartOf(today()));const pid=cur?cur.programId:(pidPick&&progs.includes(pidPick)?pidPick:progs[0]);
+  openModal(`<h3>${cur?'Edit':'Post'} this week’s workout</h3><form id="mform"><div class="fg">
+    ${fld('Program',cur?`<input value="${esc((S.programs[pid]||{}).name||'')}" disabled><input type="hidden" name="programId" value="${esc(pid)}">`:`<select name="programId">${progs.map(p=>`<option value="${esc(p)}" ${p===pid?'selected':''}>${esc(S.programs[p].name)}</option>`).join('')}</select>`)}
+    ${fld('Week starting',cur?`<input value="${esc(fmtDate(wk))}" disabled><input type="hidden" name="week" value="${esc(wk)}">`:`<input type="date" name="week" value="${esc(wk)}" required>`,'','Any day picks that Monday–Sunday week.')}
+    ${fld('Title',`<input name="title" maxlength="80" value="${esc(cur?cur.title||'':'')}" placeholder="e.g. Base building – long steady pieces">`,'full')}
+    ${fld('The workout',`<textarea name="body" rows="9" maxlength="5000" placeholder="Mon – 3 × 20′ UT2 @ r18–20&#10;Wed – 8 × 500m / 2′ rest…">${esc(cur?cur.body||'':'')}</textarea>`,'full','**bold**, *italic* and lines starting with “- ” for lists.')}
+    ${fld('Links & videos',`<textarea name="links" rows="3" placeholder="Technique video | https://youtu.be/…">${esc(cur?linksText(cur.links):'')}</textarea>`,'full','One per line, optionally “Label | link”. YouTube and Vimeo play right on the page.')}
+    ${cur&&cur.notifiedAt?'':`<label class="tog full"><input type="checkbox" name="notify" value="1" checked> Email / Slack the members of this program when I save</label>`}
+  </div>${formFoot(cur?'Save':'Post workout')}${cur?`<button type="button" class="btn dan" id="wwDel" style="margin-top:8px">Delete</button>`:''}</form>`,()=>{
+    wireForm({validate:fd=>!fd.title&&!fd.body?'Add a title or the workout':null,msg:cur?'Workout saved':'Workout posted',save:async fd=>{
+      const w=weekStartOf(fd.week||wk),p=fd.programId,found=cur?null:wwFind(p,w),docId=cur?id:(found?found[0]:wwId(p,w)),prev=found&&found[1];
+      if(!cur&&prev&&!confirm(`${S.programs[p].name} already has a workout for the week of ${fmtDate(w)}. Replace it?`))throw {code:'cancel',message:'Not saved'};
+      const me=myMemberId();const d={programId:p,week:w,title:(fd.title||'').trim(),body:(fd.body||'').trim(),links:linkLines(fd.links),by:S.me,byName:me?mName(me):'',updatedAt:nowIso()};
+      if(!cur){d.at=nowIso();d.notify=!!(fd._c.notify||[]).length}else if(!cur.notifiedAt&&(fd._c.notify||[]).length)d.notify=true;
+      return S.db.doc('weeklyWorkouts/'+docId).set(d,{merge:true})}});
+    const del=$('#wwDel');if(del)del.onclick=async()=>{if(!confirm('Delete this workout?'))return;if(await guarded(()=>S.db.doc('weeklyWorkouts/'+id).delete(),'Workout deleted'))closeModal()};
+  })}
+function viewWorkouts(){const mine=myProgIds(),coach=coachProgIds();const all=Object.keys(S.programs).filter(pid=>Object.values(S.wworkouts||{}).some(w=>w.programId===pid)||coach.includes(pid)||mine.includes(pid));
+  if(S.wwProg&&!all.includes(S.wwProg))S.wwProg=null;const sel=S.wwProg||(mine[0]&&all.includes(mine[0])?mine[0]:'all');
+  const ws=weekStartOf(today());const list=Object.entries(S.wworkouts||{}).filter(([,w])=>sel==='all'||w.programId===sel).sort((a,b)=>b[1].week.localeCompare(a[1].week)||(S.programs[a[1].programId]||{name:''}).name.localeCompare((S.programs[b[1].programId]||{name:''}).name));
+  const grp=(t,xs)=>xs.length?`<h3 class="reg-sh">${t}</h3><div class="ww-list">${xs.map(([id,w])=>wwCard(id,w)).join('')}</div>`:'';
+  const now=list.filter(([,w])=>w.week===ws),next=list.filter(([,w])=>w.week>ws).reverse(),past=list.filter(([,w])=>w.week<ws);
+  return `<div class="page-h"><div><h2>Weekly workouts</h2><p>What each program is working on this week${coach.length?' – post yours for the programs you coach':''}.</p></div>${coach.length?`<button class="btn pri" id="wwNew">+ Post a workout</button>`:''}</div>
+   <div class="chips" style="margin:0 0 14px"><button class="chip ${sel==='all'?'on':''}" data-wwp="all">All programs</button>${all.map(pid=>`<button class="chip ${sel===pid?'on':''}" data-wwp="${esc(pid)}">${esc(S.programs[pid].name)}</button>`).join('')}</div>
+   ${list.length?grp('This week',now)+grp('Coming up',next)+grp('Earlier',past):`<div class="empty">No workouts posted yet${coach.length?' – tap “+ Post a workout”.':'.'}</div>`}`}
+const onClick=(sel,fn)=>{const e=$(sel);if(e)e.onclick=fn};
+function bindWorkouts(){onClick('#wwNew',()=>workoutForm(null,S.wwProg&&S.wwProg!=='all'?S.wwProg:null));document.querySelectorAll('[data-wwp]').forEach(b=>b.onclick=()=>{S.wwProg=b.dataset.wwp;render()})}
+function homeWorkoutsHtml(){const ws=weekStartOf(today());const mine=myProgIds(),coach=coachProgIds();
+  const cards=[...new Set([...mine,...coach])].map(pid=>wwFind(pid,ws)).filter(Boolean);
+  const missing=coach.filter(pid=>!wwOf(pid,ws));
+  if(!cards.length&&!missing.length)return '';
+  return `<div class="sec"><h4><span>This week’s workout</span><a class="lnk" href="#workouts">All weeks ›</a></h4>${cards.map(([id,w])=>wwCard(id,w)).join('')}
+    ${missing.length?`<div class="callout" style="margin-top:8px">No workout posted yet this week for ${missing.map(pid=>`<button class="lnk" data-wwpost="${esc(pid)}" type="button">${esc(S.programs[pid].name)}</button>`).join(', ')}.</div>`:''}</div>`}
+
+/* coach feedback */
+function noteCtx(n){if(n.kind==='crew'){const s=S.sessions[n.sessionId]||{},bt=S.boats[n.boatId];return `${esc(s.title||'Session')} · ${esc(fmtDate(n.date))}${bt?' · '+esc(bt.name):''}`}
+  if(n.kind==='result'){const r=(S.results||{})[n.resultId];return r?`Result · ${esc(fmtDate(r.date))} · ${esc(r.workout||(r.type==='erg'?'Erg':'On water'))} · ${fmtDist(kmOf(r)).v} ${fmtDist(kmOf(r)).u}`:'Result'}
+  return 'Personal feedback'}
+function noteCard(id,n){const mineN=n.by===S.me;const about=(n.memberIds||[]).map(m=>`<span class="lnk" data-member="${esc(m)}">${esc(mName(m))}</span>`).join(', ');
+  return `<div class="cnote" id="cn-${esc(id)}"><div class="cn-h">${n.byMember?avatar(n.byMember,30):''}<div style="flex:1;min-width:0"><b>${esc(n.byName||'Coach')}</b> <span class="tag">· ${esc(fmtDate(String(n.at||'').slice(0,10)))}</span><div class="tag">${noteCtx(n)}</div></div>
+    ${mineN||canAdmin()?`<button class="btn sm" data-cnedit="${esc(id)}">Edit</button>`:''}</div>
+    <div class="tag cn-about">🔒 For ${about||'—'} and coaches</div>${n.text?`<div class="md cn-t">${mdLite(n.text)}</div>`:''}${clipsHtml(n.clips)}${(n.links||[]).length?`<div class="ww-l">${linksHtml(n.links)}</div>`:''}</div>`}
+const notesFor=f=>Object.entries(S.cnotes||{}).filter(([,n])=>f(n)).sort((a,b)=>String(b[1].at||'').localeCompare(String(a[1].at||'')));
+const MAX_CLIP=100*1024*1024;
+function coachNoteForm(ctx,id){const cur=id?(S.cnotes||{})[id]:null;if(cur)ctx={kind:cur.kind,bookingId:cur.bookingId,resultId:cur.resultId,sessionId:cur.sessionId,date:cur.date,boatId:cur.boatId,programId:cur.programId,people:cur.memberIds};
+  const people=[...new Set(ctx.people||[])].filter(Boolean);const files=[];const keep=cur?[...(cur.clips||[])]:[];
+  const ctxLine=noteCtx({...ctx,memberIds:people});
+  openModal(`<h3>${cur?'Edit feedback':'Coach feedback'}</h3><p class="muted" style="margin-top:-6px">${ctxLine}</p><form id="mform"><div class="fg">
+    ${ctx.kind==='member'&&!cur?fld('For',`<select name="who">${Object.entries(S.members).filter(([,m])=>m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName)).map(([mid,m])=>`<option value="${esc(mid)}">${esc(m.displayName)}</option>`).join('')}</select>`,'full'):
+      fld(people.length>1?'Who it’s for':'For',people.map(m=>`<label class="tog"><input type="checkbox" name="who" value="${esc(m)}" ${!cur||(cur.memberIds||[]).includes(m)?'checked':''}> ${esc(mName(m))}</label>`).join(''),'full',people.length>1?'Untick people to make it individual feedback.':'')}
+    ${fld('Feedback',`<textarea name="text" rows="6" maxlength="5000" placeholder="What went well, what to work on…">${esc(cur?cur.text||'':'')}</textarea>`,'full')}
+    ${fld('Video links',`<textarea name="links" rows="2" placeholder="https://youtu.be/…  (or Google Drive / Vimeo link)">${esc(cur?linksText(cur.links):'')}</textarea>`,'full','Best for long videos: upload to YouTube as “Unlisted” or to Google Drive, then paste the link.')}
+    <div class="fld full"><label>Short clips <span class="tag">· up to 3, 100 MB each</span></label><div id="clipList"></div><label class="btn sm"><input type="file" id="clipIn" accept="video/*" multiple hidden>🎥 Add a clip</label><div class="hint" id="clipHint">Straight from your phone’s camera roll. Only the people above and coaches can see it.</div></div>
+    ${cur?'':`<label class="tog full"><input type="checkbox" name="notify" value="1" checked> Let them know by email / Slack</label>`}
+  </div>${formFoot(cur?'Save':'Send feedback')}${cur?`<button type="button" class="btn dan" id="cnDel" style="margin-top:8px">Delete</button>`:''}</form>`,()=>{
+    const draw=()=>{$('#clipList').innerHTML=[...keep.map((c,i)=>`<div class="clipi">🎥 ${esc(c.name||'clip')} <button type="button" class="lnk" data-kx="${i}">remove</button></div>`),...files.map((f,i)=>`<div class="clipi">🎥 ${esc(f.name)} <span class="tag">${(f.size/1048576).toFixed(1)} MB</span> <button type="button" class="lnk" data-fx="${i}">remove</button></div>`)].join('');
+      $('#clipList').querySelectorAll('[data-kx]').forEach(b=>b.onclick=()=>{keep.splice(+b.dataset.kx,1);draw()});$('#clipList').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{files.splice(+b.dataset.fx,1);draw()})};
+    draw();$('#clipIn').onchange=e=>{let big=0,extra=0;for(const f of e.target.files){if(!/^video\//.test(f.type)){continue}if(f.size>MAX_CLIP){big++;continue}if(keep.length+files.length>=3){extra++;continue}files.push(f)}e.target.value='';draw();
+      if(big)toast(`${big===1?'That clip is':big+' clips are'} over 100 MB – upload to YouTube (Unlisted) or Google Drive and paste the link instead.`);else if(extra)toast('Up to 3 clips – remove one to add another.')};
+    wireForm({validate:fd=>{const who=fd._c.who?fd._c.who:(fd.who?[fd.who]:[]);if(!who.length)return 'Choose who this is for';if(!(fd.text||'').trim()&&!linkLines(fd.links).length&&!files.length&&!keep.length)return 'Write some feedback or add a video';return null},
+      msg:cur?'Feedback saved':'Feedback sent',save:async fd=>{const who=fd._c.who&&ctx.kind!=='member'?fd._c.who:[fd.who].filter(Boolean);
+        const clips=[...keep];if(files.length){const a=await assetsNs();if(!a)throw {message:'Video uploads aren’t available for your account – paste a link instead.'};
+          for(let i=0;i<files.length;i++){$('#mSave').textContent=`Uploading clip ${i+1} of ${files.length}…`;const f=files[i];const u=await a.upload(f,{folder:'clips',name:f.name,type:f.type});clips.push({url:u.url||u.id,name:f.name,size:f.size,type:f.type})}}
+        const me=myMemberId();const d={kind:ctx.kind==='member'?'member':ctx.kind,memberIds:who,text:(fd.text||'').trim(),links:linkLines(fd.links),clips,updatedAt:nowIso()};
+        if(!cur)Object.assign(d,{bookingId:ctx.bookingId||null,resultId:ctx.resultId||null,sessionId:ctx.sessionId||null,date:ctx.date||today(),boatId:ctx.boatId||null,programId:ctx.programId||null,by:S.me,byMember:me||null,byName:me?mName(me):'Coach',at:nowIso(),notify:!!(fd._c.notify||[]).length});
+        return cur?S.db.doc('coachNotes/'+id).update(d):S.db.collection('coachNotes').add(d)}});
+    const del=$('#cnDel');if(del)del.onclick=async()=>{if(!confirm('Delete this feedback?'))return;if(await guarded(()=>S.db.doc('coachNotes/'+id).delete(),'Feedback deleted'))closeModal()};
+  })}
+function notesModal(title,list){openModal(`<h3>${esc(title)}</h3>${list.map(([id,n])=>noteCard(id,n)).join('')||'<div class="empty">No feedback yet.</div>'}<div class="mfoot"><button class="btn" type="button" id="mCancel">Close</button></div>`,()=>{$('#mCancel').onclick=closeModal})}
+function bookingNotesHtml(bid,b,sid,d){const n=notesFor(x=>x.bookingId===bid).length;const can=canCoachNotes()&&d<=today()&&bMembers(b).length;
+  return n||can?`<div class="cn-row">${n?`<button class="lnk" type="button" data-cnb="${esc(bid)}">💬 ${n} coach note${n===1?'':'s'}</button>`:''}${can?` <button class="btn sm" type="button" data-cnnewb="${esc(bid)}">💬 Feedback</button>`:''}</div>`:''}
+function resultNotesHtml(id,r){const n=notesFor(x=>x.resultId===id).length;const can=canCoachNotes()&&r.by!==S.me;
+  return n||can?`${n?`<button class="lnk" type="button" data-cnr="${esc(id)}">💬 ${n} coach note${n===1?'':'s'}</button>`:''}${can?` <button class="btn sm" type="button" data-cnnewr="${esc(id)}">💬 Feedback</button>`:''}`:''}
+function viewCoachFb(){const coach=canCoachNotes(),me=myMemberId();
+  const q=(S.cnQ||'').trim().toLowerCase();
+  const list=notesFor(n=>coach||(n.memberIds||[]).includes(me)).filter(([,n])=>!q||(n.memberIds||[]).some(m=>mName(m).toLowerCase().includes(q))||(n.byName||'').toLowerCase().includes(q));
+  return `<div class="page-h"><div><h2>Coach feedback</h2><p>${coach?'Feedback and videos for crews and rowers. Each note is only visible to the people it’s for, coaches and admins.':'Feedback and videos your coaches have shared with you. Only you (and your crew, for crew feedback) and coaches can see these.'}</p></div>${coach?`<button class="btn pri" id="cnNew">+ Feedback for a rower</button>`:''}</div>
+   ${coach?`<input class="srch" id="cnQ" placeholder="Search by rower or coach" value="${esc(S.cnQ||'')}" style="max-width:320px;margin-bottom:12px">`:''}
+   ${list.length?list.slice(0,100).map(([id,n])=>noteCard(id,n)).join(''):`<div class="empty">${coach?'No feedback yet. Add it from a session sheet (💬 Feedback on a boat), a result, or “+ Feedback for a rower”.':'No feedback yet – it will show up here when a coach shares some.'}</div>`}`}
+function bindCoachFb(){onClick('#cnNew',()=>coachNoteForm({kind:'member'}));const qi=$('#cnQ');if(qi)qi.oninput=()=>{S.cnQ=qi.value;const p=qi.selectionStart;render();const n=$('#cnQ');if(n){n.focus();n.setSelectionRange(p,p)}};
+  const h=location.hash.match(/^#coachfb-(.+)$/);if(h){const el=document.getElementById('cn-'+h[1]);if(el){el.classList.add('hl');el.scrollIntoView({block:'center'})}}}
+function homeNotesHtml(){const me=myMemberId();if(!me)return '';const since=addDays(today(),-14);const xs=notesFor(n=>(n.memberIds||[]).includes(me)&&String(n.at||'').slice(0,10)>=since);
+  return xs.length?`<a class="callout" href="#coachfb" style="display:block;margin-bottom:14px">💬 <b>${xs.length} new coach note${xs.length===1?'':'s'}</b> for you – latest from ${esc(xs[0][1].byName||'a coach')} ›</a>`:''}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cnb],[data-cnnewb],[data-cnr],[data-cnnewr],[data-cnedit],[data-wwedit],[data-wwpost]');if(!t)return;
+  const ds=t.dataset;
+  if(ds.cnb)notesModal('Coach feedback · '+noteCtx({kind:'crew',...(S.bookings[ds.cnb]||{})}).replace(/<[^>]+>/g,''),notesFor(n=>n.bookingId===ds.cnb));
+  else if(ds.cnnewb){const b=S.bookings[ds.cnnewb];if(b)coachNoteForm({kind:'crew',bookingId:ds.cnnewb,sessionId:b.sessionId,date:b.date,boatId:b.boatId||null,programId:(S.sessions[b.sessionId]||{}).programId||null,people:bMembers(b)})}
+  else if(ds.cnr)notesModal('Coach feedback on this result',notesFor(n=>n.resultId===ds.cnr));
+  else if(ds.cnnewr){const r=(S.results||{})[ds.cnnewr];if(r)coachNoteForm({kind:'result',resultId:ds.cnnewr,sessionId:r.sessionId||null,date:r.date,programId:Object.keys(S.programs).find(p=>S.programs[p].name===r.program)||null,people:[r.memberId]})}
+  else if(ds.cnedit)coachNoteForm(null,ds.cnedit);
+  else if(ds.wwedit)workoutForm(ds.wwedit);
+  else if(ds.wwpost)workoutForm(null,ds.wwpost);
+});
 /* ---------- Coach schedule (admin switch: appSettings/features.coachSchedule) ----------
    coachSlots/{sid_YYYYMMDD} {sessionId,date,programId,coach memberId|null,by,at,updatedAt} – who coaches each session (members read
    it so the session page shows the coach). coachAvail/{memberId} {dates{"sid_YYYYMMDD":"yes"|"no"}, away[{from,to,note}]} and
@@ -4356,7 +4484,7 @@ function viewHome(){
   const tile=(v,l,d)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${d?`<div class="dl">${d}</div>`:''}</div>`;
   return head+admin+
   (cxl.length?`<div class="callout bad" style="margin-bottom:14px"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'')+
-  `<div class="stats">
+  homeNotesHtml()+homeWorkoutsHtml()+`<div class="stats">
     ${tile(`${fmtKm(wk.km)}<small> km</small>`,'Rowed this week',deltaTxt(wk.km,pwk.km,'km')+(pwk.km||wk.km?' <span class="tag">vs same point last week</span>':''))}
     ${tile(`${wk.n}`,`Session${wk.n===1?'':'s'} logged this week`,att?`<span class="tag">${att} checked in by a coach</span>`:'')}
     ${tile(`${fmtKm(mo.km)}<small> km</small>`,'This month',deltaTxt(mo.km,pmo.km,'km')+(pmo.km||mo.km?' <span class="tag">vs last month</span>':''))}

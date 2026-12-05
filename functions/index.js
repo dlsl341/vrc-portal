@@ -14,7 +14,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail } from './mail.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { slotNumber, sessionTypeOf, eventTitle, eventDescription, calTargets } from './calsync.js';
 import { scheduleIssues, needsReminder, weekStart as csWeekStart, addDays as csAddDays } from './coachsched.js';
@@ -461,6 +461,41 @@ export const calSyncOpenErg = onDocumentWritten({ document: 'openErg/{id}', regi
   const ev = { uid: `oe-${event.params.id}@vrc-rowing-portal`, title: eventTitle({ openErg: true }), date: x.date, start: x.start, end: x.end, link,
     details: [x.erg ? `Erg: ${x.erg}` : '', x.notes ? `Notes: ${x.notes}` : '', `Open erg bookings: ${link}`].filter(Boolean).join('\n') };
   await calMail(ev, x.memberId, after ? 'REQUEST' : 'CANCEL', seqOf(event), `calo_${event.id}`, after ? (before ? 'Your open erg booking changed.' : '') : 'This open erg booking was cancelled.');
+});
+
+// ---------------------------------------------------------------------------------------------
+// This week's workout → message the program's members (once, when posted with "notify"). Opt-out: memberPrefs.workoutMsgs=false.
+export const weeklyWorkoutNotify = onDocumentWritten({ document: 'weeklyWorkouts/{id}', region: REGION }, async (event) => {
+  const w = event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  if (!w || !w.notify || w.notifiedAt) return;
+  const prog = await db.doc('programs/' + w.programId).get(); const program = prog.exists ? prog.data().name : '';
+  if (!program) return;
+  const ms = await db.collection('members').where('programs', 'array-contains', program).get();
+  let n = 0;
+  for (const d of ms.docs) {
+    const m = d.data(); if (m.status === 'inactive') continue;
+    if ((await prefsForMember(d.id)).workoutMsgs === false) continue;
+    const to = await emailForMember(d.id); if (!to) continue;
+    await sendOnce(`ww_${event.params.id}_${d.id}`, to, weeklyWorkoutEmail({ firstName: String(m.displayName || '').split(' ')[0], program,
+      week: w.week, title: w.title, body: w.body, coach: w.byName, link: `${SITE}/#workouts` }));
+    n++;
+  }
+  await event.data.after.ref.update({ notifiedAt: new Date().toISOString(), notifiedCount: n });
+});
+// New coach feedback → message the people it's about (not the coach who wrote it).
+export const coachNoteNotify = onDocumentCreated({ document: 'coachNotes/{id}', region: REGION }, async (event) => {
+  const n = event.data && event.data.data(); if (!n || n.notify === false) return;
+  let context = '';
+  if (n.kind === 'crew' && n.sessionId) {
+    const s = await db.doc('sessions/' + n.sessionId).get(); const b = n.boatId ? await db.doc('boats/' + n.boatId).get() : null;
+    context = [s.exists ? s.data().title : 'your session', n.date, b && b.exists ? b.data().name : ''].filter(Boolean).join(' · ');
+  } else if (n.kind === 'result') context = 'your result' + (n.date ? ' on ' + n.date : '');
+  for (const mid of n.memberIds || []) {
+    if (mid === n.byMember) continue;
+    const to = await emailForMember(mid); if (!to) continue;
+    await sendOnce(`cn_${event.params.id}_${mid}`, to, coachNoteEmail({ firstName: String(await memberName(mid)).split(' ')[0], coach: n.byName,
+      context, text: n.text, videos: (n.clips || []).length + (n.links || []).length, link: `${SITE}/#coachfb-${event.params.id}` }));
+  }
 });
 
 // ---------------------------------------------------------------------------------------------
