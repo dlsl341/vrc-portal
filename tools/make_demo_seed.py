@@ -118,6 +118,10 @@ for mid, dn, fn, ln, prog in members:
 # a recent result of the demo member with likes, so the Home "♥ likes on your …" note shows
 put('results/demo-liked', {'memberId': MEMBER, 'by': 'demo-member', 'date': '@D-1', 'type': 'erg', 'program': members[2][4], 'workout': '2k test', 'km': 2.0, 'timeSec': 476,
     'spm': 30, 'notes': 'New PB!', 'likes': {'demo-admin': '@T-1', 'demo-coach': '@T-0'}})
+put('results/demo-liked-a', {'memberId': ADMIN, 'by': 'demo-admin', 'date': '@D-2', 'type': 'water', 'program': members[0][4], 'workout': '12k on the water', 'km': 12.0, 'timeSec': 3540,
+    'spm': 20, 'notes': '', 'likes': {'demo-member': '@T-1', 'demo-coach': '@T-1'}})
+put('results/demo-liked-c', {'memberId': COACH, 'by': 'demo-coach', 'date': '@D-1', 'type': 'erg', 'program': members[1][4], 'workout': '6k steady', 'km': 6.0, 'timeSec': 1500,
+    'spm': 22, 'notes': '', 'likes': {'demo-member': '@T-0'}})
 put('challenges/demo-hawaii', {'title': 'Erg to Hawaii', 'emoji': '🌺', 'kind': 'team', 'metric': 'km', 'goal': 4330, 'types': 'erg', 'includeCross': False, 'programs': [], 'start': '@D-28', 'end': '@D+28',
     'optIn': False, 'participants': {}, 'description': 'Together we row from Vancouver across the Pacific to Honolulu. Every erg metre you log moves the club closer.',
     'milestones': 'Jericho Beach | 0\nVictoria | 105\nCape Flattery – open ocean | 215\nHalfway across the Pacific | 2165\nKauaʻi in sight | 4130\nHonolulu, Hawaii | 4330', 'by': 'demo-coach', 'at': '@T-28'})
