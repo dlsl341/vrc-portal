@@ -15,10 +15,12 @@ const val=v=>{if(typeof v!=='string')return v;let m;
 const walk=o=>Array.isArray(o)?o.map(walk):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[fix(k),walk(v)])):val(o);
 function fresh(){const s={};for(const [k,v] of Object.entries(seed))s[fix(k)]=walk(v);return s}
 let store=null;
-try{const d=localStorage.getItem(DAY);if(d&&(Date.now()-+d)<2*864e5)store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(!store){store=fresh();try{localStorage.setItem(DAY,String(Date.now()))}catch(e){}}
+// a new seed.js (new demo data after an update) replaces the stored copy straight away – no ↺ Reset needed
+const VER='vrcDemoSeed',sv=(t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)})(JSON.stringify(seed));
+try{const d=localStorage.getItem(DAY);if(d&&(Date.now()-+d)<2*864e5&&localStorage.getItem(VER)===sv)store=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!store){store=fresh();try{localStorage.setItem(DAY,String(Date.now()));localStorage.setItem(VER,sv);localStorage.removeItem(KEY)}catch(e){}}
 let saveT=null;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}},300)};
-window.__demoReset=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(DAY)}catch(e){}location.reload()};
+window.__demoReset=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(DAY);localStorage.removeItem(VER)}catch(e){}location.reload()};
 const listeners=new Set();let seq=0;
 const segs=(base,parts)=>[...(base&&base.path?base.path.split('/'):[]),...parts.flatMap(p=>String(p).split('/'))];
 const mkRef=path=>{const p=path.split('/');return p.length%2===0?{type:'doc',path,id:p[p.length-1]}:{type:'col',path,id:p[p.length-1]}};

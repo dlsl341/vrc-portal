@@ -255,7 +255,7 @@ language, and keep the "propose → preview link → merge" workflow.
 - **Demo portal** (`…web.app/?demo`, help guide "demo"): an inline `<head>` script sees `?demo`, sets `window.__DEMO` and
   `document.write`s an **import map** that points the 4 gstatic Firebase URLs at `public/demo/firebase-*.js` – the same app
   then runs on an in-browser database (`demo/firebase-firestore.js`, kept in localStorage `vrcDemoStore`, reseeded after 2
-  days or with ↺ Reset `window.__demoReset`) seeded from `public/demo/seed.js`. Seed = **made-up people only**, built by
+  days, when seed.js changes (hash in `vrcDemoSeed`) or with ↺ Reset `window.__demoReset`) seeded from `public/demo/seed.js`. Seed = **made-up people only**, built by
   `python3 tools/make_demo_seed.py` from `tools/demo-base.json` (programs, sessions, fleet). Dates are tokens resolved at
   load (`@D-3`, `@T-3`, `@W-1:5` week/weekday, `@K…` in ids, `@SEASON/@SID/@SS/@SE`) so the demo always looks current.
   Sign-in = demo admin / coach / member (`localStorage vrcDemoRole`, purple bar in `vaBar()`); no server functions run
