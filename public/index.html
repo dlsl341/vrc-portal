@@ -305,7 +305,7 @@ footer{color:#cfcfd0;font-size:12px;padding:26px 20px 30px;text-align:center;bac
 .reasons{display:flex;flex-wrap:wrap;gap:8px}.rsn{position:relative}.rsn input{position:absolute;opacity:0}.rsn span{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer;background:#fff}
 .rsn input:checked+span{border-color:var(--red);background:#fdeeee;color:var(--red-d);font-weight:700}.rsn input:focus-visible+span{outline:2px solid var(--red)}
 .home-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:6px 0 16px}.home-h h2{font-size:30px}.home-h p{margin:4px 0 0}
-.home-alerts{display:grid;gap:8px;margin-bottom:14px}.home-alerts .callout{margin:0}
+.home-alerts{display:grid;gap:8px;margin-bottom:14px}.home-alerts .callout,.home-alerts a.callout.adm-go{margin:0}.home-h+.home-alerts{margin-bottom:-6px}
 .stat .dl{font-size:12px;margin-top:6px}.dl .dup{color:#1d6b3a;font-weight:700}.dl .ddn{color:var(--red-d);font-weight:700}
 [hidden]{display:none!important}
 .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:900px){.home-grid{grid-template-columns:1fr}}
@@ -4147,7 +4147,7 @@ function viewCoachFb(){const coach=canCoachNotes(),me=myMemberId();
 function bindCoachFb(){onClick('#cnNew',()=>coachNoteForm({kind:'member'}));const qi=$('#cnQ');if(qi)qi.oninput=()=>{S.cnQ=qi.value;const p=qi.selectionStart;render();const n=$('#cnQ');if(n){n.focus();n.setSelectionRange(p,p)}};
   const h=location.hash.match(/^#coachfb-(.+)$/);if(h){const el=document.getElementById('cn-'+h[1]);if(el){el.classList.add('hl');el.scrollIntoView({block:'center'})}}}
 function homeNotesHtml(){const me=myMemberId();if(!me)return '';const since=addDays(today(),-14);const xs=notesFor(n=>(n.memberIds||[]).includes(me)&&String(n.at||'').slice(0,10)>=since);
-  return xs.length?`<a class="callout" href="#coachfb" style="display:block;margin-bottom:14px">💬 <b>${xs.length} new coach note${xs.length===1?'':'s'}</b> for you – latest from ${esc(xs[0][1].byName||'a coach')} ›</a>`:''}
+  return xs.length?`<a class="callout" href="#coachfb" style="display:block">💬 <b>${xs.length} new coach note${xs.length===1?'':'s'}</b> for you – latest from ${esc(xs[0][1].byName||'a coach')} ›</a>`:''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-cnb],[data-cnnewb],[data-cnr],[data-cnnewr],[data-cnedit],[data-wwedit],[data-wwpost]');if(!t)return;
   const ds=t.dataset;
   if(ds.cnb)notesModal('Coach feedback · '+noteCtx({kind:'crew',...(S.bookings[ds.cnb]||{})}).replace(/<[^>]+>/g,''),notesFor(n=>n.bookingId===ds.cnb));
@@ -4513,9 +4513,11 @@ function viewHome(){
   const first=(m.firstName||(m.displayName||'').split(' ')[0]||'').trim();
   const head=`<div class="home-h"><div><h2>${hi}${first?', '+esc(first):''}</h2><p class="muted">${esc(pd(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))}</p></div>
     <div class="actions" style="margin:0"><a class="btn pri" href="#programs">Book a session</a><a class="btn" href="#openerg">Open erg</a>${me&&canMember()?'<button class="btn" id="homeLog">+ Log a result</button>':''}<a class="btn" href="#help" title="Short guides to the portal">? Help</a></div></div>`;
+  const urgentAdm=canAdmin()?(()=>{const us=new Set(Object.values(S.issues).filter(i=>i.status!=='resolved'&&i.severity==='unsafe').map(i=>i.boatId)).size;
+    return us?`<a class="callout adm-go bad" href="#issues" style="display:block">⚠ <b>${us} boat${us===1?'':'s'} reported unsafe</b> – not to be rowed until checked ›</a>`:''})():'';
   const admin=canAdmin()?(()=>{const pc=pendingClaims().length,oi=Object.values(S.issues).filter(i=>i.status!=='resolved').length,odt=overdueTeams().length;
-    return pc||oi||odt?`<div class="home-alerts">${pc?`<a class="callout adm-go" href="#admin"><b>${pc} profile request${pc===1?'':'s'}</b> waiting for approval ›</a>`:''}${oi?`<a class="callout adm-go" href="#issues" style="border-left-color:var(--warn)"><b>${oi} open issue${oi===1?'':'s'}</b> on the fleet ›</a>`:''}${odt?`<a class="callout adm-go" href="#maintenance" style="border-left-color:#b8232a"><b>${odt} maintenance team${odt===1?'':'s'}</b> overdue ›</a>`:''}</div>`:''})():'';
-  if(!me)return head+admin+`<div class="banner"><h3>Your dashboard</h3>Link your member profile to see your training, results and bookings here.${canAdmin()?' As an admin you can still use every page from the menu.':''}</div>`;
+    return pc||oi||odt?`<div class="home-alerts" data-adm>${pc?`<a class="callout adm-go" href="#admin"><b>${pc} profile request${pc===1?'':'s'}</b> waiting for approval ›</a>`:''}${oi?`<a class="callout adm-go" href="#issues" style="border-left-color:var(--warn)"><b>${oi} open issue${oi===1?'':'s'}</b> on the fleet ›</a>`:''}${odt?`<a class="callout adm-go" href="#maintenance" style="border-left-color:#b8232a"><b>${odt} maintenance team${odt===1?'':'s'}</b> overdue ›</a>`:''}</div>`:''})():'';
+  if(!me)return head+(urgentAdm?`<div class="home-alerts">${urgentAdm}</div>`:'')+admin+`<div class="banner"><h3>Your dashboard</h3>Link your member profile to see your training, results and bookings here.${canAdmin()?' As an admin you can still use every page from the menu.':''}</div>`;
   const R=myRowResults(me),ws=weekStartOf(t),we=addDays(ws,6),pws=addDays(ws,-7),pwe=addDays(ws,-1);
   const ms=t.slice(0,8)+'01',dom=+t.slice(8),pm=(()=>{const x=pd(ms);x.setMonth(x.getMonth()-1);return x})(),pms=`${pm.getFullYear()}-${pad(pm.getMonth()+1)}-01`,pme=addDays(pms,Math.min(dom,new Date(pm.getFullYear(),pm.getMonth()+1,0).getDate())-1);
   const wk=sumKm(R,ws,we),pwk=sumKm(R,pws,addDays(pws,(pd(t).getDay()+6)%7)),mo=sumKm(R,ms,t),pmo=sumKm(R,pms,pme);
@@ -4529,14 +4531,15 @@ function viewHome(){
   const thisWeek=Object.entries(S.results).filter(([,r])=>r.memberId===me&&r.date>=ws&&r.date<=t).sort((a,b)=>b[1].date.localeCompare(a[1].date));
   const up=homeUpcoming(me),cxl=up.filter(x=>x.cancelled);
   const tile=(v,l,d)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${d?`<div class="dl">${d}</div>`:''}</div>`;
-  return head+admin+
-  (cxl.length?`<div class="callout bad" style="margin-bottom:14px"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'')+
-  homeNotesHtml()+homeLikesHtml()+`<div class="stats">
+  const urgent=urgentAdm+(cxl.length?`<div class="callout bad"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'');
+  const notes=homeNotesHtml()+homeLikesHtml();
+  return head+(urgent?`<div class="home-alerts">${urgent}</div>`:'')+`<div class="stats">
     ${tile(`${fmtKm(wk.km)}<small> km</small>`,'Rowed this week',deltaTxt(wk.km,pwk.km,'km')+(pwk.km||wk.km?' <span class="tag">vs same point last week</span>':''))}
     ${tile(`${wk.n}`,`Session${wk.n===1?'':'s'} logged this week`,att?`<span class="tag">${att} checked in by a coach</span>`:'')}
     ${tile(`${fmtKm(mo.km)}<small> km</small>`,'This month',deltaTxt(mo.km,pmo.km,'km')+(pmo.km||mo.km?' <span class="tag">vs last month</span>':''))}
     ${tile(fmtDur(mo.sec),'Time on the water & erg · this month','')}
   </div>
+  ${admin||notes?`<div class="home-alerts">${admin.replace(/^<div class="home-alerts" data-adm>|<\/div>$/g,'')}${notes}</div>`:''}
   <div class="home-grid">
    <div class="sec"><h4><span>This week · rowing km by day</span><a class="lnk" href="#results">All results ›</a></h4>
      ${wk.km?columnChart(days,{h:170}):`<div class="empty">Nothing logged yet this week. ${canMember()?'Log a result after your next session – or connect Concept2 on My profile.':''}</div>`}
