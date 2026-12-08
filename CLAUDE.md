@@ -27,7 +27,9 @@ language, and keep the "propose → preview link → merge" workflow.
   to approve/decline, club admins roster, shortcuts. The Members page links there when requests wait.
 
 - **Results page** (`#results`): members log erg/on-water results (km + time primary; split /500m and
-  ~watts computed), filter by program/type/period, a top-km board, and ♥ likes. "Log result" also
+  ~watts computed), filter by program/type/period, a top-km board, and ♥ likes (Home note “♥ N likes on your <workout>” via `homeLikesHtml`/`newLikes` – likes from others newer than
+  `memberPrefs/{uid}.likesSeen` (≤14 days); "Got it" or opening the only liked result (`#results-<id>`, shown on top as `.res-focus`)
+  sets likesSeen; no messages sent). "Log result" also
   appears on your own booking once a session has started. Rules: own results only; others may only
   add/remove their own key in `likes`. **Cross-training** (`machine` bike/skierg/multierg/…, see `isCross`) is
   listed but excluded from km/time totals, member-card km, the top-km board and leaderboards.

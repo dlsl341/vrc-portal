@@ -423,6 +423,8 @@ tr.inact td{opacity:.55}
 .mb .calmini:hover{opacity:1}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
+.lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
+.res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
 .chips.scroll{overflow-x:auto;max-width:100%;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.chips.scroll::-webkit-scrollbar{display:none}.chips.scroll .chip{white-space:nowrap;flex:none}
 .ww-b,.cn-t{overflow-wrap:anywhere}.ww-b p,.cn-t p{margin:0 0 8px}.ww-b ul,.cn-t ul{margin:0 0 8px;padding-left:20px}.ww-b li,.cn-t li{margin:2px 0}
@@ -684,6 +686,7 @@ function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&
   if(m){S.view='programs';S.sess={id:m[1],date:m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6)}}
   else if(cm){S.sess=null;S.view='challenges';S.chOpen=cm[1]}
   else if(/^coachfb-.+$/.test(h)){S.sess=null;S.view='coachfb'}
+  else if(/^results-.+$/.test(h)){S.sess=null;S.view='results'}
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
   else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
@@ -2542,6 +2545,15 @@ function totals(list){return list.reduce((t,[,r])=>isCross(r)?{...t,xkm:t.xkm+km
 const likeCount=r=>Object.keys(r.likes||{}).length;
 const iLiked=r=>!!S.me&&!!(r.likes||{})[S.me];
 function likeNames(r){return Object.keys(r.likes||{}).map(u=>name(u)).join(', ')}
+/* new likes on my results since I last looked (memberPrefs.likesSeen; at most 14 days back) → Home note */
+function newLikes(){const me=myMemberId();if(!me||!S.me||S.va)return [];const floor=addDays(today(),-14);const seen=prefsOf(me).likesSeen||'';
+  return Object.entries(S.results||{}).filter(([,r])=>r.memberId===me).map(([id,r])=>{const xs=Object.entries(r.likes||{}).filter(([u,t])=>u!==S.me&&String(t).slice(0,10)>=floor&&String(t)>seen).sort((a,b)=>String(b[1]).localeCompare(String(a[1])));return [id,r,xs]}).filter(x=>x[2].length).sort((a,b)=>String(b[2][0][1]).localeCompare(String(a[2][0][1])))}
+function markLikesSeen(){const me=myMemberId();if(!me||!S.me||S.va)return;S.db.doc('memberPrefs/'+S.me).set({likesSeen:nowIso()},{merge:true}).catch(()=>{})}
+const resTitle=r=>r.workout||(isCross(r)?(MACHINE_NAMES[r.machine]||'cross-training')+' workout':r.type==='erg'?'erg session':'on-water session');
+function homeLikesHtml(){const xs=newLikes();if(!xs.length)return '';
+  const line=([id,r,l])=>{const nm=l.map(([u])=>name(u)),who=nm.length<=2?nm.join(' and '):`${nm.slice(0,2).join(', ')} and ${nm.length-2} other${nm.length===3?'':'s'}`;
+    return `<a href="#results-${esc(id)}" class="lk-l"><span style="color:var(--red)">♥</span> <b>${l.length} like${l.length===1?'':'s'}</b> on your ${esc(resTitle(r))} (${esc(fmtDate(r.date).replace(/, \d{4}$/,''))}) from ${esc(who)} ›</a>`};
+  return `<div class="callout lk-call">${xs.slice(0,3).map(line).join('')}${xs.length>3?`<div class="tag">+ likes on ${xs.length-3} more result${xs.length===4?'':'s'}</div>`:''}<button class="btn sm" id="likesSeen">Got it</button></div>`}
 
 function resultCard(id,r,compact,inProfile){
   const bike=r.machine==='bike',sp=split500(r),w=r.watts||(r.type==='erg'&&!isCross(r)?estWatts(r):null),mine=!!S.me&&r.by===S.me;
@@ -2574,11 +2586,12 @@ function viewResults(){
     <select class="f" id="rType">${[['all','Everything'],['erg','Rowing erg'],['water','On water'],['cross','Bike & Ski (cross-training)']].map(([k,l])=>`<option value="${k}" ${S.rType===k?'selected':''}>${l}</option>`).join('')}</select>
     <select class="f" id="rPeriod">${PERIODS.map(([k,l])=>`<option value="${k}" ${S.rPeriod===k?'selected':''}>${l}</option>`).join('')}</select>
   </div>
+  ${(fid=>{const r=fid&&S.results[fid];return r?`<div class="res-focus"><div class="tag" style="margin-bottom:6px">${r.memberId===me?'Your result':'Result'} · <a class="lnk" href="#results">show all results</a></div>${resultCard(fid,r)}</div>`:''})((location.hash.match(/^#results-(.+)$/)||[])[1])}
   <div class="sgrid res-grid"><div>${list.length?list.slice(0,60).map(([id,r])=>resultCard(id,r)).join(''):`<div class="banner">No results yet${S.rPeriod!=='all'?' for this period':''}.${canLog?' Be the first – tap “Log a result”.':''}</div>`}</div>
    <aside class="sec"><h4><span>Top kilometres · ${esc((PERIODS.find(p=>p[0]===S.rPeriod)||[])[1]||'')}</span></h4>${top.length?top.map(([mid,t],i)=>`<div class="lb"><span class="lb-n">${i+1}</span>${avatar(mid,26)}<span class="lnk" data-member="${esc(mid)}" style="flex:1">${esc(mName(mid))}</span><span><b>${fmtKm(t.km)}</b> km<div class="tag">${fmtDur(t.sec)}</div></span></div>`).join(''):'<div class="empty">Nothing logged yet.</div>'}</aside></div>`;
 }
 function bindResults(){
-  const m=$('#main');
+  const m=$('#main');{const fm=location.hash.match(/^#results-(.+)$/),r=fm&&S.results[fm[1]];const nl=r&&r.memberId===myMemberId()?newLikes():[];if(nl.length===1&&nl[0][0]===fm[1])markLikesSeen()}
   m.querySelectorAll('[data-member]').forEach(el=>el.onclick=()=>openMember(el.dataset.member));
   m.querySelectorAll('[data-rwho]').forEach(el=>el.onclick=()=>{S.rWho=el.dataset.rwho;render()});
   [['#rProg','rProg'],['#rType','rType'],['#rPeriod','rPeriod']].forEach(([s,k])=>{const x=$(s);if(x)x.onchange=()=>{S[k]=x.value;render()}});
@@ -4518,7 +4531,7 @@ function viewHome(){
   const tile=(v,l,d)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${d?`<div class="dl">${d}</div>`:''}</div>`;
   return head+admin+
   (cxl.length?`<div class="callout bad" style="margin-bottom:14px"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'')+
-  homeNotesHtml()+`<div class="stats">
+  homeNotesHtml()+homeLikesHtml()+`<div class="stats">
     ${tile(`${fmtKm(wk.km)}<small> km</small>`,'Rowed this week',deltaTxt(wk.km,pwk.km,'km')+(pwk.km||wk.km?' <span class="tag">vs same point last week</span>':''))}
     ${tile(`${wk.n}`,`Session${wk.n===1?'':'s'} logged this week`,att?`<span class="tag">${att} checked in by a coach</span>`:'')}
     ${tile(`${fmtKm(mo.km)}<small> km</small>`,'This month',deltaTxt(mo.km,pmo.km,'km')+(pmo.km||mo.km?' <span class="tag">vs last month</span>':''))}
@@ -4538,7 +4551,7 @@ function viewHome(){
      :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`+homeWorkoutsHtml();
 }
 function bindHome(){
-  const m=$('#main');
+  const m=$('#main');onClick('#likesSeen',markLikesSeen);
   m.querySelectorAll('[data-htrend]').forEach(el=>el.onclick=()=>{S.homeTrend=el.dataset.htrend;render()});
   {const b=$('#homeLog');if(b)b.onclick=()=>resultForm(null)}
   bindResultButtons(m);
