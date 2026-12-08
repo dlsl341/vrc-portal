@@ -31,8 +31,9 @@ The portal is where you book sessions, boats and ergs, log your results and keep
 Home is your personal dashboard:
 - **Quick actions** to book, log a result or open your profile.
 - **Tiles** with your rowing kilometres this week (vs. the same point last week), sessions, this month vs. last month, and time on the water/erg.
+- **Notes** just under the tiles: new coach feedback, likes on your results and, for admins, open issues and overdue maintenance. Urgent things stay at the very top, above the tiles: a class of yours that was cancelled and, for admins, a boat reported unsafe.
 - **Charts** of this week by day and your weekly / monthly trend – hover or tap a bar for the number.
-- **Coming up**: your bookings (including when you're coxing), open erg slots, waitlists and maintenance crews you're on. A heads-up appears if one of your classes was cancelled.
+- **Coming up**: your bookings (including when you're coxing), open erg slots, waitlists and maintenance crews you're on.
 
 ## book | Booking a session | all | programs
 1. Go to **Programs ▾ Weekly schedule** and pick a session – use ‹ › to change weeks.
