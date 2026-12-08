@@ -119,6 +119,7 @@ Every club boat has a **maintenance team** for the season, plus teams for blades
 3. Pick erg or on-water, and the machine – **bike / ski erg** pieces are listed but don't count towards rowing totals or leaderboards.
 
 - Tap ♥ to like a teammate's result.
+- When teammates like one of your results, **Home** shows a note such as “♥ 3 likes on your 2k test (Dec 5) from …”. Tap it to see the result, or tap **Got it** to clear the note. Nothing is emailed.
 - **Concept2 Logbook:** on **My profile** tap **Connect Concept2** and approve. Your erg workouts then arrive automatically – nothing to type.
 
 ## leaderboard | Leaderboards | all | leaderboard

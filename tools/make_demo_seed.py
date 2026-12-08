@@ -115,6 +115,9 @@ for mid, dn, fn, ln, prog in members:
         d = random.randint(0, 70)
         put(f'results/demo{rk}', {'memberId': mid, 'by': UIDS.get(mid, 'demo-x'), 'date': f'@D-{d}', 'type': 'water' if water_ else 'erg', 'program': prog, 'workout': w, 'km': km,
             'timeSec': int(km * 2 * split * (1.25 if water_ else 1)), 'spm': random.choice([18, 20, 22, 24]), 'notes': '', 'likes': {}}); rk += 1
+# a recent result of the demo member with likes, so the Home "♥ likes on your …" note shows
+put('results/demo-liked', {'memberId': MEMBER, 'by': 'demo-member', 'date': '@D-1', 'type': 'erg', 'program': members[2][4], 'workout': '2k test', 'km': 2.0, 'timeSec': 476,
+    'spm': 30, 'notes': 'New PB!', 'likes': {'demo-admin': '@T-1', 'demo-coach': '@T-0'}})
 put('challenges/demo-hawaii', {'title': 'Erg to Hawaii', 'emoji': '🌺', 'kind': 'team', 'metric': 'km', 'goal': 4330, 'types': 'erg', 'includeCross': False, 'programs': [], 'start': '@D-28', 'end': '@D+28',
     'optIn': False, 'participants': {}, 'description': 'Together we row from Vancouver across the Pacific to Honolulu. Every erg metre you log moves the club closer.',
     'milestones': 'Jericho Beach | 0\nVictoria | 105\nCape Flattery – open ocean | 215\nHalfway across the Pacific | 2165\nKauaʻi in sight | 4130\nHonolulu, Hawaii | 4330', 'by': 'demo-coach', 'at': '@T-28'})
