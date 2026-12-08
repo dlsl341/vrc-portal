@@ -4539,7 +4539,6 @@ function viewHome(){
     ${tile(`${fmtKm(mo.km)}<small> km</small>`,'This month',deltaTxt(mo.km,pmo.km,'km')+(pmo.km||mo.km?' <span class="tag">vs last month</span>':''))}
     ${tile(fmtDur(mo.sec),'Time on the water & erg · this month','')}
   </div>
-  ${admin||notes?`<div class="home-alerts">${admin.replace(/^<div class="home-alerts" data-adm>|<\/div>$/g,'')}${notes}</div>`:''}
   <div class="home-grid">
    <div class="sec"><h4><span>This week · rowing km by day</span><a class="lnk" href="#results">All results ›</a></h4>
      ${wk.km?columnChart(days,{h:170}):`<div class="empty">Nothing logged yet this week. ${canMember()?'Log a result after your next session – or connect Concept2 on My profile.':''}</div>`}
@@ -4548,6 +4547,7 @@ function viewHome(){
      ${trend.some(x=>x.value)?columnChart(trend,{h:200}):'<div class="empty">Your trend appears once you’ve logged a few results.</div>'}
      ${trend.some(x=>x.value)?`<p class="tag" style="margin:6px 0 0">Average ${fmtKm(avg)} km per ${S.homeTrend==='month'?'month':'week'} over the previous 11 · this ${S.homeTrend==='month'?'month':'week'} so far ${fmtKm(trend[11].value)} km. Rowing only – bike/ski not included.</p>`:''}</div>
   </div>
+  ${admin||notes?`<div class="home-alerts">${admin.replace(/^<div class="home-alerts" data-adm>|<\/div>$/g,'')}${notes}</div>`:''}
   ${csHomeHtml()}<div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
    ${up.length?`<div class="up-list">${up.slice(0,8).map(x=>`<a class="up ${x.cancelled?'cx':''}" href="${x.href}" style="--pc:${esc(x.color||'#2a5d9c')}"><div class="up-d"><b>${pd(x.d).getDate()}</b><span>${esc(pd(x.d).toLocaleDateString(undefined,{weekday:'short'}))}</span></div>
       <div class="up-b"><div><b>${esc(x.title)}</b>${x.cancelled?` <span class="pill s-dnr">Cancelled</span>`:''}</div><div class="tag">${x.t?esc(fmtTime(x.t))+' · ':''}${esc(x.sub)}</div></div><span class="up-k">${x.kind==='erg'?'Erg':x.kind==='maint'?'Maintenance':'On water'}</span></a>`).join('')}${up.length>8?`<p class="tag">+ ${up.length-8} more</p>`:''}</div>`

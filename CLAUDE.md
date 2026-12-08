@@ -188,7 +188,7 @@ language, and keep the "propose → preview link → merge" workflow.
 
 - **Home dashboard** (`#home`, the default page; brand link + first nav/tab item): greeting + quick actions,
   **urgent** notes only above the tiles (cancelled-booking heads-up, admin `urgentAdm` = boats with an open unsafe issue),
-  everything else in one `.home-alerts` block under the tiles (admin alerts, coach notes, likes), tiles (rowing km this week vs same point last week, sessions,
+  everything else in one `.home-alerts` block under the charts, above the coach-schedule note and Coming up (admin alerts, coach notes, likes) – the stats are the hero, tiles (rowing km this week vs same point last week, sessions,
   month vs last month, time), "this week by day" + weekly/monthly 12-period trend (`columnChart`, single
   series SVG with hover tooltips; rowing only via `kmOf`/`isCross`), and Coming up (bookings incl. cox,
   open erg, maintenance crews). `[hidden]` is forced to display:none globally.
