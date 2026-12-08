@@ -44,8 +44,8 @@ put('weeklyWorkouts/demo-ww-intermediate-0', {'programId': 'intermediate', 'week
     'by': 'demo-coach', 'byName': members[1][1], 'at': '@T-3', 'updatedAt': '@T-3', 'notify': True, 'notifiedAt': '@T-3'})
 put('coachNotes/demo-cn1', {'kind': 'member', 'memberIds': [MEMBER], 'text': 'Great improvement on your 2k pacing – the middle 1000 was much more even. Next: hold r28 through the third 500.',
     'links': [], 'clips': [], 'date': '@D-2', 'by': 'demo-coach', 'byMember': COACH, 'byName': members[1][1], 'at': '@T-2', 'updatedAt': '@T-2'})
-put('coachNotes/demo-cn2', {'kind': 'member', 'memberIds': [MEMBER, members[5][0]], 'text': 'Crew feedback from Saturday: timing at the catch is getting sharper. Work on matching the release.',
-    'links': [], 'clips': [], 'date': '@D-4', 'by': 'demo-coach', 'byMember': COACH, 'byName': members[1][1], 'at': '@T-4', 'updatedAt': '@T-4'})
+put('coachNotes/demo-cn2', {'kind': 'crew', 'memberIds': [MEMBER, members[5][0]], 'sessionId': 'masters-sat-am', 'boatId': 'oar-ca', 'programId': 'masters', 'text': 'Timing at the catch is getting sharper. Work on matching the release.',
+    'links': [], 'clips': [], 'date': '@W-1:5', 'by': 'demo-coach', 'byMember': COACH, 'byName': members[1][1], 'at': '@T-4', 'updatedAt': '@T-4'})
 # coach schedule: this week and next – most Masters sessions covered, a few left open, one sub request
 COACH2 = members[3][0]
 msess = sorted([(k, v) for k, v in SESS.items() if v.get('programId') == 'masters' and v.get('active', True) is not False], key=lambda kv: (kv[1]['weekday'], kv[1].get('start', '')))
