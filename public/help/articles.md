@@ -82,7 +82,7 @@ Programs like **Novice, Intermediate and Masters** run for a season from **1 Oct
 
 ## ergs | Erg sessions, erg numbers and the waitlist | all | session
 Masters erg nights have two waves and 18 ergs, shared out by program:
-- **Masters: ergs 1–12**, **Intermediate: 13–17**, **Para: erg 18 only**.
+- **Masters: ergs 1–11**, **Intermediate: 12–17**, **Para: erg 18 only**.
 - You get the lowest free erg in your own block. At **noon on the day**, free ergs in the other blocks open to everyone (erg 18 always stays Para-only).
 - The session page lists every erg with who's on it and the booking policy.
 
@@ -263,7 +263,7 @@ Members can only book programs they're registered in. **Admin page → Program r
 - A member's **Level** defaults to the highest program on file and can be changed under Edit member; it's separate from their registrations. Who can book is recalculated every night (or **↻ Recalculate who can book now**).
 
 ## admin-programs | Programs, sessions and erg blocks | admin | manage
-**Programs ▾ Weekly schedule → Manage programs** to add or edit programs (colour, how many days ahead sign-ups open, boat required, PCOC) and their weekly sessions (day, time, type, capacity, who's eligible, coach). Use **Edit this date** to change one date's coach or capacity. Erg sessions have **erg blocks** (e.g. `Masters 1-12; Intermediate 13-17; Para 18 only`) and the time they open to everyone.
+**Programs ▾ Weekly schedule → Manage programs** to add or edit programs (colour, how many days ahead sign-ups open, boat required, PCOC) and their weekly sessions (day, time, type, capacity, who's eligible, coach). Use **Edit this date** to change one date's coach or capacity. Erg sessions have **erg blocks** (e.g. `Masters 1-11; Intermediate 12-17; Para 18 only`) and the time they open to everyone.
 
 ## admin-boat-photos | Boat photos | admin | fleet
 - On **Fleet ▾ Boats**, **📷 Boat photos** lists every make, model and size in the fleet. Use **📷 Add photo** on a row to give all those boats one shared photo, e.g. all Hudson eights. Add a credit line if the photo comes from the builder.
