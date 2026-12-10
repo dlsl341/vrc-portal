@@ -10,7 +10,7 @@ const line = [
 ];
 
 test('default erg blocks apply to masters erg sessions', () => {
-  assert.deepEqual(groups.map(g => [g.name, g.from, g.to, g.only]), [['Masters', 1, 12, false], ['Intermediate', 13, 17, false], ['Para', 18, 18, true]]);
+  assert.deepEqual(groups.map(g => [g.name, g.from, g.to, g.only]), [['Masters', 1, 11, false], ['Intermediate', 12, 17, false], ['Para', 18, 18, true]]);
   assert.equal(ergGroupsText('rec-sun'), '');
 });
 

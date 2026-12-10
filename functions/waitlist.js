@@ -1,7 +1,7 @@
 // Erg waitlist – pure helpers shared by the Cloud Function and its tests.
 // Mirrors the portal's erg blocks (index.html: ERG_GROUPS_DEFAULT / ergGroups / ergOpenTime).
 
-export const ERG_GROUPS_DEFAULT = 'Masters 1-12; Intermediate 13-17; Para 18 only';
+export const ERG_GROUPS_DEFAULT = 'Masters 1-11; Intermediate 12-17; Para 18 only';
 export const BC_OFFSET = '-07:00';   // BC is on permanent UTC-7
 
 export function ergGroupsText(sid, session = {}) {

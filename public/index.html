@@ -1726,9 +1726,9 @@ const capacity=(sid,d)=>occ(sid,d).capacity||(S.sessions[sid]||{}).capacity||0;
 const coachOf=(sid,d)=>{if(typeof csOn==='function'&&csOn()){const c=((S.cslots||{})[occKey(sid,d)]||{}).coach;if(c)return mName(c)}return occ(sid,d).coach||(S.sessions[sid]||{}).coach||''};
 const safetyOf=(sid,d)=>occ(sid,d).safety||(S.sessions[sid]||{}).safety||'';
 function sessBookings(sid,d){return Object.entries(S.bookings).filter(([,b])=>b.sessionId===sid&&b.date===d&&bMembers(b).length).sort((a,b)=>(a[1].erg||0)-(b[1].erg||0)||String(a[1].at).localeCompare(String(b[1].at)))}
-/* Erg groups: numbered ergs reserved per program (e.g. Masters 1-12, Intermediate 13-17, Para 18).
+/* Erg groups: numbered ergs reserved per program (e.g. Masters 1-11, Intermediate 12-17, Para 18).
    Reserved until ergOpenTime on the day (default 12:00), then any free erg can be taken. Admins can always override. */
-const ERG_GROUPS_DEFAULT='Masters 1-12; Intermediate 13-17; Para 18 only';  // 'only' = never opens to others
+const ERG_GROUPS_DEFAULT='Masters 1-11; Intermediate 12-17; Para 18 only';  // 'only' = never opens to others
 function ergGroupsText(sid){const s=S.sessions[sid]||{};if(s.ergGroups!=null)return s.ergGroups;return /^masters-.*-erg(-2)?$/.test(sid)?ERG_GROUPS_DEFAULT:''}
 function ergGroups(sid){return ergGroupsText(sid).split(/[;\n]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.+?)\s+(\d+)\s*(?:[-–]\s*(\d+))?(\s+only)?$/i);return m?{name:m[1].trim(),from:+m[2],to:+(m[3]||m[2]),only:!!m[4]}:null}).filter(Boolean)}
 const ergOpenTime=sid=>(S.sessions[sid]||{}).ergOpenTime||'12:00';
@@ -2217,7 +2217,7 @@ function sessionForm(sid){
     ${fld('Coach',`<input name="coach" value="${esc(s.coach||'')}">`)}
     ${fld('Safety boat',`<input name="safety" value="${esc(s.safety||'')}">`)}
     ${fld('Who can book',checks('eligible',progNames(),s.eligible&&s.eligible.length?s.eligible:[progOf(sid).name].filter(Boolean)),'full','Leave all unticked to allow only the session’s own program.')}
-    ${fld('Erg numbers reserved by program',`<input name="ergGroups" value="${esc(sid?ergGroupsText(sid):'')}" placeholder="e.g. Masters 1-12; Intermediate 13-17; Para 18">`,'full','Erg sessions only. Add “only” after a block to keep it for that program all day (e.g. Para 18 only). Leave empty for first come, first served.')}
+    ${fld('Erg numbers reserved by program',`<input name="ergGroups" value="${esc(sid?ergGroupsText(sid):'')}" placeholder="e.g. Masters 1-11; Intermediate 12-17; Para 18">`,'full','Erg sessions only. Add “only” after a block to keep it for that program all day (e.g. Para 18 only). Leave empty for first come, first served.')}
     ${fld('Reserved ergs open to all at',`<input name="ergOpenTime" type="time" value="${esc((sid&&S.sessions[sid].ergOpenTime)||'12:00')}">`,'','On the day of the session')}
     ${fld('Note shown to rowers',`<input name="notes" value="${esc(s.notes||'')}">`,'full')}
     ${fld('Season label',`<input name="season" value="${esc(s.season||'')}" placeholder="e.g. Summer">`)}
