@@ -36,6 +36,12 @@ export function availOf(avail, mid, sid, d) {
   return v === 'yes' || v === 'no' ? v : null;
 }
 
+// The coach typed on the session ("Coach" on Edit session) or on one date ("Edit this date") – a name, not a sign-up.
+// A session with one of these is covered even when nobody has signed up for it on the Coach schedule.
+export function namedCoach(sessions, occ, o) {
+  return String(((occ || {})[o.key] || {}).coach || ((sessions || {})[o.sid] || {}).coach || '').trim();
+}
+
 // Things admins should know about, for sessions starting between now and `days` ahead.
 //  nocoach – no coach and it starts within 48 h · clash – a coach on two overlapping sessions the same day
 //  away – the assigned coach marked themselves away / not available · sub – a sub request nobody took, < 24 h to go
@@ -45,7 +51,7 @@ export function scheduleIssues({ sessions, occ, slots, avail, subs, nowMs, days 
   const out = [], coachOf = o => ((slots || {})[o.key] || {}).coach || null;
   for (const o of list) {
     const c = coachOf(o), h = (startMs(o.date, o.start) - nowMs) / 3600e3;
-    if (!c && h <= 48) out.push({ kind: 'nocoach', key: o.key, sid: o.sid, date: o.date, programId: o.programId });
+    if (!c && !namedCoach(sessions, occ, o) && h <= 48) out.push({ kind: 'nocoach', key: o.key, sid: o.sid, date: o.date, programId: o.programId });
     if (c && availOf(avail, c, o.sid, o.date) === 'no') out.push({ kind: 'away', key: o.key, sid: o.sid, date: o.date, coach: c, programId: o.programId });
   }
   const byCoachDay = {};

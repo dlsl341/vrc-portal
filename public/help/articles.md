@@ -334,6 +334,7 @@ When an admin has turned it on, **Programs ▾ Coach schedule** shows every sess
 - **✓ Available / ✗ Away** – tell admins and other coaches which sessions you could do. **+ Away time** marks whole days (holidays, trips).
 - **Need a sub** – ask all coaches of the program, or one coach. You stay on the session until someone says **I'll take it**; the first yes gets it and you get a message.
 - **Step down** – take yourself off (the session shows "No coach yet").
+- A session whose regular coach is typed in on **Edit session** (or **Edit this date**) shows that name with *set on the session* and is never flagged as "No coach". Sign up with **I'll coach** if you want it to count as yours (reminders, subs, clash checks).
 
 Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder. Home shows what you're coaching, sub requests you could take, and anything that needs attention.
 

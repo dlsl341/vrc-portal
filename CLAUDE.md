@@ -288,7 +288,7 @@ language, and keep the "propose → preview link → merge" workflow.
 - **Coach schedule** (`#coaching`, Programs ▾ Coach schedule `[data-cs]`, shown when `appSettings/features.coachSchedule === true`
   (Admin page toggle `#csTog`) to admins + members with the coach role). Shared pure logic **`public/js/coachsched.js` = `functions/coachsched.js`**
   (must be identical – tests/coachsched.test.mjs checks; the app imports it as `CS`): `occurrences`, `availOf`, `scheduleIssues`
-  (nocoach ≤48 h, clash, away-but-assigned, open sub <24 h), `needsReminder`. Data: `coachSlots/{sid_YYYYMMDD}` {sessionId, date,
+  (nocoach ≤48 h – not when a coach name is typed on the session/occurrence, `namedCoach`, clash, away-but-assigned, open sub <24 h), `needsReminder`. Data: `coachSlots/{sid_YYYYMMDD}` {sessionId, date,
   programId, coach} (members read – `coachOf` shows the slot's coach when on; coaches may only add/remove themselves, admins any),
   `coachAvail/{memberId}` {dates{key: yes|no}, away[{from,to,note}]}, `subRequests` {slotId, sessionId, date, programId, from, to
   any|memberId, note, status open→accepted (by a coach of the program)→taken|stale, cancelled}. Server: `coachSubAsked` (messages the

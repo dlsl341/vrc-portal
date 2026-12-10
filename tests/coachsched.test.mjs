@@ -53,3 +53,13 @@ test('weekly reminder only for coaches who did nothing about next week', () => {
   const avail = { c2: { dates: { 'm-tue-erg_20261208': 'no' } }, c4: { away: [{ from: '2026-12-01', to: '2026-12-08' }] } };
   assert.deepEqual(needsReminder({ coaches, sessions: S, occ: {}, slots, avail, ws: '2026-12-07' }), ['c3']);   // c5 has no sessions
 });
+
+test('a coach typed on the session or the date counts – no "no coach" warning', () => {
+  const now = at('2026-12-09', '08:20');   // Wednesday morning, like the daily check
+  const sessions = { ...S, 'm-wed': { programId: 'masters', weekday: 2, type: 'erg', start: '18:00', end: '19:00', active: true, coach: 'Amandine' },
+    'm-thu': { programId: 'masters', weekday: 3, type: 'erg', start: '17:30', end: '18:15', active: true },
+    'n-thu': { programId: 'novice', weekday: 3, type: 'erg', start: '19:00', end: '20:00', active: true } };
+  const occ = { 'm-thu_20261210': { coach: 'Jorgen' } };
+  const iss = scheduleIssues({ sessions, occ, slots: {}, avail: {}, subs: {}, nowMs: now, days: 3 });
+  assert.deepEqual(iss.filter(i => i.kind === 'nocoach').map(i => i.key), ['n-thu_20261210']);
+});
