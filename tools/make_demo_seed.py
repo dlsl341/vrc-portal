@@ -76,6 +76,9 @@ for mid, dn, fn, ln, prog in members:
     key = UIDS.get(mid, mid)
     put('memberPrivate/' + key, {'email': f'{fn.lower()}.{ln.lower()}@example.com', 'phone': '604-555-0' + str(100 + members.index((mid, dn, fn, ln, prog))), 'weightKg': random.choice([58, 64, 70, 76, 82, 88])})
     put('memberPrefs/' + key, {'sides': [random.choice(['Port', 'Starboard', 'Both'])], 'experience': random.choice(['1–2 years', '3–5 years', '5+ years']), 'gender': random.choice(['W', 'M']), 'birthYear': random.randint(1962, 1998)})
+# two made-up members who use the privacy choices, so the demo shows them (🔒 for coaches/admins, hidden for members)
+S['memberPrefs/' + members[6][0]]['hideRank'] = True
+S['memberPrefs/' + members[7][0]]['hideResults'] = True
 for mid, uid in UIDS.items(): put('accounts/' + uid, {'memberId': mid, 'at': '@T-60'})
 
 def team_of(prog): return [m for m in members if m[4] == prog]

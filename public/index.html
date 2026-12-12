@@ -1314,6 +1314,12 @@ function memberStats(id){
 }
 function memberCrews(id){return Object.entries(S.crews).filter(([,c])=>(c.memberIds||[]).includes(id))}
 function prefsOf(id){return S.mprefs[mKey(id)]||{}}
+/* Privacy choices (My profile → Edit my details): hideRank = left off leaderboards / top-km board / challenge boards;
+   hideResults = results + km hidden from other members. Coaches, admins and the member themself still see everything. */
+const privSeeAll=()=>canAdmin()||isCoach();
+const rankHidden=mid=>!!mid&&mid!==myMemberId()&&!!(prefsOf(mid).hideRank||prefsOf(mid).hideResults)&&!privSeeAll();   // private results imply off the boards too
+const resHidden=mid=>!!mid&&mid!==myMemberId()&&!!prefsOf(mid).hideResults&&!privSeeAll();
+const privTag=mid=>(prefsOf(mid).hideRank||prefsOf(mid).hideResults)&&(mid===myMemberId()||privSeeAll())?` <span class="tag" title="${esc([prefsOf(mid).hideRank?'Not shown on leaderboards':'',prefsOf(mid).hideResults?'Results hidden from other members':''].filter(Boolean).join(' · '))} – coaches and admins still see it">🔒</span>`:'';
 function privOf(id){return S.mpriv[mKey(id)]||null}
 function dispName(first,last){first=(first||'').trim();last=(last||'').trim();return first+(last?' '+last[0].toUpperCase():'')}
 function tile(v,l,small){return `<div class="tile"><div class="v ${small?'sm':''}">${v}</div><div class="l">${l}</div></div>`}
@@ -1551,12 +1557,14 @@ function selfForm(id){
     ${fld('About me',`<input name="bio" value="${esc(pr.bio||'')}" placeholder="Optional, shown to members">`)}
     ${fld('Calendar',`<select name="calMode"><option value="sync" ${pr.calSync===true?'selected':''}>Send every booking to my calendar automatically</option><option value="ask" ${pr.calSync!==true&&pr.calPrompt!==false?'selected':''}>Ask me after each booking</option><option value="off" ${pr.calSync!==true&&pr.calPrompt===false?'selected':''}>Don’t ask – I’ll use 📅 Calendar on a booking</option></select>`,'full','“Automatically” emails a calendar invite from the club for each booking you’re in (Google, Apple and Outlook add it by themselves), updates it when the boat, crew or time changes and removes it if you leave or it’s cancelled. Uses the email below.')}
     ${fld('Weekly workouts',`<label class="tog" style="padding-top:4px"><input type="checkbox" name="workoutMsgs" value="1" ${pr.workoutMsgs!==false?'checked':''}> Send me my program’s weekly workout when a coach posts it</label>`,'full')}
+    ${fld('Privacy',`<label class="tog" style="padding-top:4px"><input type="checkbox" name="hideRank" value="1" ${pr.hideRank?'checked':''}> Keep me off leaderboards (Leaderboard, top kilometres, challenge boards)</label>
+      <label class="tog"><input type="checkbox" name="hideResults" value="1" ${pr.hideResults?'checked':''}> Keep my results private (other members don’t see my results or kilometres – this also keeps you off leaderboards)</label>`,'full','Coaches and admins still see everything. Your kilometres still count toward team challenge totals, without your name.')}
     <div class="full fsub">Private details · visible to you and admins only</div>
     ${contactFields(pv)}
   </div><p class="muted" style="font-size:12px;margin:10px 0 0">Your name, programs and PCOC status are managed by admins. Ask a coach if they need updating.</p>${formFoot('Save')}</form>`,()=>{wireAvatarField(id).then(x=>av=x);wireForm({msg:'Your details are saved',
     save:async fd=>{
       const ph=await savePhoto(av,pr.photo);
-      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:fd.calMode!=='off',calSync:fd.calMode==='sync',workoutMsgs:!!(fd._c.workoutMsgs||[]).length,photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
+      await S.db.doc('memberPrefs/'+S.me).set({...prefsOf(id),sides:fd._c.sides||[],experience:fd.experience,gender:fd.gender||null,birthYear:fd.birthYear?+fd.birthYear:null,bio:fd.bio.trim(),calPrompt:fd.calMode!=='off',calSync:fd.calMode==='sync',workoutMsgs:!!(fd._c.workoutMsgs||[]).length,hideRank:!!(fd._c.hideRank||[]).length,hideResults:!!(fd._c.hideResults||[]).length,photo:ph===undefined?(pr.photo||null):ph,updatedAt:nowIso()});
       await S.db.doc('memberPrivate/'+S.me).set({...(privOf(id)||{}),...privFrom(fd)});
     }})});
 }
@@ -2539,7 +2547,7 @@ const MACHINE_NAMES={rower:'RowErg',dynamic:'Dynamic RowErg',slides:'RowErg on s
 const isCross=r=>!!r.machine&&!ROW_MACHINES.includes(r.machine);
 function typeMatch(r,t){return !t||t==='all'?true:t==='cross'?isCross(r):t==='erg'?r.type==='erg'&&!isCross(r):r.type===t&&!isCross(r)}
 function resultsList(f={}){const from=f.period?periodStart(f.period):'0000';
-  return Object.entries(S.results).filter(([,r])=>r.date>=from&&r.date<=today()&&(!f.member||r.memberId===f.member)&&(!f.prog||f.prog==='all'||r.program===f.prog)&&typeMatch(r,f.type))
+  return Object.entries(S.results).filter(([,r])=>!resHidden(r.memberId)&&r.date>=from&&r.date<=today()&&(!f.member||r.memberId===f.member)&&(!f.prog||f.prog==='all'||r.program===f.prog)&&typeMatch(r,f.type))
    .sort((a,b)=>b[1].date.localeCompare(a[1].date)||String(b[1].at).localeCompare(String(a[1].at)))}
 function totals(list){return list.reduce((t,[,r])=>isCross(r)?{...t,xkm:t.xkm+kmOf(r),xsec:t.xsec+(+r.timeSec||0),xn:t.xn+1}:{...t,km:t.km+kmOf(r),sec:t.sec+(+r.timeSec||0),n:t.n+1},{km:0,sec:0,n:0,xkm:0,xsec:0,xn:0})}
 const likeCount=r=>Object.keys(r.likes||{}).length;
@@ -2572,7 +2580,7 @@ function viewResults(){
   const list=resultsList(f);
   const mineT=me?{w:totals(resultsList({member:me,period:'week'})),m:totals(resultsList({member:me,period:'month'})),y:totals(resultsList({member:me,period:'year'}))}:null;
   const board={};resultsList({prog:S.rProg,type:S.rType==='cross'?'all':S.rType,period:S.rPeriod}).filter(([,r])=>!isCross(r)).forEach(([,r])=>{const b=board[r.memberId]||(board[r.memberId]={km:0,sec:0,n:0});b.km+=kmOf(r);b.sec+=+r.timeSec||0;b.n++});
-  const top=Object.entries(board).sort((a,b)=>b[1].km-a[1].km).slice(0,10);
+  const top=Object.entries(board).filter(([mid])=>!rankHidden(mid)).sort((a,b)=>b[1].km-a[1].km).slice(0,10);
   const progs=[...new Set([...progNames(),...Object.values(S.results).map(r=>r.program).filter(Boolean)])];
   const canLog=canMember()&&(!!me||canAdmin());
   return `<div class="page-h"><div><h2>Results</h2><p>Log your erg and on-water training. Kilometres and time come first; add watts, calories and more if you have them. Cheer each other on with a ♥.</p></div>
@@ -2651,13 +2659,14 @@ function resultForm(id,pre={}){
   });
 }
 function memberResultsHtml(id){
+  if(resHidden(id))return `<div class="sec"><h4>Results</h4><div class="empty">🔒 ${esc(mName(id).split(' ')[0])} keeps their results private.</div></div>`;
   const all=resultsList({member:id});const self=!!S.me&&(S.members[id]||{}).linkedUser===S.me;
   if(!all.length)return self&&canMember()?`<div class="sec"><h4>Results</h4><div class="empty">No results logged yet.</div><button class="btn sm pri" data-reslog="1" style="margin-top:8px">+ Log a result</button></div>`:'';
   const m=totals(resultsList({member:id,period:'month'})),y=totals(resultsList({member:id,period:'year'})),t=totals(all);
   const byProg={};all.forEach(([,r])=>{const k=isCross(r)?'Cross-training · '+(MACHINE_NAMES[r.machine]||r.machine):(r.program||'Other')+' · '+(r.type==='erg'?'Erg':'On water');const b=byProg[k]||(byProg[k]={km:0,sec:0,n:0});b.km+=kmOf(r);b.sec+=+r.timeSec||0;b.n++});
   const best2k=all.filter(([,r])=>r.type==='erg'&&!isCross(r)&&Math.abs(kmOf(r)-2)<0.001&&r.timeSec).sort((a,b)=>a[1].timeSec-b[1].timeSec)[0];
   const open=S.resAll===id,shown=open?all:all.slice(0,5);
-  return `<div class="sec"><h4><span>Results</span>${self&&canMember()?`<button class="btn sm pri" data-reslog="1">+ Log a result</button>`:''}</h4>
+  return `<div class="sec"><h4><span>Results${privTag(id)}</span>${self&&canMember()?`<button class="btn sm pri" data-reslog="1">+ Log a result</button>`:''}</h4>
    <div class="tiles">${tile(fmtKm(m.km)+' km','This month')}${tile(fmtKm(y.km)+' km','This year')}${tile(fmtKm(t.km)+' km','All time')}${tile(fmtDur(t.sec),'Total time',true)}${t.xn?tile(fmtKm(t.xkm)+' km','Bike/ski cross-training'):''}</div>
    <p class="tag" style="margin:0 0 6px">Rowing only (RowErg and on water)${t.xn?'; BikeErg/SkiErg listed separately':''}.</p>
    <table class="t" style="margin:4px 0 10px"><thead><tr><th>Program</th><th>Sessions</th><th>Km</th><th>Time</th></tr></thead><tbody>${Object.entries(byProg).sort((a,b)=>b[1].km-a[1].km).map(([k,b])=>`<tr><td>${esc(k)}</td><td>${b.n}</td><td>${fmtKm(b.km)}</td><td>${fmtDur(b.sec)}</td></tr>`).join('')}</tbody></table>
@@ -2755,7 +2764,7 @@ function lbRows(progs,metric,period,type){const inP=name=>!progs||progs.includes
       if(metric==='best2k'){if(r.type==='erg'&&Math.abs(kmOf(r)-2)<0.001&&r.timeSec>0)add(r.memberId,r.timeSec,r.date);continue}
       if(type!=='all'&&r.type!==type)continue;add(r.memberId,metric==='km'?kmOf(r):+r.timeSec||0)}
   }
-  return Object.entries(rows).filter(([mid,r])=>S.members[mid]&&r.v>0).sort((a,b)=>metric==='best2k'?a[1].v-b[1].v:b[1].v-a[1].v);
+  return Object.entries(rows).filter(([mid,r])=>S.members[mid]&&r.v>0&&!rankHidden(mid)).sort((a,b)=>metric==='best2k'?a[1].v-b[1].v:b[1].v-a[1].v);
 }
 const lbVal=(metric,r)=>metric==='km'?`${fmtKm(r.v)} <small>km</small>`:metric==='time'?fmtDur(r.v):metric==='sessions'?`${r.v} <small>session${r.v===1?'':'s'}</small>`:fmtDur(r.v,true);
 const lbSub=(metric,r)=>metric==='best2k'?fmtDate(r.date):metric==='sessions'?(r.oe?`incl. ${r.oe} open erg`:''):`${r.n} result${r.n===1?'':'s'}`;
@@ -2776,6 +2785,7 @@ function viewLeaderboard(){
   return `<div class="page-h"><div><a href="#results" class="lnk">‹ Results</a><h2>Leaderboard</h2><p>Who’s putting in the work in each program. Kilometres and time come from logged results; sessions count every session you took part in (bookings, open erg and walk-ins – no-shows and cancelled sessions don’t count).</p></div>
     <div class="actions" style="margin:0">${canMember()&&me?`<button class="btn pri" id="lbLog">+ Log a result</button>`:''}</div></div>
   <p class="tag" style="margin:0 0 6px">Tap programs to combine them, or choose All programs.</p>
+  ${me&&(prefsOf(me).hideRank||prefsOf(me).hideResults)?`<p class="tag" style="margin:0 0 6px">🔒 You’ve chosen to stay off leaderboards – only you, coaches and admins see you here. <a class="lnk" href="#me">Change</a></p>`:''}
   <div class="chips lb-progs"><button class="chip ${all?'on':''}" data-lball="1">All programs</button>${progs.map(([,p])=>`<button class="chip ${!all&&sel.includes(p.name)?'on':''}" aria-pressed="${!all&&sel.includes(p.name)}" data-lbprog="${esc(p.name)}" style="--pc:${esc(p.color||'#888')}"><span class="dot" style="background:${esc(p.color||'#888')}"></span>${esc(p.name)}</button>`).join('')}</div>
   <div class="toolbar">
     <div class="chips">${LB_METRICS.map(([k,l])=>`<button class="chip ${S.lbMetric===k?'on':''}" data-lbmetric="${k}">${l}</button>`).join('')}</div>
@@ -3903,7 +3913,7 @@ function chResults(c,from,to){const progs=c.programs||[],joined=c.optIn?(c.parti
   return Object.entries(S.results||{}).filter(([,r])=>r.date>=(from||c.start)&&r.date<=(to||c.end)&&r.memberId&&(c.includeCross||!isCross(r))&&(c.types==='all'||!c.types||r.type===c.types)
     &&(!progs.length||progs.includes(r.program))&&(!joined||joined[r.memberId]))}
 const chSum=(c,rs)=>rs.reduce((a,[,r])=>a+chVal(c,r),0);
-function chBoard(c,rs){const m={};rs.forEach(([,r])=>{m[r.memberId]=(m[r.memberId]||0)+chVal(c,r)});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function chBoard(c,rs,all){const m={};rs.forEach(([,r])=>{m[r.memberId]=(m[r.memberId]||0)+chVal(c,r)});return Object.entries(m).filter(([mid])=>all||!rankHidden(mid)).sort((a,b)=>b[1]-a[1])}
 const chFmt=(c,v)=>c.metric==='km'?(v<10?v.toFixed(1):Math.round(v).toLocaleString())+' km':c.metric==='min'?(v<600?Math.round(v)+' min':(v/60).toFixed(1)+' h'):Math.round(v)+' piece'+(Math.round(v)===1?'':'s');
 function chState(c){const t=today();if((c.end||'')<t)return ['done','Finished'];if(c.start>t)return ['soon',`Starts ${fmtDate(c.start)}`];const d=Math.round((pd(c.end)-pd(t))/864e5);return ['live',d===0?'Last day!':d+' day'+(d===1?'':'s')+' left']}
 function chTrack(c,total){
@@ -3950,9 +3960,9 @@ function viewChallenge(id){
   const board=chBoard(c,brs),medal=['🥇','🥈','🥉'];
   const joined=!c.optIn||!!(c.participants||{})[me];
   const mine=me?chSum(c,all.filter(([,r])=>r.memberId===me)):0,goal=+c.goal||0;
-  const finishers=c.kind==='personal'&&goal?chBoard(c,all).filter(([,v])=>v>=goal).length:0;
+  const finishers=c.kind==='personal'&&goal?chBoard(c,all,true).filter(([,v])=>v>=goal).length:0;
   const standings=progs.map(p=>{const pr=all.filter(([,r])=>progOf(r)===p);return [p,chSum(c,pr),chBoard(c,pr)]}).sort((a,b)=>b[1]-a[1]);
-  const latest=[...all].sort((a,b)=>(b[1].date+(b[1].at||'')).localeCompare(a[1].date+(a[1].at||''))).slice(0,12);
+  const latest=[...all].filter(([,r])=>!resHidden(r.memberId)).sort((a,b)=>(b[1].date+(b[1].at||'')).localeCompare(a[1].date+(a[1].at||''))).slice(0,12);
   const tile=(v,l)=>`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   return `<div class="page-h"><div><a class="lnk" href="#challenges">‹ All challenges</a><h2>${esc(c.emoji||'🏆')} ${esc(c.title)}</h2>
       <p>${rangeTxt(c.start,c.end)} · ${CH_KIND[c.kind][0]} · <span class="pill ${st[0]==='live'?'s-available':st[0]==='soon'?'s-repair':'s-retired'}">${st[1]}</span>${(c.programs||[]).length?' · '+esc(c.programs.join(', ')):''}</p></div>

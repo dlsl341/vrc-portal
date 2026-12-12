@@ -121,6 +121,7 @@ Every club boat has a **maintenance team** for the season, plus teams for blades
 
 - Tap ♥ to like a teammate's result.
 - When teammates like one of your results, **Home** shows a note such as “♥ 3 likes on your 2k test (Dec 5) from …”. Tap it to see the result, or tap **Got it** to clear the note. Nothing is emailed.
+- **Privacy:** under **My profile → Edit my details → Privacy** you can tick *Keep me off leaderboards* (you're left off the Leaderboard, the top-kilometres list and challenge boards) and/or *Keep my results private* (other members don't see your results or kilometres, and you're off the boards too). Coaches and admins still see everything, and your kilometres still count toward team challenge totals without your name.
 - **Concept2 Logbook:** on **My profile** tap **Connect Concept2** and approve. Your erg workouts then arrive automatically – nothing to type.
 
 ## leaderboard | Leaderboards | all | leaderboard
