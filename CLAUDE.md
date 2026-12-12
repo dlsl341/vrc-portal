@@ -256,6 +256,9 @@ language, and keep the "propose → preview link → merge" workflow.
   else's booking (`needsReason`) requires a reason → `editedBy/editedByName/editNote/editedAt` (shown via `editedLine`);
   cancel first writes `cancelNote/cancelledBy/cancelledByName/cancelledAt` then deletes. Trigger `emailOnBookingEdit`
   messages the crew (minus the editor) via `bookingChangedEmail`. Cancel-class / check-in stay for any coach.
+  Managers bypass the sign-up window (`canBook` uses `canManage`) and keep "Book a boat" even when already in a boat. **Coach boat edits**:
+  any coach (`isCoach`) gets "Rig & notes" (`coachBoatForm`: currentRig among `rigs`, notes) + "Change status" in the boat drawer; rules let
+  coaches update only currentRig/notes/status/statusNote/updatedAt, never retire or touch retired boats.
 - **Demo portal** (`…web.app/?demo`, help guide "demo"): an inline `<head>` script sees `?demo`, sets `window.__DEMO` and
   `document.write`s an **import map** that points the 4 gstatic Firebase URLs at `public/demo/firebase-*.js` – the same app
   then runs on an in-browser database (`demo/firebase-firestore.js`, kept in localStorage `vrcDemoStore`, reseeded after 2

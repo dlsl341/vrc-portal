@@ -1107,7 +1107,8 @@ function renderDrawer(){
       <div class="actions">
         ${canMember()&&b.status!=='retired'?`<button class="btn" id="dReport">Report damage</button><button class="btn" id="dLog">Log maintenance</button>`:''}
         ${canAdmin()?`<button class="btn" id="dEdit">Edit</button>
-          ${b.status==='retired'?`<button class="btn" id="dRestore">Return to fleet</button>`:`<button class="btn" id="dStatus">Change status</button><button class="btn dan" id="dRetire">Retire</button>`}`:''}
+          ${b.status==='retired'?`<button class="btn" id="dRestore">Return to fleet</button>`:`<button class="btn" id="dStatus">Change status</button><button class="btn dan" id="dRetire">Retire</button>`}`
+          :isCoach()&&b.status!=='retired'?`<button class="btn" id="dCoachEdit">Rig & notes</button><button class="btn" id="dStatus">Change status</button>`:''}
       </div>
     </div>
     <div class="sec"><h4>Issues ${oi.length?`· ${oi.length} open`:''}</h4>
@@ -1131,7 +1132,7 @@ function renderDrawer(){
   on('#dReport',()=>issueForm(id));on('#dLog',()=>maintForm(id));on('#dEdit',()=>boatForm(id));
   on('#dPh',()=>setBoatPhoto(id));on('#dPhRm',()=>guarded(async()=>{await S.db.doc('boats/'+id).update({photo:null,photoCredit:'',updatedAt:nowIso()});await logEvent(id,'edit','Removed boat photo')},'Photo removed'));
   on('#dPhM',()=>modelPhotoForm(bmKey(b.manufacturer,b.model,b.seats),{make:b.manufacturer,model:b.model||'',seats:b.seats}));
-  on('#dStatus',()=>statusForm(id));on('#dRetire',()=>retireForm(id));
+  on('#dStatus',()=>statusForm(id));on('#dCoachEdit',()=>coachBoatForm(id));on('#dRetire',()=>retireForm(id));
   on('#dRestore',async()=>{await guarded(async()=>{await S.db.doc('boats/'+id).update({status:'available',retiredAt:null,retiredReason:'',updatedAt:nowIso()});await logEvent(id,'status','Returned to fleet (Available)')},'Returned to fleet')});
   d.querySelectorAll('[data-resolve]').forEach(el=>el.onclick=()=>resolveForm(el.dataset.resolve));
   d.querySelectorAll('[data-addphoto]').forEach(el=>el.onclick=()=>addPhotosToIssue(el.dataset.addphoto));
@@ -1238,6 +1239,18 @@ function boatForm(id){
   });
 }
 
+/* Coaches (members with the coach role) may change a boat's current rig, notes and status – not its name, rigging options,
+   weights or retirement (firestore.rules limits the fields). */
+function coachBoatForm(id){
+  const b=S.boats[id];
+  openModal(`<h3>Rig & notes · ${esc(b.name)}</h3><form id="mform"><div class="fg">
+    ${fld('Current rig',`<select name="currentRig">${(b.rigs||[b.currentRig]).map(r=>`<option value="${esc(r)}" ${r===b.currentRig?'selected':''}>${esc(rigLabel(r))}</option>`).join('')}</select>`,'full','How the boat is rigged right now. Ask an admin to add a new rigging option.')}
+    ${fld('Notes',`<textarea name="notes">${esc(b.notes||'')}</textarea>`,'full','Shown on the boat to everyone.')}
+  </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Boat updated',
+    save:async fd=>{const ch=[];if(fd.currentRig!==b.currentRig)ch.push(`re-rigged ${b.currentRig} → ${fd.currentRig}`);if(fd.notes.trim()!==(b.notes||''))ch.push('notes updated');
+      await S.db.doc('boats/'+id).update({currentRig:fd.currentRig,notes:fd.notes.trim(),updatedAt:nowIso()});
+      if(ch.length)await logEvent(id,'edit','Edited by a coach: '+ch.join('; '))}}));
+}
 function statusForm(id){
   const b=S.boats[id];
   openModal(`<h3>Change status · ${esc(b.name)}</h3><form id="mform"><div class="fg">
@@ -1909,7 +1922,7 @@ function viewSession(){
     <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p></div>
     <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
     ${o.note||s.notes?`<div class="tag" style="margin-top:6px">${esc(o.note||s.notes)}</div>`:''}
-    <div class="actions">${canBook&&!mine?(erg?`<button class="btn pri" id="ergMe">${canManage(id)&&!me?'Reserve':'Sign me up'}</button>`:`<button class="btn pri" id="bookNew">Book a boat</button>`):''}${canManage(id)&&erg&&me&&canBook&&!mine?`<button class="btn" id="ergOther">Add someone else</button>`:''}${canCheckIn()&&d>=today()?(o.cancelled?`<button class="btn" id="unCancel">Reinstate class</button>`:`<button class="btn dan" id="cancelCls">Cancel class</button>`):''}${canCheckIn()&&!o.cancelled&&d<=today()&&!S.checkin?`<button class="btn pri" id="ciOpen">✓ Check in athletes</button>`:''}${canAdmin()?`<button class="btn" id="occEdit">Edit this date</button><button class="btn" id="sessEdit">Edit session</button>`:''}</div>
+    <div class="actions">${canBook&&(!mine||(canManage(id)&&!erg))?(erg?`<button class="btn pri" id="ergMe">${canManage(id)&&!me?'Reserve':'Sign me up'}</button>`:`<button class="btn pri" id="bookNew">Book a boat</button>`):''}${canManage(id)&&erg&&me&&canBook&&!mine?`<button class="btn" id="ergOther">Add someone else</button>`:''}${canCheckIn()&&d>=today()?(o.cancelled?`<button class="btn" id="unCancel">Reinstate class</button>`:`<button class="btn dan" id="cancelCls">Cancel class</button>`):''}${canCheckIn()&&!o.cancelled&&d<=today()&&!S.checkin?`<button class="btn pri" id="ciOpen">✓ Check in athletes</button>`:''}${canAdmin()?`<button class="btn" id="occEdit">Edit this date</button><button class="btn" id="sessEdit">Edit session</button>`:''}</div>
   </div>
   ${notice}
   ${feePolicyLine(id)}
