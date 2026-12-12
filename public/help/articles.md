@@ -203,6 +203,13 @@ Coaches can add, change and cancel boat and erg bookings in **the programs they 
 - On a session page, every booking shows **Edit** and **Cancel**. **Book a boat** lets you book for other people, with or without yourself in the crew.
 - When you change or cancel someone else's booking, you must give a **reason**. The booking then shows *✎ Edited by <you>: <reason>*, and the crew gets a message telling them what changed and why.
 - Cancelling for someone never charges them a late-cancel fee.
+- You can set up boats any time – you don't have to wait for sign-ups to open, and **Book a boat** stays available even when you're already in a boat that session.
+
+## coach-boats | Re-rigging boats and changing their status | coach | fleet
+Members with the Coach role can open any boat in **Fleet** and use:
+- **Rig & notes** – switch the boat to another of its rigging options (e.g. 2x → 2-) and edit the notes everyone sees.
+- **Change status** – Available, Do Not Row or Long-term repair, with a reason shown to members.
+Every change is recorded in the boat's history. Renaming, new rigging options, weights and retiring a boat stay with admins.
 
 ## coach-cancel | Cancelling a class | coach | session
 Coaches and admins see **Cancel class** on a session page (today or later):

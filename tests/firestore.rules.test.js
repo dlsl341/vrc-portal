@@ -83,6 +83,22 @@ test('members read club data but cannot change boats', async () => {
   await assertSucceeds(getDoc(doc(db, 'boats/b1')));
   await assertFails(updateDoc(doc(db, 'boats/b1'), { status: 'dnr' }));
 });
+test('coaches can re-rig, change status and notes – nothing else, and never retire', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'boats/b9'), { name: 'Fraser', rigs: ['2x', '2-'], currentRig: '2x', status: 'available', notes: '' });
+    await setDoc(doc(db, 'boats/b8'), { name: 'Old', rigs: ['1x'], currentRig: '1x', status: 'retired' });
+  });
+  const dan = as('dan'), bob = as('bob');
+  await assertSucceeds(updateDoc(doc(dan, 'boats/b9'), { currentRig: '2-', notes: 'Rigged for sweep', updatedAt: 'x' }));
+  await assertSucceeds(updateDoc(doc(dan, 'boats/b9'), { status: 'dnr', statusNote: 'Fin loose', updatedAt: 'x' }));
+  await assertFails(updateDoc(doc(dan, 'boats/b9'), { currentRig: '4x' }));                   // not one of its rigs
+  await assertFails(updateDoc(doc(dan, 'boats/b9'), { name: 'Renamed' }));
+  await assertFails(updateDoc(doc(dan, 'boats/b9'), { status: 'retired' }));
+  await assertFails(updateDoc(doc(dan, 'boats/b8'), { status: 'available' }));                // can't un-retire
+  await assertFails(updateDoc(doc(bob, 'boats/b9'), { notes: 'hi' }));                        // plain member
+  await assertFails(setDoc(doc(dan, 'boats/b7'), { name: 'New', rigs: ['1x'], currentRig: '1x', status: 'available' }));
+});
 test('private details: only yourself and admins', async () => {
   await assertSucceeds(getDoc(doc(as('alice'), 'memberPrivate/alice')));
   await assertFails(getDoc(doc(as('bob'), 'memberPrivate/alice')));

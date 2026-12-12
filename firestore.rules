@@ -91,7 +91,15 @@ service cloud.firestore {
     }
 
     // ---- club data that only admins change ----
-    match /boats/{id}       { allow read: if canUse(); allow write: if isAdmin(); }
+    match /boats/{id} {
+      allow read: if canUse();
+      allow write: if isAdmin();
+      // coaches may re-rig (to one of the boat's rigging options), change status (not retire / un-retire) and edit notes
+      allow update: if isCoach() && resource.data.get('status', 'available') != 'retired'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentRig', 'notes', 'status', 'statusNote', 'updatedAt'])
+        && request.resource.data.get('status', 'available') in ['available', 'dnr', 'repair']
+        && request.resource.data.currentRig in resource.data.get('rigs', [resource.data.currentRig]);
+    }
     // one shared photo per boat make + model + size (admins upload, everyone sees it)
     match /boatModels/{id}  { allow read: if canUse(); allow write: if isAdmin(); }
     match /programs/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
