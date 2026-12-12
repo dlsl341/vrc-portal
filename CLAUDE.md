@@ -29,7 +29,10 @@ language, and keep the "propose → preview link → merge" workflow.
 - **Results page** (`#results`): members log erg/on-water results (km + time primary; split /500m and
   ~watts computed), filter by program/type/period, a top-km board, and ♥ likes (Home note “♥ N likes on your <workout>” via `homeLikesHtml`/`newLikes` – likes from others newer than
   `memberPrefs/{uid}.likesSeen` (≤14 days); "Got it" or opening the only liked result (`#results-<id>`, shown on top as `.res-focus`)
-  sets likesSeen; no messages sent). "Log result" also
+  sets likesSeen; no messages sent). **Privacy** (`memberPrefs.hideRank` / `hideResults`, Edit my details → Privacy): `rankHidden(mid)` drops a member from
+  `lbRows`, the top-km board and `chBoard` names (team totals keep them); `resHidden(mid)` filters `resultsList` (Results list,
+  member cards, profile → "keeps their results private") and challenge Latest pieces; hideResults implies rankHidden. Self, coaches
+  (`isCoach`) and admins see all (`privSeeAll`), with a 🔒 `privTag`. UI-only – results stay readable under the rules. "Log result" also
   appears on your own booking once a session has started. Rules: own results only; others may only
   add/remove their own key in `likes`. **Cross-training** (`machine` bike/skierg/multierg/…, see `isCross`) is
   listed but excluded from km/time totals, member-card km, the top-km board and leaderboards.
