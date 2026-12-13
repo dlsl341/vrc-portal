@@ -255,9 +255,9 @@ Each regatta has tabs:
 
 ## admin-logs | Usage & message logs | admin | logs
 Admin page → **📊 Open usage & message logs** (admins only).
-- **👥 Usage & adoption** – how many members have signed up to the portal, how many used it today / in the last 7 and 30 days, a day-by-day chart, phone vs desktop, sign-up and activity **by program**, and which features people use (booking, results, Concept2, calendar sync). The member list shows each person's last visit and days active; filter **Not seen in 30 days** or **Not signed up** to see who to nudge or invite.
+- **👥 Usage & adoption** – how many members have signed up to the portal, how many used it today / in the last 7 and 30 days, a day-by-day chart, phone vs desktop, sign-up and activity **by program**, and which features people use (booking, results, Concept2, calendar sync). The member list shows each person's last visit, days active, number of visits and the devices they use; filter **Not seen in 30 days** or **Not signed up** to see who to nudge or invite.
 - **✉ Messages** – every email and Slack message from the last 30 days: type, who it went to, subject, how it was sent and the result (**Sent**, **Failed**, **Partly sent**, **Stuck**, or **Not sent – not set up**), with the error when one failed. Filter to **Failed / stuck** to spot problems.
-- Visits are counted once a day per person and device, from this update onwards.
+- A **visit** is opening the portal, or coming back to it after 30 minutes or more – counted separately on each device, so using your phone and your desktop on the same day shows as two visits and both devices. (Before Dec 13 only one visit a day was recorded.)
 
 ## admin-members | Adding & inviting members, roles | admin | members
 - **Members → + Add member**: fill in the name, programs and email, and leave **Email an invitation** ticked – they get a one-time link that signs them straight in (valid 14 days).

@@ -87,7 +87,7 @@ _dev = {u: random.choice(['phone', 'phone', 'phone', 'desktop', 'desktop', 'tabl
 _keen = {u: random.choice([.05, .15, .3, .5, .8]) for u in _uid.values()}
 for u in UIDS.values(): _keen[u] = .9
 for back in range(0, 45):
-    us = {u: _dev[u] for u in _uid.values() if random.random() < _keen[u]}
+    us = {u: {_dev[u]: random.choice([1, 1, 1, 2, 3])} for u in _uid.values() if random.random() < _keen[u]}
     if us: put(f'usageDays/@Y-{back}', {'date': f'@D-{back}', 'users': us})
 for mid, u in _uid.items():
     last = next((b for b in range(0, 45) if u in S.get(f'usageDays/@Y-{b}', {}).get('users', {})), None)
