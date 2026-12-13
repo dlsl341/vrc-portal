@@ -255,6 +255,16 @@ language, and keep the "propose → preview link → merge" workflow.
   (`assetsNs`) and `c2Call` are off. Blue `#vabar` + Exit (`stopViewAs` restores `S.va.real`). Each use logged to
   `viewAsLog` (admins create own, read; no edits). `subDoc` now keeps several docs per key (needed for the member's
   c2Links/slackLinks). Data is the admin's, so rule-level denials aren't simulated.
+- **Arrange crews** (session page, `canManage` + on-water + today or later → `#cbOpen`): local draft `S.cb` (`cbInit`: boats from
+  bookings, pool = no-boat sign-ups + checked-in walk-ins, `src` labels; `orig`/`nb`/`known` for the save diff). Tap-to-place
+  (`cbPut` swaps, `cbToPool`, `cbSetRig`, `cbRemoveBoat`, `cbAddBoat`); tags `personTags` (sides P/S/Sc/Cox – demo "Both" = P+S –, level,
+  `memberPrefs.gender`); coxes `cbCoxes` (available first, sorted by `pastCox`). `cbSuggest`: out-of-service boats → `BA.altBoats` or crew
+  re-seated; fill open seats (sweep seat side by `seatSide`: stroke = port, alternating); then `build` 8s (M, W, mixed – only with a free
+  cox) → 4s (coxed when a cox is free) → 2x/2- → 1x (Sculling + Intermediate/Masters); most experienced at stroke (`expRank`). No weight
+  or shoe-size fit (weights are private). `cbSave`: deletes/updates/adds bookings with `editStamp` (→ `emailOnBookingEdit` messages
+  crews); people taken out of a boat keep a no-boat booking. Home `coachHomeHtml` (coach's programs, next 7 days).
+- **Weather** (`wxLine`, `loadWx`, `wxFor`): Open-Meteo hourly forecast (no key) for the boathouse, fetched in UTC and converted with
+  `tzOffsetMin`; on on-water session pages for everyone (≤15 days ahead) and short on Home coaching rows; ⚠ at gusts ≥30 / wind ≥20 km/h.
 - **Coach-managed bookings**: `members.coachPrograms` = program **ids** (Edit member → "Coaches these programs", only kept
   with the coach role). `canManage(sid)` = admin or coach of the session's program – replaces `canAdmin()` across the
   session page, `memberOpts`, `bookingForm`, `ergSignup`/`ergForm` (not "Edit this date / Edit session", not join).

@@ -430,6 +430,19 @@ tr.inact td{opacity:.55}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .outb{margin:6px 0 2px;padding:8px 10px;font-size:13px}.outb-alts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pcoc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pcoc-img{max-width:260px;width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.wx{margin:6px 0 0;font-size:14px}.wx.windy b{color:var(--warn)}.wx-s{display:block;font-size:12px;color:var(--muted);margin-top:2px}.wx-s.windy{color:var(--warn)}.bad-t{color:var(--bad)}
+.cb h4{flex-wrap:wrap;gap:8px}.cb-acts{display:flex;gap:6px;flex-wrap:wrap}.cb-hint{margin:0 0 10px}
+.cb-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.cb-boats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.cb-boat{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}.cb-boat.out{border-color:var(--bad);background:#fff6f6}
+.cb-bh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.cb-bh .cb-rig{width:auto;padding:3px 6px;font-size:13px}.cb-x{margin-left:auto;font-size:15px;color:var(--muted)}
+.cb-seat,.cb-p{display:flex;gap:5px;align-items:center;flex-wrap:wrap;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;background:#fafafa;font:inherit;font-size:14px;cursor:pointer;min-height:38px}
+.cb-seat.empty{border-style:dashed;background:#fff}.cb-seat.target{border-color:var(--navy,#2a5d9c);background:#eef4fb}
+.cb-seat.on,.cb-p.on{outline:2px solid var(--red);background:#fff0f0}
+.cb-l{font-size:11px;color:var(--muted);width:52px;flex:none;text-transform:uppercase;letter-spacing:.03em}.cb-n{font-weight:600}
+.ct{font-style:normal;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}.ct.lv{background:#f3f3f3}.ct.cat{font-weight:700}
+.cb-src{flex-basis:100%;font-size:11px}.cb-side{margin-bottom:12px}.cb-side h5{margin:0 0 4px;font-size:13px}
+@media(max-width:860px){.cb-grid{grid-template-columns:1fr}.cb-grid aside{order:-1}}
 .inst-card{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.inst-steps{padding-left:20px;line-height:1.6}.inst-steps li{margin:4px 0}.inst-ico{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
 .lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
 .res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
@@ -690,7 +703,7 @@ document.querySelectorAll('.topnav .grp').forEach(g=>{
   g.querySelector('.dd')&&g.querySelector('.dd').addEventListener('click',e=>{if(e.target.closest('a')){g.classList.add('shut');document.activeElement&&document.activeElement.blur()}});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenu(false);document.querySelectorAll('.topnav .grp.open').forEach(g=>g.classList.remove('open'))}});
-function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&S.view!=='help')S.prevView=S.sess?'session':S.view;const h=S.guest?'me':location.hash.replace('#','');const m=h.match(/^s-([a-z0-9-]+)-(\d{8})$/);
+function route(){S.checkin=false;if(S.cb&&!location.hash.startsWith('#'+S.cb.hash))S.cb=null;setMenu(false);if(S.view&&S.view!=='feedback'&&S.view!=='help')S.prevView=S.sess?'session':S.view;const h=S.guest?'me':location.hash.replace('#','');const m=h.match(/^s-([a-z0-9-]+)-(\d{8})$/);
   const cm=h.match(/^challenge-([A-Za-z0-9_-]+)$/);
   if(m){S.view='programs';S.sess={id:m[1],date:m[2].slice(0,4)+'-'+m[2].slice(4,6)+'-'+m[2].slice(6)}}
   else if(cm){S.sess=null;S.view='challenges';S.chOpen=cm[1]}
@@ -1900,11 +1913,219 @@ function sessCard(id,s,d){
 }
 
 /* ---------- session sign-out sheet ---------- */
+/* ---------- Weather on on-water sessions (Open-Meteo: free, no key, hourly for 16 days) ----------
+   Asked in UTC and converted with tzOffsetMin (BC is on permanent UTC-7 – the service's time-zone data may be older). */
+const CLUB_LL={lat:49.2937,lon:-123.1312}; // VRC boathouse, Coal Harbour
+S.wx=null;S._wxAt=0;S._wxBusy=false;
+function loadWx(){if(S._wxBusy||(S._wxAt&&Date.now()-S._wxAt<(S.wx?3600e3:300e3)))return;S._wxBusy=true;
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CLUB_LL.lat}&longitude=${CLUB_LL.lon}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code&wind_speed_unit=kmh&timezone=GMT&forecast_days=16`)
+    .then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{const h=j.hourly||{},o={};
+      (h.time||[]).forEach((t,i)=>o[t.slice(0,13)]={t:h.temperature_2m[i],pp:h.precipitation_probability[i],mm:h.precipitation[i],w:h.wind_speed_10m[i],g:h.wind_gusts_10m[i],dir:h.wind_direction_10m[i],c:h.weather_code[i]});
+      S.wx=o;renderSoon()}).catch(()=>{}).finally(()=>{S._wxAt=Date.now();S._wxBusy=false})}
+const WX_ICON=c=>c==null?'':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
+const WX_DIR=a=>a==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8];
+// forecast for a session's time slot: hours from the start hour up to (not incl.) the end hour, at least one
+function wxFor(d,start,end){if(!S.wx||!start)return null;
+  const [sh,sm]=start.split(':').map(Number),[eh,em]=(end||'').split(':').map(Number);const hrs=[];
+  const last=end?(em?eh:eh-1):sh;for(let h=sh;h<=Math.max(sh,last);h++)hrs.push(h);
+  const off=-tzOffsetMin(new Date(d+'T12:00:00Z'))/60;
+  const rows=hrs.map(h=>{const u=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),h+off));return S.wx[u.toISOString().slice(0,13)]}).filter(Boolean);
+  if(!rows.length)return null;const mx=k=>Math.max(...rows.map(r=>r[k]??0)),mn=k=>Math.min(...rows.map(r=>r[k]??0));
+  const top=rows.reduce((a,r)=>(r.w??0)>(a.w??0)?r:a,rows[0]);
+  return {tmin:Math.round(mn('t')),tmax:Math.round(mx('t')),w:Math.round(mx('w')),g:Math.round(mx('g')),dir:WX_DIR(top.dir),pp:Math.round(mx('pp')),mm:Math.round(rows.reduce((a,r)=>a+(r.mm||0),0)*10)/10,c:Math.max(...rows.map(r=>r.c??0))}}
+function wxLine(sid,d,short){const s=S.sessions[sid]||{};if(s.type==='erg'||!s.start||d<today()||d>addDays(today(),15))return '';
+  if(!S.wx){loadWx();return ''}const w=wxFor(d,s.start,s.end);if(!w)return '';
+  const windy=w.g>=30||w.w>=20;
+  const txt=`${WX_ICON(w.c)} ${w.tmin===w.tmax?w.tmin:w.tmin+'–'+w.tmax}°C · wind ${w.w} km/h${w.dir?' '+w.dir:''} · gusts ${w.g}${w.pp||w.mm?` · ${w.pp}% rain${w.mm?' ('+w.mm+' mm)':''}`:''}`;
+  if(short)return `<span class="wx-s ${windy?'windy':''}" title="Forecast for the session">${txt}</span>`;
+  return `<p class="wx ${windy?'windy':''}">${txt}${windy?' · <b>⚠ windy – check with your coach</b>':''} <span class="tag">forecast for ${esc(timeRange(s))} · Open-Meteo</span></p>`}
+
+/* ---------- Coach crew board ("🧩 Arrange crews" on an on-water session page) ----------
+   A local draft of the session's boats: tap a person, then tap a seat (a filled seat swaps). "Not in a boat yet" = sign-ups
+   without a boat, walk-ins checked in, people taken out of a boat, crews of boats that went Do Not Row. "✨ Suggest boats"
+   fills open seats and builds boats from them (8s by category first, then 4s, 2s, 1x), coxes with the fewest past turns first.
+   Save writes the changes as booking edits by the coach (crews get the usual "booking changed" message). */
+S.cb=null;
+const SIDE_S={Port:'P',Starboard:'S',Sculling:'Sc',Cox:'Cox',Both:'P/S'};
+const sidesOf=mid=>{const s=prefsOf(mid).sides||[];return s.includes('Both')?[...new Set([...s.filter(x=>x!=='Both'),'Port','Starboard'])]:s};
+const canScull=mid=>{const s=sidesOf(mid).filter(x=>x!=='Cox');return !s.length||s.includes('Sculling')};
+const canSweep=mid=>{const s=sidesOf(mid).filter(x=>x!=='Cox');return !s.length||s.includes('Port')||s.includes('Starboard')};
+const coxOnly=mid=>{const s=sidesOf(mid);return s.length===1&&s[0]==='Cox'};
+const catOf=mid=>prefsOf(mid).gender||'X';
+const expRank=mid=>{const m=S.members[mid]||{},e=EXPERIENCE.indexOf(prefsOf(mid).experience);return lvlRank(levelOf(m))*10+(e<0?2:e)};
+const pastCox=mid=>{const t=today();let n=0;for(const b of Object.values(S.bookings))if(b.cox===mid&&b.date<t)n++;return n};
+// sweep seat side: seats bow→stroke, stroke = port, alternating (standard rig)
+const seatSide=(rig,i,n)=>rigStyle(rig)==='sweep'&&n>1?((n-1-i)%2===0?'P':'S'):'';
+const rigsOfBoat=b=>b&&b.rigs&&b.rigs.length?b.rigs:[b&&b.currentRig||'1x'];
+function personTags(mid){const p=prefsOf(mid),m=S.members[mid]||{},c=p.gender;
+  return `${sidesOf(mid).map(s=>`<i class="ct">${SIDE_S[s]||esc(s)}</i>`).join('')}${levelOf(m)?`<i class="ct lv">${esc(levelOf(m))}</i>`:''}${c?`<i class="ct cat">${c}</i>`:''}`}
+function cbFreeBoats(id,d){const cb=S.cb,inDraft=new Set(cb.boats.map(x=>x.boatId).filter(Boolean));
+  const taken=new Set(sessBookings(id,d).filter(([bid])=>!cb.known.has(bid)).map(([,b])=>b.boatId).filter(Boolean));
+  return Object.entries(S.boats).filter(([bid,b])=>b.status==='available'&&b.ownership!=='private'&&!inDraft.has(bid)&&!taken.has(bid)&&!boatInMaint(bid,id,d)&&!boatHeld(bid,d))}
+function cbInit(id,d){
+  const bk=sessBookings(id,d),marks=(attOf(id,d)||{}).marks||{},boats=[],pool=[],src={},nb={},orig={};
+  bk.forEach(([bid,b])=>{orig[bid]={boatId:b.boatId||null,rig:b.rig||'',crew:[...(b.crew||[])],cox:b.cox||null,open:!!b.open};
+    if(b.boatId){const n=seatsFor(b.rig||(S.boats[b.boatId]||{}).currentRig||'1x').rowers;const crew=[...(b.crew||[])];while(crew.length<n)crew.push(null);
+      boats.push({k:bid,bid,boatId:b.boatId,rig:b.rig||(S.boats[b.boatId]||{}).currentRig,crew:crew.slice(0,n),cox:b.cox||null})}
+    else{nb[bid]=bMembers(b);bMembers(b).forEach(m=>{if(!pool.includes(m)){pool.push(m);src[m]=marks[m]==='present'||marks[m]==='late'?'Checked in':'Signed up, no boat'}})}});
+  const inAny=new Set(bk.flatMap(([,b])=>bMembers(b)));
+  Object.entries(marks).forEach(([m,v])=>{if((v==='present'||v==='late')&&!inAny.has(m)){pool.push(m);src[m]='Walk-in'}});
+  S.cb={key:id+'|'+d,hash:'s-'+id+'-'+d.replace(/-/g,''),boats,pool,src,nb,orig,known:new Set(bk.map(([x])=>x)),sel:null,seq:0,msg:''};
+}
+// where a person is in the draft: {k,i} for a seat (i = index or 'cox'), {pool:true}, or null
+function cbWhere(mid){const cb=S.cb;if(cb.pool.includes(mid))return {pool:true};
+  for(const b of cb.boats){const i=b.crew.indexOf(mid);if(i>=0)return {k:b.k,i};if(b.cox===mid)return {k:b.k,i:'cox'}}return null}
+function cbTake(mid){const cb=S.cb,w=cbWhere(mid);if(!w)return;if(w.pool){cb.pool=cb.pool.filter(x=>x!==mid);return}
+  const b=cb.boats.find(x=>x.k===w.k);if(w.i==='cox')b.cox=null;else b.crew[w.i]=null}
+function cbPut(mid,k,i){const cb=S.cb,b=cb.boats.find(x=>x.k===k);if(!b)return;const from=cbWhere(mid);
+  const cur=i==='cox'?b.cox:b.crew[i];if(cur===mid)return;cbTake(mid);
+  if(cur){ // swap: the person in the seat goes where the moved person came from (or to "not in a boat")
+    if(from&&!from.pool){const fb=cb.boats.find(x=>x.k===from.k);if(from.i==='cox')fb.cox=cur;else fb.crew[from.i]=cur}else if(!cb.pool.includes(cur))cb.pool.push(cur)}
+  if(i==='cox')b.cox=mid;else b.crew[i]=mid;
+  if(!cb.src[mid]&&from&&from.pool)cb.src[mid]=cb.src[mid]||'';}
+function cbToPool(mid){const cb=S.cb;const w=cbWhere(mid);if(w&&w.pool)return;cbTake(mid);cb.pool.push(mid);if(!cb.src[mid])cb.src[mid]='Taken out of a boat'}
+function cbSetRig(k,rig){const cb=S.cb,b=cb.boats.find(x=>x.k===k);if(!b)return;const {rowers,cox}=seatsFor(rig);
+  const ppl=b.crew.filter(Boolean);b.rig=rig;b.crew=[...Array(rowers)].map((_,i)=>b.crew[i]||null);
+  ppl.filter(m=>!b.crew.includes(m)).forEach(m=>{cb.pool.push(m);cb.src[m]=cb.src[m]||'Taken out of a boat'});
+  if(!cox&&b.cox){cb.pool.push(b.cox);cb.src[b.cox]=cb.src[b.cox]||'Taken out of a boat';b.cox=null}}
+function cbRemoveBoat(k){const cb=S.cb,b=cb.boats.find(x=>x.k===k);if(!b)return;[...b.crew,b.cox].filter(Boolean).forEach(m=>{cb.pool.push(m);cb.src[m]=cb.src[m]||'Taken out of a boat'});cb.boats=cb.boats.filter(x=>x.k!==k)}
+function cbAddBoat(boatId,rig){const cb=S.cb;const {rowers}=seatsFor(rig);const b={k:'new'+(++cb.seq),bid:null,boatId,rig,crew:Array(rowers).fill(null),cox:null};cb.boats.push(b);return b}
+function cbCoxes(id,d){const cb=S.cb,inDraft=new Set(cb.boats.flatMap(b=>[...b.crew,b.cox]).concat(cb.pool).filter(Boolean));
+  const all=coxList().filter(([m])=>!inDraft.has(m)).map(([m])=>({m,a:coxAvailFor(m,id,d),n:pastCox(m)}));
+  const by=(a,b)=>a.n-b.n||mName(a.m).localeCompare(mName(b.m));
+  return {yes:all.filter(x=>x.a===true).sort(by),unk:all.filter(x=>x.a==null).sort(by)}}
+
+/* "✨ Suggest boats" – basic and predictable; the coach adjusts anything before saving */
+function cbSuggest(id,d){const cb=S.cb,notes=[];
+  // 1. boats that went Do Not Row / repair: same-rig boat if there is one, else the crew goes back into the mix
+  cb.boats.filter(b=>BA.isOut((S.boats[b.boatId]||{}).status)).forEach(b=>{
+    const alt=BA.altBoats({boats:Object.fromEntries(cbFreeBoats(id,d)),rig:b.rig,seats:(S.boats[b.boatId]||{}).seats,max:1})[0];
+    const old=(S.boats[b.boatId]||{}).name||'A boat';
+    if(alt){b.boatId=alt.id;notes.push(`${old} is out of service – moved that crew to ${alt.name}`)}
+    else{notes.push(`${old} is out of service – no ${b.rig} free, so its crew was re-seated`);[...b.crew,b.cox].filter(Boolean).forEach(m=>cb.src[m]='Boat out of service');cbRemoveBoat(b.k)}});
+  let rowers=cb.pool.filter(m=>!coxOnly(m)).sort((a,b)=>expRank(b)-expRank(a));
+  const coxQ=[...cb.pool.filter(coxOnly).sort((a,b)=>pastCox(a)-pastCox(b)),...cbCoxes(id,d).yes.map(x=>x.m),...cb.pool.filter(m=>!coxOnly(m)&&sidesOf(m).includes('Cox')).sort((a,b)=>pastCox(a)-pastCox(b))];
+  const takeCox=()=>{while(coxQ.length){const m=coxQ.shift();const w=cbWhere(m);if(w&&!w.pool)continue;cb.pool=cb.pool.filter(x=>x!==m);rowers=rowers.filter(x=>x!==m);return m}return null};
+  const use=m=>{rowers=rowers.filter(x=>x!==m);cb.pool=cb.pool.filter(x=>x!==m)};
+  // 2. fill open seats in boats already out (sweep seats by side, sculling boats with scullers, same category first)
+  cb.boats.forEach(b=>b.crew.forEach((x,i)=>{if(x)return;const side=seatSide(b.rig,i,b.crew.length),sc=rigStyle(b.rig)==='scull';
+    const cats=b.crew.filter(Boolean).map(catOf);
+    const ok=rowers.filter(m=>sc?canScull(m):canSweep(m)).sort((a,c)=>{const sa=side&&sidesOf(a).includes(side==='P'?'Port':'Starboard')?0:1,sc2=side&&sidesOf(c).includes(side==='P'?'Port':'Starboard')?0:1;
+      const ca=cats.includes(catOf(a))?0:1,cc=cats.includes(catOf(c))?0:1;return sa-sc2||ca-cc});
+    if(ok[0]){b.crew[i]=ok[0];use(ok[0])}}));
+  cb.boats.forEach(b=>{if(seatsFor(b.rig).cox&&!b.cox&&b.crew.some(Boolean))b.cox=takeCox()});
+  // 3. new boats from whoever is left
+  const free=()=>cbFreeBoats(id,d);
+  const pickBoat=(seats,rigs)=>{let best=null;for(const r of rigs){const f=free().filter(([,b])=>+b.seats===seats&&rigsOfBoat(b).includes(r)).sort((a,b)=>(a[1].currentRig===r?0:1)-(b[1].currentRig===r?0:1)||a[1].name.localeCompare(b[1].name));
+      if(f.length){best={id:f[0][0],rig:r};break}}return best};
+  const seat=(b,ppl)=>{ // most experienced at stroke; sweep: port-only on port seats, starboard-only on starboard seats
+    ppl.sort((a,c)=>expRank(a)-expRank(c));const n=b.crew.length;
+    if(rigStyle(b.rig)!=='sweep'){ppl.forEach((m,i)=>b.crew[i]=m);return}
+    const want=i=>seatSide(b.rig,i,n)==='P'?'Port':'Starboard',only=(m,s)=>{const x=sidesOf(m).filter(y=>y==='Port'||y==='Starboard');return x.length===1&&x[0]===s};
+    const left=[...ppl];for(let i=n-1;i>=0;i--){let j=left.findIndex(m=>only(m,want(i)));if(j<0)j=left.findIndex(m=>sidesOf(m).includes(want(i))&&!only(m,want(i)==='Port'?'Starboard':'Port'));if(j<0)j=left.length-1;b.crew[i]=left.splice(j,1)[0]}};
+  // one new boat of `seats` from `list` (best-experienced first): tries each rig in turn – coxed when a cox is free – and needs a free boat for it
+  const build=(list,seats,label)=>{const coxOk=coxQ.some(m=>{const w=cbWhere(m);return !w||w.pool});
+    const rigs=seats===8?(coxOk?['8+','8x+']:[]):seats===4?(coxOk?['4x+','4+','4x','4-']:['4x','4-']):seats===2?['2x','2-']:['1x'];
+    for(const r of rigs){const ok=list.filter(rigStyle(r)==='scull'?canScull:canSweep);if(ok.length<seats)continue;const pb=pickBoat(seats,[r]);if(!pb)continue;
+      const ppl=ok.slice(0,seats),b=cbAddBoat(pb.id,r);seat(b,ppl);ppl.forEach(use);if(seatsFor(r).cox)b.cox=takeCox();
+      if(label)notes.push(label+': '+(S.boats[pb.id]||{}).name);return true}return false};
+  // eights: men's, women's, then mixed – only with a cox
+  for(const [c,l] of [['M','Men’s 8'],['W','Women’s 8']])while(build(rowers.filter(m=>catOf(m)===c),8,l));
+  while(build(rowers,8,'Mixed 8'));
+  // fours (same category first), doubles/pairs, then singles for experienced scullers
+  for(const c of ['W','M',null])while(build(c?rowers.filter(m=>catOf(m)===c):rowers,4));
+  while(build(rowers,2));
+  rowers.filter(m=>sidesOf(m).includes('Sculling')&&expRank(m)>=20).forEach(m=>build([m],1));
+  const left=cb.pool.filter(m=>!coxOnly(m)).length;
+  cb.msg=(notes.length?notes.join(' · '):'')+(left?`${notes.length?' · ':''}${left} still without a seat – no suitable boat free, place them by hand`:'');
+  if(!notes.length&&!left)cb.msg='Everyone has a seat.';
+}
+
+function cbHtml(id,d){const cb=S.cb,sel=cb.sel,cx=cbCoxes(id,d);
+  const pchip=(m,extra)=>`<button type="button" class="cb-p ${sel===m?'on':''}" data-cbp="${esc(m)}"><span class="cb-n">${esc(mName(m))}</span>${personTags(m)}${extra||''}</button>`;
+  const card=b=>{const boat=S.boats[b.boatId]||{},n=b.crew.length,out=BA.isOut(boat.status),hasCox=seatsFor(b.rig).cox;
+    const cats=[...new Set(b.crew.filter(Boolean).map(catOf))],cat=!cats.length?'':cats.length===1?(cats[0]==='X'?'Open':cats[0]==='W'?'Women':'Men'):'Mixed';
+    const seatBtn=(m,i,lbl,side)=>`<button type="button" class="cb-seat ${m?'':'empty'} ${m&&sel===m?'on':''} ${sel&&!m?'target':''}" data-cbseat="${esc(b.k)}|${i}"><span class="cb-l">${lbl}${side?` <i class="ct">${side}</i>`:''}</span>${m?`<span class="cb-n">${esc(mName(m))}</span>${personTags(m)}`:'<span class="oseat">empty</span>'}</button>`;
+    return `<div class="cb-boat ${out?'out':''}"><div class="cb-bh"><select class="f cb-rig" data-cbrig="${esc(b.k)}">${rigsOfBoat(boat).map(r=>`<option ${r===b.rig?'selected':''}>${esc(r)}</option>`).join('')}</select>
+      <b>${esc(boat.name||'(boat)')}</b>${out?` <span class="pill s-${esc(boat.status)}">${esc(STATUS[boat.status])}</span>`:''}${cat?` <span class="tag">${cat}</span>`:''}${b.bid?'':' <span class="tag">new</span>'}
+      <button type="button" class="lnk cb-x" data-cbrm="${esc(b.k)}" title="Take this boat out – the crew goes to “Not in a boat yet”">✕</button></div>
+      ${b.crew.map((m,i)=>seatBtn(m,i,i===n-1&&n>1?'Stroke':i===0&&n>1?'Bow':n===1?'Sculler':String(i+1),seatSide(b.rig,i,n))).join('')}${hasCox?seatBtn(b.cox,'cox','Cox',''):''}</div>`};
+  return `<div class="sec cb"><h4><span>🧩 Arrange crews</span><span class="cb-acts"><button class="btn sm" id="cbSug">✨ Suggest boats</button><button class="btn sm" id="cbAdd">+ Add boat</button><button class="btn sm" id="cbX">Cancel</button><button class="btn sm pri" id="cbSave">Save</button></span></h4>
+    <p class="tag cb-hint">${sel?`Moving <b>${esc(mName(sel))}</b> – tap a seat (a filled seat swaps), or <button type="button" class="lnk" id="cbToPool">take them out of the boat</button>.`:'Tap a name, then tap a seat. Nothing is saved until you tap <b>Save</b>.'}</p>
+    ${cb.msg?`<div class="callout">${esc(cb.msg)}</div>`:''}
+    <div class="cb-grid"><div class="cb-boats">${cb.boats.length?cb.boats.map(card).join(''):'<div class="empty">No boats yet. Tap <b>✨ Suggest boats</b> or <b>+ Add boat</b>.</div>'}</div>
+    <aside><div class="cb-side"><h5>Not in a boat yet · ${cb.pool.length}</h5>${cb.pool.length?cb.pool.map(m=>pchip(m,cb.src[m]?`<span class="tag cb-src">${esc(cb.src[m])}</span>`:'')).join(''):'<div class="tag">Everyone coming has a seat.</div>'}</div>
+     <div class="cb-side"><h5>Coxes available · fewest turns first</h5>${cx.yes.length?cx.yes.map(x=>pchip(x.m,`<span class="tag cb-src">coxed ${x.n}×</span>`)).join(''):'<div class="tag">No coxswain has marked this session available.</div>'}
+      ${cx.unk.length?`<details><summary class="tag">Coxswains who haven’t said · ${cx.unk.length}</summary>${cx.unk.map(x=>pchip(x.m,`<span class="tag cb-src">coxed ${x.n}×</span>`)).join('')}</details>`:''}</div></aside></div></div>`}
+
+function bindCb(m,id,d){const cb=S.cb;const on=(s,f)=>{const e=m.querySelector(s);if(e)e.onclick=f};
+  m.querySelectorAll('[data-cbp]').forEach(el=>el.onclick=()=>{const p=el.dataset.cbp;cb.sel=cb.sel===p?null:p;render()});
+  m.querySelectorAll('[data-cbseat]').forEach(el=>el.onclick=()=>{const [k,ii]=el.dataset.cbseat.split('|'),i=ii==='cox'?'cox':+ii,b=cb.boats.find(x=>x.k===k),cur=i==='cox'?b.cox:b.crew[i];
+    if(cb.sel){if(cb.sel!==cur){cbPut(cb.sel,k,i);cb.msg=''}cb.sel=null}else if(cur)cb.sel=cur;render()});
+  m.querySelectorAll('[data-cbrig]').forEach(el=>el.onchange=()=>{cbSetRig(el.dataset.cbrig,el.value);render()});
+  m.querySelectorAll('[data-cbrm]').forEach(el=>el.onclick=()=>{cbRemoveBoat(el.dataset.cbrm);render()});
+  on('#cbToPool',()=>{if(cb.sel){cbToPool(cb.sel);cb.sel=null;render()}});
+  on('#cbX',()=>{S.cb=null;render()});
+  on('#cbSug',()=>{cb.sel=null;cbSuggest(id,d);render()});
+  on('#cbAdd',()=>{const fb=cbFreeBoats(id,d).sort((a,b)=>(a[1].seats-b[1].seats)||a[1].name.localeCompare(b[1].name));
+    if(!fb.length)return toast('No boats free for this session');
+    openModal(`<h3>Add a boat</h3><form id="mform"><div class="fg">${fld('Boat',`<select name="boat" required>${CLASSES.map(c=>{const g=fb.filter(([,b])=>+b.seats===c.k);return g.length?`<optgroup label="${c.t}">${g.map(([bid,b])=>`<option value="${esc(bid)}" data-seats="${b.seats}" data-rigs="${esc(rigsOfBoat(b).join(' '))}" data-cur="${esc(b.currentRig||'')}">${esc(b.currentRig||'')} · ${esc(b.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select>`,'full')}</div>${formFoot('Add')}</form>`,
+      ()=>wireForm({validate:fd=>fd.boat?null:'Choose a boat.',save:async fd=>{const b=S.boats[fd.boat];cbAddBoat(fd.boat,b.currentRig||rigsOfBoat(b)[0])},after:()=>render()}))});
+  on('#cbSave',()=>cbSave(id,d));
+}
+async function cbSave(id,d){const cb=S.cb;
+  const bk=Object.fromEntries(sessBookings(id,d));
+  const clash=cb.boats.find(b=>sessBookings(id,d).some(([x,o])=>!cb.known.has(x)&&o.boatId===b.boatId));
+  if(clash)return toast(`${(S.boats[clash.boatId]||{}).name} was just booked by someone else – take it out or pick another boat`);
+  const newPpl=new Set(sessBookings(id,d).filter(([x])=>!cb.known.has(x)).flatMap(([,o])=>bMembers(o)));
+  const dup=cb.boats.flatMap(b=>[...b.crew,b.cox]).find(m=>m&&newPpl.has(m));
+  if(dup)return toast(`${mName(dup)} just booked another boat – check the session and try again`);
+  const plan=[],stamp=()=>editStamp(cb.note||'Crews arranged by the coach');
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const draftK=new Set(cb.boats.map(b=>b.bid).filter(Boolean));
+  cb.boats.forEach(b=>{const ppl=[...b.crew,b.cox].filter(Boolean);
+    if(b.bid){const o=cb.orig[b.bid];const crew=b.crew.map(x=>x||null);
+      if(!ppl.length)plan.push(['del',b.bid]);
+      else if(!same([o.boatId,o.rig,o.crew.map(x=>x||null),o.cox||null],[b.boatId,b.rig,crew,b.cox||null]))plan.push(['upd',b.bid,{boatId:b.boatId,rig:b.rig,crew,cox:b.cox||null,open:o.open&&crew.some(x=>!x),updatedAt:nowIso(),...stamp()}])}
+    else if(ppl.length)plan.push(['add',null,{sessionId:id,date:d,boatId:b.boatId,rig:b.rig,crew:b.crew.map(x=>x||null),cox:b.cox||null,open:false,notes:'',crewMix:'',captain:b.crew.find(Boolean)||b.cox,createdBy:S.me||null,at:nowIso(),updatedAt:nowIso(),...stamp()}])});
+  Object.keys(cb.orig).forEach(bid=>{if(cb.orig[bid].boatId&&!draftK.has(bid)&&bk[bid])plan.push(['del',bid])});
+  // sign-ups without a boat: drop the people now seated; keep everyone still waiting
+  const nbKeep=new Set();Object.entries(cb.nb).forEach(([bid,ms])=>{const left=ms.filter(m=>cb.pool.includes(m));left.forEach(m=>nbKeep.add(m));
+    if(!bk[bid])return;if(!left.length)plan.push(['del',bid]);else if(left.length!==ms.length)plan.push(['upd',bid,{crew:left,updatedAt:nowIso()}])});
+  // people taken out of a boat stay signed up, "coach to assign"
+  const wasIn=new Set(Object.values(cb.orig).filter(o=>o.boatId).flatMap(o=>[...o.crew,o.cox].filter(Boolean)));
+  cb.pool.filter(m=>wasIn.has(m)&&!nbKeep.has(m)).forEach(m=>plan.push(['add',null,{sessionId:id,date:d,boatId:null,rig:'',crew:[m],cox:null,open:false,notes:'',captain:m,createdBy:S.me||null,at:nowIso(),updatedAt:nowIso(),...stamp()}]));
+  if(!plan.length){S.cb=null;render();return toast('No changes')}
+  const nAdd=plan.filter(p=>p[0]==='add').length,nUpd=plan.filter(p=>p[0]==='upd').length,nDel=plan.filter(p=>p[0]==='del').length;
+  openModal(`<h3>Save crews?</h3><p>${[nAdd&&`${nAdd} new booking${nAdd===1?'':'s'}`,nUpd&&`${nUpd} changed`,nDel&&`${nDel} removed (empty boats or sign-ups now seated)`].filter(Boolean).join(' · ')}.</p>
+    <p class="tag">Everyone in a new or changed boat gets the usual “your booking was changed” message.</p>
+    <form id="mform"><div class="fg">${fld('Message to the crews (optional)',`<input name="note" placeholder="Crews arranged by the coach" value="${esc(cb.note||'')}">`,'full')}</div>${formFoot('Save crews')}</form>`,
+    ()=>wireForm({msg:'Crews saved',save:async fd=>{cb.note=(fd.note||'').trim();
+      for(const p of plan){if(p[2]&&p[2].editNote!==undefined)Object.assign(p[2],stamp())}
+      for(const [k,bid] of plan.filter(p=>p[0]==='del'))await S.db.doc('bookings/'+bid).delete();
+      for(const [,bid,data] of plan.filter(p=>p[0]==='upd'))await S.db.doc('bookings/'+bid).update(data);
+      for(const [,,data] of plan.filter(p=>p[0]==='add'))await S.db.collection('bookings').add(data)},after:()=>{S.cb=null;render()}}));
+}
+
+/* Home: the coach's sessions for the next 7 days (their programs), with sign-ups, people without a boat and weather */
+function coachHomeHtml(){const progs=coachProgs();if(!progs.length)return '';const t=today(),rows=[];
+  for(let i=0;i<7;i++){const d=addDays(t,i),wd=(pd(d).getDay()+6)%7;
+    Object.entries(S.sessions).filter(([,s])=>s.active!==false&&+s.weekday===wd&&progs.includes(s.programId)).forEach(([sid,s])=>{const o=occ(sid,d);if(o.cancelled)return;
+      if(i===0&&s.end&&s.end<new Date().toTimeString().slice(0,5))return;
+      const bk=sessBookings(sid,d),ppl=new Set(bk.flatMap(([,b])=>bMembers(b))).size,nob=bk.filter(([,b])=>!b.boatId&&s.type!=='erg').reduce((a,[,b])=>a+bMembers(b).length,0);
+      const out=s.type==='erg'?0:bk.filter(([,b])=>BA.isOut((S.boats[b.boatId]||{}).status)).length;
+      rows.push({sid,d,s,ppl,nob,out})})}
+  if(!rows.length)return '';rows.sort((a,b)=>a.d.localeCompare(b.d)||String(a.s.start).localeCompare(String(b.s.start)));
+  return `<div class="sec"><h4><span>Your coaching · next 7 days</span></h4><div class="up-list">${rows.slice(0,8).map(r=>{const p=S.programs[r.s.programId]||{};
+    return `<a class="up" href="#s-${esc(r.sid)}-${r.d.replace(/-/g,'')}" style="--pc:${esc(p.color||'#2a5d9c')}"><div class="up-d"><b>${pd(r.d).getDate()}</b><span>${esc(pd(r.d).toLocaleDateString(undefined,{weekday:'short'}))}</span></div>
+      <div class="up-b"><div><b>${esc(r.s.title)}</b></div><div class="tag">${r.s.start?esc(fmtTime(r.s.start))+' · ':''}${r.ppl} coming${r.nob?` · <b>${r.nob} need a boat</b>`:''}${r.out?` · <b class="bad-t">${r.out} boat${r.out===1?'':'s'} out of service</b>`:''}</div>${wxLine(r.sid,r.d,true)}</div><span class="up-k">${r.s.type==='erg'?'Erg':'On water'}</span></a>`}).join('')}</div></div>`}
+
 function viewSession(){
   const {id,date:d}=S.sess,s=S.sessions[id];
   if(!s)return `<div class="page-h"><div><a href="#programs" class="lnk">‹ Back to schedule</a><h2>Session not found</h2></div></div>`;
   const p=progOf(id),o=occ(id,d),bk=sessBookings(id,d),cap=capacity(id,d),w=windowState(id,d),me=myMemberId(),mine=myBookingIn(id,d),erg=s.type==='erg';
   const full=!!cap&&bk.length>=cap;
+  const cbAvail=!erg&&canManage(id)&&!o.cancelled&&d>=today(),cbOn=cbAvail&&!!S.cb&&S.cb.key===id+'|'+d;
   const ergNone=erg&&!full&&!!me&&!mine&&!canManage(id)&&ergGroups(id).length&&!nextErg(id,d,me);
   const regd=!me||regOk(me,d);
   const wFull=!erg&&!!me&&!mine&&waterFull(me,id,d);
@@ -1958,17 +2179,18 @@ function viewSession(){
     <a href="#programs" class="lnk">‹ Back to schedule</a>
     <div class="sh-row"><div><div class="tag" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--pc)">${esc(p.name||'')} · ${erg?'Erg':'On water'}</div><h2>${esc(s.title)}</h2>
     ${erg?`<p class="stype">📅 ${esc(sessEventTitle(id,''))}${canSessionTypes(s.programId)?` <button class="lnk" id="sTypeEdit" type="button">${sessType(id)?'Change session type':'Set session type'}</button>`:''}</p>`:''}
-    <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p></div>
-    <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
+    <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p>${wxLine(id,d)}</div>
+    <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:!erg&&bk.some(([,b])=>!b.boatId)?`<b>${sessionPeople(id,d).length}</b><span>coming</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
     ${o.note||s.notes?`<div class="tag" style="margin-top:6px">${esc(o.note||s.notes)}</div>`:''}
     ${wFull&&!canManage(id)&&!o.cancelled&&w.state!=='closed'?`<div class="callout">You’ve already got <b>${waterLimit(id)} on-water session${waterLimit(id)===1?'':'s'}</b> this week – the most allowed per rower. Ask a coach if you need an exception.</div>`:''}
-    <div class="actions">${canBook&&(!mine||(canManage(id)&&!erg))?(erg?`<button class="btn pri" id="ergMe">${canManage(id)&&!me?'Reserve':'Sign me up'}</button>`:`<button class="btn pri" id="bookNew">Book a boat</button>`):''}${canManage(id)&&erg&&me&&canBook&&!mine?`<button class="btn" id="ergOther">Add someone else</button>`:''}${canCheckIn()&&d>=today()?(o.cancelled?`<button class="btn" id="unCancel">Reinstate class</button>`:`<button class="btn dan" id="cancelCls">Cancel class</button>`):''}${canCheckIn()&&!o.cancelled&&d<=today()&&!S.checkin?`<button class="btn pri" id="ciOpen">✓ Check in athletes</button>`:''}${canAdmin()?`<button class="btn" id="occEdit">Edit this date</button><button class="btn" id="sessEdit">Edit session</button>`:''}</div>
+    <div class="actions">${cbAvail&&!cbOn?`<button class="btn pri" id="cbOpen">🧩 Arrange crews</button>`:''}${canBook&&(!mine||(canManage(id)&&!erg))?(erg?`<button class="btn pri" id="ergMe">${canManage(id)&&!me?'Reserve':'Sign me up'}</button>`:`<button class="btn pri" id="bookNew">Book a boat</button>`):''}${canManage(id)&&erg&&me&&canBook&&!mine?`<button class="btn" id="ergOther">Add someone else</button>`:''}${canCheckIn()&&d>=today()?(o.cancelled?`<button class="btn" id="unCancel">Reinstate class</button>`:`<button class="btn dan" id="cancelCls">Cancel class</button>`):''}${canCheckIn()&&!o.cancelled&&d<=today()&&!S.checkin?`<button class="btn pri" id="ciOpen">✓ Check in athletes</button>`:''}${canAdmin()?`<button class="btn" id="occEdit">Edit this date</button><button class="btn" id="sessEdit">Edit session</button>`:''}</div>
   </div>
   ${notice}
   ${feePolicyLine(id)}
   ${coxSessionHtml(id,d)}
   ${S.checkin&&canCheckIn()?checkinPanel(id,d):(()=>{const a=attSummary(id,d);return a?`<p class="tag att-sum">Attendance: <b>${a.present}</b> present · <b>${a.late}</b> late · <b>${a.absent}</b> no-show</p>`:''})()}
-  <div class="${erg?'':'sgrid'}">
+  ${cbOn?cbHtml(id,d):''}
+  <div class="${erg?'':'sgrid'}" ${cbOn?'hidden':''}>
    <div>${ergLegend}${bk.length||(erg&&eg.length&&cap)?`<table class="t sheet"><thead><tr><th>${erg?'Erg':'#'}</th><th>${erg?'Rower':'Crew'}</th>${erg?'<th class="hide-s">Notes</th>':'<th>Boat</th><th class="hide-s">Crew mix / notes</th>'}<th></th></tr></thead><tbody>${erg?ergRows:rows}</tbody></table>`:`<div class="banner">${o.cancelled?'No sign-ups.':'No one has signed up yet.'}</div>`}
    ${erg?waitlistHtml(id,d):''}
    ${!erg&&p.pcocAllowed===false?`<p class="tag" style="margin-top:10px">PCOC rowing isn’t permitted during this session.</p>`:''}</div>
@@ -1993,6 +2215,7 @@ function bindPrograms(){
   on('#wlJoin',()=>joinWait(id,d));on('#wlLeave',()=>leaveWait(wlKey(id,d,myMemberId())));
   m.querySelectorAll('[data-wlrm]').forEach(el=>el.onclick=()=>{const w=S.waitlist[el.dataset.wlrm];leaveWait(el.dataset.wlrm,w?mName(w.memberId):'this member')});
   on('#ciOpen',()=>{S.checkin=true;render()});if(S.checkin)bindCheckin(m,id,d);
+  on('#cbOpen',()=>{cbInit(id,d);render()});if(S.cb&&S.cb.key===id+'|'+d)bindCb(m,id,d);
   m.querySelectorAll('[data-swapboat]').forEach(el=>el.onclick=()=>{const [bid,nb]=el.dataset.swapboat.split('|'),b=S.bookings[bid],old=S.boats[b.boatId]||{},nw=S.boats[nb]||{};
     guarded(async()=>{await S.db.doc('bookings/'+bid).update({boatId:nb,updatedAt:nowIso(),...(needsReason(b.sessionId,b)?editStamp(`${old.name||'The boat'} is ${STATUS[old.status]||'out of service'} – moved to ${nw.name}`):{})});
       await logEvent(nb,'booking',`Took over a booking from ${old.name||'another boat'} (${STATUS[old.status]||'out of service'})`).catch(()=>{})},`Switched to ${nw.name}`)});
@@ -4670,7 +4893,7 @@ function viewHome(){
      ${trend.some(x=>x.value)?`<p class="tag" style="margin:6px 0 0">Average ${fmtKm(avg)} km per ${S.homeTrend==='month'?'month':'week'} over the previous 11 · this ${S.homeTrend==='month'?'month':'week'} so far ${fmtKm(trend[11].value)} km. Rowing only – bike/ski not included.</p>`:''}</div>
   </div>
   ${admin||notes?`<div class="home-alerts">${admin.replace(/^<div class="home-alerts" data-adm>|<\/div>$/g,'')}${notes}</div>`:''}
-  ${csHomeHtml()}<div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
+  ${coachHomeHtml()}${csHomeHtml()}<div class="sec"><h4><span>Coming up</span><a class="lnk" href="#programs">Weekly schedule ›</a></h4>
    ${up.length?`<div class="up-list">${up.slice(0,8).map(x=>`<a class="up ${x.cancelled?'cx':''}" href="${x.href}" style="--pc:${esc(x.color||'#2a5d9c')}"><div class="up-d"><b>${pd(x.d).getDate()}</b><span>${esc(pd(x.d).toLocaleDateString(undefined,{weekday:'short'}))}</span></div>
       <div class="up-b"><div><b>${esc(x.title)}</b>${x.cancelled?` <span class="pill s-dnr">Cancelled</span>`:''}</div><div class="tag">${x.t?esc(fmtTime(x.t))+' · ':''}${esc(x.sub)}</div></div><span class="up-k">${x.kind==='erg'?'Erg':x.kind==='maint'?'Maintenance':'On water'}</span></a>`).join('')}${up.length>8?`<p class="tag">+ ${up.length-8} more</p>`:''}</div>`
      :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`+homeWorkoutsHtml();

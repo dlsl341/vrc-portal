@@ -204,6 +204,20 @@ Once the club's Slack is connected, **My profile → How the portal reaches you*
 - Signed in but only see "Find your member profile"? Your request is waiting for an admin.
 - Still stuck? **Feedback → Report a bug** – the details of your phone or computer are added automatically.
 
+## coach-arrange | Arranging crews (Arrange crews, Suggest boats) | coach | session
+One screen to see who's coming and put people into boats. Open an on-water session of a program you coach and tap **🧩 Arrange crews**.
+- **Boats** shows every boat already out, with the crew in each seat (bow → stroke, P/S marks the side of each sweep seat).
+- **Not in a boat yet** lists people signed up without a boat, walk-ins you've checked in, and anyone you take out of a boat. Each name shows their sides (P, S, Sc = sculling, Cox), level and racing category (W / M / X).
+- **Coxes available** lists coxswains who marked this session available, with how many times they've coxed – fewest first, so everyone gets turns.
+- **Move people:** tap a name, then tap a seat. Tapping a filled seat swaps the two people. **Take them out of the boat** sends someone back to "Not in a boat yet". Change a boat's rig from the box at the top of its card, or remove it with ✕.
+- **+ Add boat** adds any boat that's free for this session.
+- **✨ Suggest boats** fills open seats, then builds boats from whoever is left: a men's, women's or mixed 8 when there are enough people and a cox, then fours/quads (coxed when a cox is free), doubles/pairs, and singles for experienced scullers. A boat that's gone **Do Not Row** gets a free boat of the same rig, or its crew is re-seated. It's a starting point – change anything you like.
+- Nothing is saved until you tap **Save**. Everyone in a new or changed boat gets the usual "your booking was changed" message (add your own note if you like). People you leave out of a boat stay signed up as "Coach to assign".
+- **Your coaching · next 7 days** on Home lists your sessions with how many are coming, how many still need a boat and the weather.
+
+## weather | Weather on sessions | all | session
+On-water session pages show the forecast for that session's time at the club: temperature, wind and its direction, gusts and the chance of rain. Gusts of 30 km/h or more (or wind of 20 km/h) are marked **⚠ windy – check with your coach**. The forecast reaches about two weeks ahead and comes from Open-Meteo, a free weather service.
+
 ## coach-checkin | Checking in athletes (attendance) | coach | session
 From the day of the session, open it on the schedule and tap **✓ Check in athletes**:
 - Mark each person **Present**, **Late** or **No-show**, add **walk-ins**, or **Mark the rest present**.
