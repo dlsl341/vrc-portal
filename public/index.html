@@ -4596,8 +4596,8 @@ function sumKm(list,from,to){return list.filter(r=>r.date>=from&&r.date<=to).red
 function deltaTxt(now,prev,unit){const d=now-prev;if(!prev&&!now)return '';if(!prev)return `<span class="dup">new this period</span>`;
   const pct=Math.round(d/prev*100);return d>=0?`<span class="dup">▲ ${fmtKm(Math.abs(d))} ${unit} (${pct}%)</span>`:`<span class="ddn">▼ ${fmtKm(Math.abs(d))} ${unit} (${Math.abs(pct)}%)</span>`}
 // Simple single-series column chart (SVG). cols:[{label,value,sub,hi}] – hi = highlighted (current period)
-function columnChart(cols,{h=180,unit='km',labelTip=true}={}){
-  const narrow=window.innerWidth<700,W=narrow?360:640,pad={l:30,r:6,t:18,b:26},thin=narrow&&cols.length>8,iw=W-pad.l-pad.r,ih=h-pad.t-pad.b,max=Math.max(1,...cols.map(c=>c.value));
+function columnChart(cols,{h=180,unit='km',labelTip=true,wide=false}={}){
+  const narrow=window.innerWidth<700,W=narrow?360:wide?1100:640,pad={l:30,r:6,t:18,b:26},thin=narrow&&cols.length>8,iw=W-pad.l-pad.r,ih=h-pad.t-pad.b,max=Math.max(1,...cols.map(c=>c.value));
   const step=[1,2,5,10,20,25,50,100,200,250,500].find(s=>max/s<=4)||Math.ceil(max/4),top=Math.ceil(max/step)*step;
   const y=v=>pad.t+ih-(v/top)*ih,slot=iw/cols.length,bw=Math.min(24,slot*0.62);
   const grid=[...Array(Math.round(top/step)+1)].map((_,i)=>{const v=i*step;return `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" class="cg"/><text x="${pad.l-6}" y="${y(v)+3.5}" class="ct" text-anchor="end">${v}</text>`}).join('');
@@ -4605,7 +4605,7 @@ function columnChart(cols,{h=180,unit='km',labelTip=true}={}){
   const bars=cols.map((c,i)=>{const cx=pad.l+slot*i+slot/2,x=cx-bw/2,top_=y(c.value),hgt=Math.max(0,pad.t+ih-top_),r=Math.min(4,hgt);
     const path=hgt>0?`<path d="M${x},${pad.t+ih}V${top_+r}Q${x},${top_} ${x+r},${top_}H${x+bw-r}Q${x+bw},${top_} ${x+bw},${top_+r}V${pad.t+ih}Z" class="cb ${c.hi?'hi':''}"/>`:'';
     const lab=labelTip&&c.value>0&&(c.hi||c.value===maxV)?`<text x="${cx}" y="${top_-5}" class="cv" text-anchor="middle">${fmtKm(c.value)}</text>`:'';
-    return `<g class="ccol" data-tip="${esc(c.label+(c.sub?' · '+c.sub:'')+': '+fmtKm(c.value)+' '+unit)}">${path}${lab}<rect x="${pad.l+slot*i}" y="${pad.t}" width="${slot}" height="${ih}" fill="transparent"/>${!thin||c.hi||(cols.length-1-i)%2===0?`<text x="${cx}" y="${h-8}" class="ct ${c.hi?'cth':''}" text-anchor="middle">${esc(c.label)}</text>`:''}</g>`}).join('');
+    return `<g class="ccol" data-tip="${esc(c.label+(c.sub?' · '+c.sub:'')+': '+fmtKm(c.value)+' '+unit)}">${path}${lab}<rect x="${pad.l+slot*i}" y="${pad.t}" width="${slot}" height="${ih}" fill="transparent"/>${c.tick!=null||!thin||c.hi||(cols.length-1-i)%2===0?`<text x="${cx}" y="${h-8}" class="ct ${c.hi?'cth':''}" text-anchor="middle">${esc(c.tick!=null?c.tick:c.label)}</text>`:''}</g>`}).join('');
   return `<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(cols.map(c=>c.label+' '+fmtKm(c.value)+' '+unit).join(', '))}">${grid}<line x1="${pad.l}" x2="${W-pad.r}" y1="${pad.t+ih}" y2="${pad.t+ih}" class="cx0"/>${bars}</svg><div class="ctip" hidden></div></div>`;
 }
 function homeUpcoming(mid){
@@ -4740,7 +4740,9 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
   const a1=active(1),a7=active(7),a30=active(30),linked=members.filter(([,m])=>m.linkedUser);
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const daysCols=[...Array(30)].map((_,i)=>{const d=addDays(t,i-29),n=Object.keys((L.days[d]||{}).users||{}).length,mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5,7)-1];
-    return {label:(i===0||d.slice(8)==='01'?mon+' ':'')+(+d.slice(8)),sub:fmtDate(d).replace(/, \d{4}$/,''),value:n,hi:d===t}});
+    const step=innerWidth<700?7:3,near1=[-2,-1,1,2].some(k=>addDays(d,k).slice(8)==='01'),show=d===t||d.slice(8)==='01'||((29-i)%step===0&&!near1);   // a label every few days (always today and the 1st)
+    return {label:fmtDate(d).replace(/, \d{4}$/,''),tick:show?String(+d.slice(8)):'',mon,first1:d.slice(8)==='01',value:n,hi:d===t}});
+  {let named=false;daysCols.forEach(c=>{if(c.tick&&(c.first1||!named)){c.tick=c.mon+' '+c.tick;named=true}})}   // month on the first label and on the 1st
   const devs={phone:0,tablet:0,desktop:0};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.values(d.users||{}).forEach(v=>Object.entries(uDevs(v)).forEach(([k,n])=>{devs[k]=(devs[k]||0)+(+n||0)}))});const devT=Object.values(devs).reduce((a,b)=>a+b,0);
   const daysActive=uid=>Object.values(L.days).filter(d=>d.date>=addDays(t,-29)&&(d.users||{})[uid]).length;
   const visits30=uid=>Object.values(L.days).reduce((a,d)=>a+(d.date>=addDays(t,-29)?uVisits((d.users||{})[uid]):0),0);
@@ -4756,7 +4758,7 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
     .sort((a,b)=>String(b.last).localeCompare(String(a.last))||mName(a.id).localeCompare(mName(b.id)));
   const tile=(v,l,s)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="dl">${s}</div>`:''}</div>`;
   return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today',todayVisits?`${todayVisits} visit${todayVisits===1?'':'s'}`:'')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
-  <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people'}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
+  <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people',wide:true}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
     ${(()=>{const f=Object.keys(L.days).sort()[0];return f&&f>addDays(t,-29)?`<p class="tag" style="margin:6px 0 0">Counting started ${esc(fmtDate(f))} – the chart fills in as people use the portal.</p>`:''})()}
     <p class="tag" style="margin:6px 0 0">Visits by device (30 days): 📱 phone ${pct(devs.phone,devT)} · 💻 desktop ${pct(devs.desktop,devT)} · tablet ${pct(devs.tablet,devT)}</p></div>
   <div class="home-grid"><div class="sec"><h4>By program</h4><table class="t"><thead><tr><th>Program</th><th class="ra">Members</th><th class="ra">Signed up</th><th class="ra">Active 30 d</th></tr></thead><tbody>
