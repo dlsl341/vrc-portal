@@ -389,6 +389,15 @@ Every on-water session page shows its **safety fleet**: the coaches (each counts
 - Coaches and members with an approved PCOC can tap **🛟 I'll drive safety** (or **Step off safety**) on any upcoming on-water session.
 - If something is short – not enough coaches or launches, no safety boat, or a driver without a PCOC – the session shows ⚠ and admins are told 3 days ahead.
 
+## admin-staff | Staff attendance export | admin | staff
+**Admin → 📋 Staff attendance export** shows who coached, coxed and drove a safety boat in a period, with sessions and hours.
+- Pick **Last month**, **This month**, **Last 2 weeks** or your own dates; untick roles or pick programs to narrow it down.
+- **⬇ Summary CSV** = one row per person (member number, email, sessions and hours per role, totals) – ready for a spreadsheet. **⬇ Every session CSV** lists each session worked, for checking.
+- **Coaches and safety-boat drivers** come from the Coach schedule for each date. Admins can go back up to 8 weeks there (‹) and use **Correct coaches** / **Correct safety fleet** on a past session if someone didn't come – then tap **↻ Refresh**.
+- **Coxes** come from the boats booked, minus anyone marked as a no-show at check-in.
+- Cancelled classes don't count. Hours run from the session's start to end time.
+- A session's usual (every-week) coaches count for past dates too, so check the period after changing usual coaches. Names marked "typed – not linked" were typed by hand – match them on the Coach schedule first.
+
 ## admin-coaches | Assigning coaches (usual coaches, typed names) | admin | coaching
 - **Assign coach** appears on every upcoming session with no coach; **Change coaches** on the rest. Tick one or more coaches. The program's coaches are listed; **+ Add a coach from another program** opens the rest, for emergencies. Members need the **Coach** role and "Coaches these programs" (Edit member) to be listed.
 - Tick **Make these the usual coaches** to use them every week; without the tick only that date changes. **Edit session → Usual coaches** does the same, and **Edit this date** changes one date.

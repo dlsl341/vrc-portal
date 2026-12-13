@@ -185,3 +185,33 @@ export function coverIssues({ sessions, occ, slots, programs, bookings, pcoc, no
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Staff attendance (admin export). Between `from` and `to` (and not after `today`):
+//  coach / safety – from the Coach schedule for each date that ran (cancelled classes don't count); a coach name typed by hand
+//                   (not linked to a member) is listed with name and memberId null
+//  cox            – from bookings (boats out that day), minus anyone the coach marked as a no-show at check-in
+// Each row: {date, sid, programId, role coach|cox|safety, memberId, name?, hours, status scheduled|present|late|not marked}
+export const sessionHours = s => (s && s.start && s.end) ? Math.max(0, toMin(s.end) - toMin(s.start)) / 60 : null;
+export function staffLog({ sessions, occ, slots, bookings, attendance, from, to, today }) {
+  const last = to < today ? to : today, out = [], days = Math.round((Date.parse(last + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5) + 1;
+  if (days <= 0) return out;
+  for (const o of occurrences(sessions, occ, from, days)) {
+    const s = sessions[o.sid] || {}, hours = sessionHours(s);
+    const cs = coachesFor(sessions, slots, o);
+    for (const m of cs) out.push({ date: o.date, sid: o.sid, programId: o.programId, role: 'coach', memberId: m, hours, status: 'scheduled' });
+    if (!cs.length) { const nm = namedCoach(sessions, occ, o); if (nm) out.push({ date: o.date, sid: o.sid, programId: o.programId, role: 'coach', memberId: null, name: nm, hours, status: 'typed name' }); }
+    if (s.type !== 'erg') for (const m of safetyFor(sessions, slots, o)) out.push({ date: o.date, sid: o.sid, programId: o.programId, role: 'safety', memberId: m, hours, status: 'scheduled' });
+  }
+  const seen = new Set();
+  for (const b of Object.values(bookings || {})) {
+    if (!b || !b.cox || b.date < from || b.date > last) continue;
+    const key = slotKey(b.sessionId, b.date), s = (sessions || {})[b.sessionId] || {};
+    if (((occ || {})[key] || {}).cancelled || seen.has(key + '|' + b.cox)) continue;
+    const mark = (((attendance || {})[key] || {}).marks || {})[b.cox];
+    if (mark === 'absent') continue;
+    seen.add(key + '|' + b.cox);
+    out.push({ date: b.date, sid: b.sessionId, programId: s.programId, role: 'cox', memberId: b.cox, hours: sessionHours(s), status: mark || 'not marked' });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || String((sessions[a.sid] || {}).start).localeCompare(String((sessions[b.sid] || {}).start)) || a.role.localeCompare(b.role));
+}

@@ -453,7 +453,7 @@ tr.inact td{opacity:.55}
 .ww-mt{flex:1;min-width:140px;font-weight:600}.ww-go{font-size:13px;color:var(--red-d);font-weight:600;white-space:nowrap}.ww-go::after{content:' ›'}.ww-mini[open] .ww-go::after{content:' ▾'}.ww-mini[open] .ww-go{color:var(--ink2)}.ww-mb{padding:0 12px 12px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
 .cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
-.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.fleet{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fbf8;font-size:14px}.fleet.short{background:#fff8ec;border-color:#f0c47a}.fleet-l{margin-top:3px}.fleet-p{margin-top:3px;color:var(--warn);font-weight:600}.fleet-ok{margin-top:3px;color:var(--ok);font-weight:600}.sf-rules{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
+.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.sp-f{display:flex;flex-direction:column;gap:10px}.sp-dates{display:flex;gap:12px;flex-wrap:wrap}.sp-dates label{display:flex;gap:6px;align-items:center;font-size:14px}.sp-dates input{width:auto}.sp-t td,.sp-t th{white-space:nowrap}.fleet{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fbf8;font-size:14px}.fleet.short{background:#fff8ec;border-color:#f0c47a}.fleet-l{margin-top:3px}.fleet-p{margin-top:3px;color:var(--warn);font-weight:600}.fleet-ok{margin-top:3px;color:var(--ok);font-weight:600}.sf-rules{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
 .cs-sub{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-sub:first-of-type{border-top:0}
 .cs-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.cs-wl{font-weight:600;padding:0 8px}.cs-iss ul{margin:6px 0 0;padding-left:18px}
 .shead .stype{margin:2px 0 0;font-size:13px;color:var(--ink2)}.shead .stype .lnk{font-size:12px;margin-left:6px;background:none;border:0;cursor:pointer;padding:0}
@@ -712,7 +712,7 @@ function route(){S.checkin=false;if(S.cb&&!location.hash.startsWith('#'+S.cb.has
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
   else if(h==='logs-msg'){S.sess=null;S.view='logs';S.logTab='msg'}
-  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
+  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs','staff'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
@@ -747,8 +747,8 @@ function render(){
   if(loading){m.innerHTML=`<div class="banner">${S.slow?'The fleet data can’t be reached yet. It will appear here once the connection recovers.':'Loading the fleet…'}</div>`;return}
   const stale=S.slow?`<div class="callout">Connection is slow – what you see may be out of date.</div>`:'';
   syncMyAdmin();
-  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='logs'?(canAdmin()?viewLogs():`<div class="banner"><h3>Admins only</h3>Usage and message logs are for club admins.</div>`):S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
-  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='logs'&&canAdmin())bindLogs();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
+  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='staff'?(canAdmin()?viewStaff():`<div class="banner"><h3>Admins only</h3>The staff export is for club admins.</div>`):S.view==='logs'?(canAdmin()?viewLogs():`<div class="banner"><h3>Admins only</h3>Usage and message logs are for club admins.</div>`):S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
+  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='logs'&&canAdmin())bindLogs();else if(S.view==='staff'&&canAdmin())bindStaff();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
   if(S.open)renderDrawer();else if(S.openM)renderMemberDrawer();
 }
 
@@ -4519,10 +4519,11 @@ const csStaff=()=>csOn()&&(canAdmin()||isCoachRole());
 const coachesOf=pid=>Object.entries(S.members).filter(([,m])=>(m.roles||[]).includes('coach')&&(m.coachPrograms||[]).includes(pid)&&m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName));
 const myCoachProgs=()=>{const m=S.members[myMemberId()];return (m&&(m.roles||[]).includes('coach')&&m.coachPrograms)||[]};
 const csO=(sid,d)=>({sid,date:d,key:CS.slotKey(sid,d)});
-const dateCoaches=(sid,d)=>CS.coachesFor(S.sessions,S.cslots||{},csO(sid,d));   // that date's coaches, else the session's default coaches
+const slotsAll=()=>S.cslotsOld?{...S.cslotsOld,...(S.cslots||{})}:(S.cslots||{});   // live (from a week ago) + older weeks an admin opened
+const dateCoaches=(sid,d)=>CS.coachesFor(S.sessions,slotsAll(),csO(sid,d));   // that date's coaches, else the session's default coaches
 const slotCoach=(sid,d)=>dateCoaches(sid,d)[0]||null;
-const coachIsDefault=(sid,d)=>CS.isDefaultCoach(S.sessions,S.cslots||{},csO(sid,d));
-const hasSlot=(sid,d)=>!!CS.slotList((S.cslots||{})[CS.slotKey(sid,d)]);
+const coachIsDefault=(sid,d)=>CS.isDefaultCoach(S.sessions,slotsAll(),csO(sid,d));
+const hasSlot=(sid,d)=>!!CS.slotList(slotsAll()[CS.slotKey(sid,d)]);
 const sessDefaults=s=>Array.isArray((s||{}).coachIds)?s.coachIds:((s||{}).coachId?[s.coachId]:[]);
 const csName=(s,p)=>{const t=(s&&s.title)||'',n=(p&&p.name)||'';return t.toLowerCase().startsWith(n.toLowerCase())?t:[n,t].filter(Boolean).join(' ')};
 const csIssueText=i=>{const s=S.sessions[i.sid]||{},p=S.programs[i.programId]||{},when=`${esc(csName(s,p))} · ${esc(dayLabel(i.date))} ${esc(fmtTime(s.start||''))}`;
@@ -4552,7 +4553,7 @@ function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach sche
       const who=coachesOf(o.programId);const avl=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='yes'&&mid!==c).map(([mid])=>mName(mid)),away=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='no').map(([mid])=>mName(mid));
       const past=CS.startMs(d,s.start)<Date.now();
       return `<div class="cs-row ${past?'past':''}"><div class="cs-s"><span class="dot" style="background:${esc(p.color||'#888')}"></span><a class="cs-open" href="#s-${esc(o.sid)}-${d.replace(/-/g,'')}" title="Open the session"><b>${esc(csName(s,p))}</b></a> <span class="tag">${esc(timeRange(s))}${past?' · done':''}</span>
-          <div class="cs-c">${csCoachPill(o.sid,d)} ${past?'':fleetPills(o.sid,d)}${pending?' <span class="pill s-repair">Sub requested</span>':''}${(avl.length||away.length)&&(admin||iCoach)?` <span class="tag">${avl.length?'Available: '+esc(avl.join(', ')):''}${avl.length&&away.length?' · ':''}${away.length?'Away: '+esc(away.join(', ')):''}</span>`:''}</div></div>
+          <div class="cs-c">${csCoachPill(o.sid,d)} ${past?(S.sessions[o.sid]||{}).type!=='erg'?dateSafety(o.sid,d).map(m=>`<span class="pill s-available">🛟 ${esc(mName(m))}</span>`).join(' '):'':fleetPills(o.sid,d)}${pending?' <span class="pill s-repair">Sub requested</span>':''}${(avl.length||away.length)&&(admin||iCoach)?` <span class="tag">${avl.length?'Available: '+esc(avl.join(', ')):''}${avl.length&&away.length?' · ':''}${away.length?'Away: '+esc(away.join(', ')):''}</span>`:''}</div></div>
         <div class="cs-a">${csActionsHtml(o.sid,d)}</div></div>`}).join('')}</div>`};
   const days=[...Array(7)].map((_,i)=>CS.addDays(ws,i));
   return `<div class="page-h"><div><h2>Coach schedule</h2><p>Who’s coaching each session. Sign up for sessions in your programs, mark when you’re away, and ask for a sub if you can’t make it.</p></div>${me&&mine.length?`<button class="btn" id="csAway">+ Away time</button>`:''}</div>
@@ -4560,7 +4561,7 @@ function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach sche
    ${admin?csTypedHtml():''}
    ${subs.length?`<div class="sec"><h4><span>Sub requests</span></h4>${subs.map(subLine).join('')}</div>`:''}
    ${(a.away||[]).filter(r=>(r.to||r.from)>=today()).length?`<div class="sec"><h4><span>Your away time</span></h4>${(a.away||[]).map((r,i)=>(r.to||r.from)>=today()?`<div class="cs-sub"><div>${esc(fmtDate(r.from))}${r.to&&r.to!==r.from?' – '+esc(fmtDate(r.to)):''}${r.note?` <span class="tag">${esc(r.note)}</span>`:''}</div><button class="btn sm" data-csawdel="${i}">Remove</button></div>`:'').join('')}</div>`:''}
-   <div class="cs-bar"><div class="chips"><button class="chip" data-csw="-1" ${off<=0?'disabled':''}>‹</button><span class="cs-wl">Week of ${esc(fmtDate(ws))}${off===0?' · this week':off===1?' · next week':''}</span><button class="chip" data-csw="1" ${off>=5?'disabled':''}>›</button></div>
+   <div class="cs-bar"><div class="chips"><button class="chip" data-csw="-1" ${off<=(admin?-8:0)?'disabled':''}>‹</button><span class="cs-wl">Week of ${esc(fmtDate(ws))}${off===0?' · this week':off===1?' · next week':off===-1?' · last week':''}</span><button class="chip" data-csw="1" ${off>=5?'disabled':''}>›</button></div>
      <div class="chips scroll">${mine.length?`<button class="chip ${S.csScope==='mine'?'on':''}" data-cssc="mine">My programs</button>`:''}<button class="chip ${S.csScope==='all'?'on':''}" data-cssc="all">All programs</button>${admin||mine.length?`<button class="chip tog ${S.csGap?'on':''}" data-csgap>No coach yet</button>`:''}</div></div>
    ${occs.length?days.map(day).join(''):`<div class="empty">${S.csGap?'Every session this week has a coach. 🎉':'No sessions this week.'}</div>`}`}
 function csCoachPill(sid,d){const cs=dateCoaches(sid,d),me=myMemberId();
@@ -4568,7 +4569,8 @@ function csCoachPill(sid,d){const cs=dateCoaches(sid,d),me=myMemberId();
   const nm=CS.namedCoach(S.sessions,S.occ,csO(sid,d));
   return nm?`<span class="pill s-available" title="A name typed by hand – not linked to a member, so it doesn’t get reminders or sub requests">🧢 ${esc(nm)}</span> <span class="tag">typed name${canAdmin()?' – match it above':''}</span>`:`<span class="pill s-dnr">No coach yet</span>`}
 // buttons for one session (Coach schedule rows and the session page): sign up / every week / sub / step down / availability; admins assign
-function csActionsHtml(sid,d){const s=S.sessions[sid]||{};if(!csOn()||CS.startMs(d,s.start)<Date.now())return '';
+function csActionsHtml(sid,d){const s=S.sessions[sid]||{};if(!csOn())return '';
+  if(CS.startMs(d,s.start)<Date.now())return canAdmin()?`<button class="btn sm" data-csassign="${esc(sid)}|${d}" title="Correct who coached – used for the staff attendance export">Correct coaches</button>`:'';
   const me=myMemberId(),cs=dateCoaches(sid,d),onIt=!!me&&cs.includes(me),iCoach=myCoachProgs().includes(s.programId),admin=canAdmin(),k=CS.slotKey(sid,d),key=`${esc(sid)}|${d}`;
   const pending=Object.values(S.csubs||{}).some(r=>r.status==='open'&&r.slotId===k&&r.from===me),v=me?CS.availOf(S.coachAv,me,sid,d):null;
   const weekly=!!me&&sessDefaults(s).includes(me);
@@ -4641,15 +4643,19 @@ async function csTypedUse(k,id,mid){
   return guarded(async()=>{await slotWrite(o.sessionId,o.date,{coaches:[mid]});
     await S.db.doc('occurrences/'+id).set({coach:'',updatedAt:nowIso()},{merge:true})},`${mName(mid)} is coaching ${dayLabel(o.date)}`)}
 // one session date's coachSlots doc, written whole: coaches / safety = a list, null = back to the usual, undefined = keep as is
-async function slotWrite(sid,d,{coaches,safety}){const k=CS.slotKey(sid,d),s=S.sessions[sid]||{},sl=(S.cslots||{})[k]||null;
+// admins looking at past weeks: load those weeks' coachSlots once (the live list starts a week ago)
+async function csLoadOld(){if(S._csOldBusy||S.cslotsOld)return;S._csOldBusy=true;
+  try{const q=await S.db.collection('coachSlots').where('date','>=',addDays(CS.weekStart(today()),-56)).where('date','<',addDays(today(),-7)).get();S.cslotsOld=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}catch(e){S.cslotsOld={}}
+  S._csOldBusy=false;renderSoon()}
+async function slotWrite(sid,d,{coaches,safety}){const k=CS.slotKey(sid,d),s=S.sessions[sid]||{},sl=slotsAll()[k]||null;
   const out={sessionId:sid,date:d,programId:s.programId,by:S.me,updatedAt:nowIso()};
   const c=coaches===undefined?CS.slotList(sl):coaches,f=safety===undefined?(sl&&Array.isArray(sl.safety)?sl.safety:null):safety;
   if(c)out.coaches=[...new Set(c.filter(Boolean))];if(f)out.safety=[...new Set(f.filter(Boolean))];
-  if(!out.coaches&&!out.safety){if(sl)await S.db.doc('coachSlots/'+k).delete();return}
-  await S.db.doc('coachSlots/'+k).set(out)}
+  if(!out.coaches&&!out.safety){if(sl)await S.db.doc('coachSlots/'+k).delete();if(S.cslotsOld)delete S.cslotsOld[k];return}
+  await S.db.doc('coachSlots/'+k).set(out);if(S.cslotsOld&&d<addDays(today(),-7))S.cslotsOld[k]=out}
 async function csSetCoaches(sid,d,list,msg){return guarded(()=>slotWrite(sid,d,{coaches:list}),msg||'Saved')}
 /* ---------- Safety fleet (on-water sessions): coach boats (the date's coaches) + safety boats; every driver needs an approved PCOC ---------- */
-const dateSafety=(sid,d)=>CS.safetyFor(S.sessions,S.cslots||{},csO(sid,d));
+const dateSafety=(sid,d)=>CS.safetyFor(S.sessions,slotsAll(),csO(sid,d));
 const canDrive=mid=>{const m=S.members[mid]||{};return m.status!=='inactive'&&(m.pcoc===true||(m.roles||[]).includes('coach'))};
 function fleetCheck(sid,d){const s=S.sessions[sid]||{};return CS.coverCheck({rule:CS.safetyRule(S.programs[s.programId],s.programId),boats:CS.boatsOut(S.bookings,sid,d),coaches:dateCoaches(sid,d),safety:dateSafety(sid,d),pcoc:pcocMap()})}
 const fleetProbText=p=>p.kind==='coaches'?`${p.have}/${p.need} coaches`:p.kind==='cover'?`${p.have}/${p.need} launches`:p.kind==='safetyboat'?'no safety boat':`no PCOC: ${p.who.map(mName).join(', ')}`;
@@ -4662,6 +4668,7 @@ function fleetHtml(sid,d){const s=S.sessions[sid]||{};if(s.type==='erg'||!csOn()
   return `<div class="fleet ${c.problems.length?'short':''}"><div><b>Safety fleet</b> <span class="tag">${esc(need)}</span></div>
     <div class="fleet-l">🚤 Coach boats: ${who(cs)} · 🛟 Safety boats: ${who(sf)}</div>
     ${(probs=>probs.length?`<div class="fleet-p">⚠ ${esc(probs.join(' · '))}</div>`:c.boats?'<div class="fleet-ok">✓ Enough coaches and launches</div>':'')([...(!cs.length&&c.need.coaches?['no coach yet']:[]),...c.problems.map(fleetProbText)])}
+    ${!live&&canAdmin()?`<div class="actions" style="margin:6px 0 0"><button class="btn sm" data-sfedit="${key}">Correct safety fleet</button></div>`:''}
     ${live?`<div class="actions" style="margin:6px 0 0">${me&&canDrive(me)?(sf.includes(me)?`<button class="btn sm" data-sfme="${key}|off">Step off safety</button>`:`<button class="btn sm" data-sfme="${key}|on">🛟 I’ll drive safety</button>`):''}${canAdmin()?`<button class="btn sm" data-sfedit="${key}">Edit safety fleet</button>`:''}</div>`:''}</div>`}
 function bindFleet(root){root.querySelectorAll('[data-sfme]').forEach(b=>b.onclick=()=>{const [sid,d,v]=b.dataset.sfme.split('|'),me=myMemberId(),cur=dateSafety(sid,d);
     if(v==='on'&&!pcocMap()[me])toast('You need an approved PCOC to drive – upload yours on My profile');
@@ -4690,7 +4697,7 @@ function csSubForm(sid,d){const s=S.sessions[sid]||{},pid=s.programId,me=myMembe
 function bindCoaching(){chipsShowOn();const me=myMemberId();bindCsActions(document);bindFleet(document);
   document.querySelectorAll('[data-csgap]').forEach(b=>b.onclick=()=>{S.csGap=!S.csGap;render()});
   document.querySelectorAll('[data-cstyped]').forEach(b=>{const go=v=>{const [k,id,mid]=v.split('|');if(mid)csTypedUse(k,id,mid)};if(b.tagName==='SELECT')b.onchange=()=>go(b.value);else b.onclick=()=>go(b.dataset.cstyped)});
-  document.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{S.csWeek=Math.max(0,Math.min(5,(S.csWeek||0)+ +b.dataset.csw));render()});
+  document.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{S.csWeek=Math.max(canAdmin()?-8:0,Math.min(5,(S.csWeek||0)+ +b.dataset.csw));if(S.csWeek<0)csLoadOld();render()});
   document.querySelectorAll('[data-cssc]').forEach(b=>b.onclick=()=>{S.csScope=b.dataset.cssc;render()});
   document.querySelectorAll('[data-csawdel]').forEach(b=>b.onclick=()=>{const a=(S.coachAv||{})[me]||{};const away=[...(a.away||[])];away.splice(+b.dataset.csawdel,1);csSaveAvail({...a,away})});
   document.querySelectorAll('[data-cstake]').forEach(b=>b.onclick=()=>guarded(()=>S.db.doc('subRequests/'+b.dataset.cstake).update({status:'accepted',takenBy:me,takenAt:nowIso()}),'Thanks – the session is yours in a moment'));
@@ -5259,6 +5266,73 @@ function claimItem(uid,c){
     ${c.note?`<div class="muted" style="margin-top:3px">“${esc(c.note)}”</div>`:''}<div class="when">Sent ${fmtDate(c.at)}</div></div>
     <div class="actions" style="margin:0;flex:none"><button class="btn sm pri" data-approve="${esc(uid)}">Approve</button><button class="btn sm" data-reject="${esc(uid)}">Decline</button></div></div>`;
 }
+/* ---------- Staff attendance (admin export) ----------
+   Coaches + safety drivers from the Coach schedule for each date that ran; coxes from bookings minus check-in no-shows
+   (CS.staffLog). Past coachSlots are loaded on demand for the chosen period (only the last week is kept live). */
+S.sp=null;
+const SP_ROLES={coach:'Coach',cox:'Cox',safety:'Safety boat'};
+function spPeriod(k){const t=today(),d=pd(t),ym=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
+  if(k==='this')return [ym(d.getFullYear(),d.getMonth())+'-01',t];
+  if(k==='last'){const p=new Date(d.getFullYear(),d.getMonth()-1,1),e=new Date(d.getFullYear(),d.getMonth(),0);return [ym(p.getFullYear(),p.getMonth())+'-01',ym(e.getFullYear(),e.getMonth())+'-'+String(e.getDate()).padStart(2,'0')]}
+  if(k==='2w')return [addDays(t,-13),t];
+  return null}
+async function spLoad(){const sp=S.sp;sp.loading=true;sp.error=null;renderSoon();
+  try{const q=await S.db.collection('coachSlots').where('date','>=',sp.from).where('date','<=',sp.to).get();
+    sp.slots=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));sp.loadedKey=sp.from+'|'+sp.to}
+  catch(e){sp.error=(e&&e.message)||'Could not load the coach schedule.'}
+  sp.loading=false;renderSoon()}
+function spRows(){const sp=S.sp;if(!sp.slots)return [];
+  return CS.staffLog({sessions:S.sessions,occ:S.occ||{},slots:sp.slots,bookings:S.bookings,attendance:S.attendance||{},from:sp.from,to:sp.to,today:today()})
+    .filter(r=>sp.roles.includes(r.role)&&(!sp.progs.length||sp.progs.includes(r.programId)))}
+const spWho=r=>r.memberId?mName(r.memberId):`${r.name} (typed – not linked)`;
+function spSummary(rows){const by={};
+  for(const r of rows){const k=r.memberId||'typed:'+r.name;const x=by[k]||(by[k]={k,memberId:r.memberId,name:spWho(r),roles:{},sessions:0,hours:0,noTime:0});
+    const ro=x.roles[r.role]||(x.roles[r.role]={n:0,h:0});ro.n++;x.sessions++;if(r.hours==null)x.noTime++;else{ro.h+=r.hours;x.hours+=r.hours}}
+  return Object.values(by).sort((a,b)=>a.name.localeCompare(b.name))}
+const spH=h=>Math.round(h*100)/100;
+function spCsv(kind){const sp=S.sp,rows=spRows(),q=v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`;let out;
+  const no=mid=>mid?((privOf(mid)||{}).memberNo||''):'',em=mid=>mid?((privOf(mid)||{}).email||''):'';
+  if(kind==='summary'){const roles=sp.roles;
+    out=[['Name','Member number','Email',...roles.flatMap(r=>[SP_ROLES[r]+' sessions',SP_ROLES[r]+' hours']),'Total sessions','Total hours','Sessions without a time']];
+    spSummary(rows).forEach(x=>out.push([x.name,no(x.memberId),em(x.memberId),...roles.flatMap(r=>[(x.roles[r]||{}).n||0,spH((x.roles[r]||{}).h||0)]),x.sessions,spH(x.hours),x.noTime]))}
+  else{out=[['Date','Session','Program','Start','End','Role','Name','Member number','Hours','Status']];
+    rows.forEach(r=>{const s=S.sessions[r.sid]||{};out.push([r.date,s.title||r.sid,(S.programs[r.programId]||{}).name||'',s.start||'',s.end||'',SP_ROLES[r.role],spWho(r),no(r.memberId),r.hours==null?'':spH(r.hours),r.status])})}
+  const u=URL.createObjectURL(new Blob([out.map(r=>r.map(q).join(',')).join('\n')+'\n'],{type:'text/csv'}));const a=document.createElement('a');a.href=u;
+  a.download=`staff-${kind==='summary'?'summary':'sessions'}_${sp.from}_to_${sp.to}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function viewStaff(){
+  if(!S.sp){const [f,t]=spPeriod('last');S.sp={from:f,to:t,pk:'last',roles:['coach','cox','safety'],progs:[]}}
+  const sp=S.sp;if(!sp.loading&&!sp.error&&sp.loadedKey!==sp.from+'|'+sp.to)setTimeout(spLoad,0);
+  const rows=spRows(),sum=spSummary(rows),tot=sum.reduce((a,x)=>a+x.hours,0);
+  const progs=Object.entries(S.programs).filter(([,p])=>p.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
+  const roleCols=sp.roles.filter(r=>sum.some(x=>x.roles[r]));
+  return `<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Staff attendance</h2><p>Who coached, coxed and drove safety boats, and for how long.</p></div></div>
+  <div class="sec sp-f">
+    <div class="chips scroll">${[['last','Last month'],['this','This month'],['2w','Last 2 weeks']].map(([k,l])=>`<button class="chip ${sp.pk===k?'on':''}" data-sppk="${k}">${l}</button>`).join('')}</div>
+    <div class="sp-dates"><label>From <input type="date" class="f" id="spFrom" value="${sp.from}"></label><label>To <input type="date" class="f" id="spTo" value="${sp.to}"></label></div>
+    <div class="chips scroll">${Object.entries(SP_ROLES).map(([k,l])=>`<button class="chip tog ${sp.roles.includes(k)?'on':''}" data-sprole="${k}">${l}</button>`).join('')}</div>
+    <div class="chips scroll"><button class="chip ${!sp.progs.length?'on':''}" data-spprog="">All programs</button>${progs.map(([pid,p])=>`<button class="chip ${sp.progs.includes(pid)?'on':''}" data-spprog="${esc(pid)}">${esc(p.name)}</button>`).join('')}</div>
+  </div>
+  ${sp.error?`<div class="callout bad">${esc(sp.error)}</div>`:sp.loading||!sp.slots?'<div class="empty">Loading…</div>':`
+  <div class="stats">
+    <div class="stat nf"><div class="v">${sum.filter(x=>x.memberId).length}</div><div class="l">People</div></div>
+    <div class="stat nf"><div class="v">${rows.length}</div><div class="l">Sessions worked</div></div>
+    <div class="stat nf"><div class="v">${spH(tot)}</div><div class="l">Hours</div></div>
+  </div>
+  <div class="actions"><button class="btn pri" id="spSum">⬇ Summary CSV (one row per person)</button><button class="btn" id="spAll">⬇ Every session CSV</button><button class="btn" id="spRe" title="After correcting the Coach schedule">↻ Refresh</button></div>
+  ${sum.length?`<div class="sec"><div class="mtwrap"><table class="t sp-t"><thead><tr><th>Name</th>${roleCols.map(r=>`<th class="ra">${SP_ROLES[r]}</th>`).join('')}<th class="ra">Sessions</th><th class="ra">Hours</th></tr></thead><tbody>
+    ${sum.map(x=>`<tr><td>${x.memberId?`<span class="lnk" data-member="${esc(x.memberId)}">${esc(x.name)}</span>`:`<span class="tag">${esc(x.name)}</span>`}</td>${roleCols.map(r=>`<td class="ra">${x.roles[r]?`${x.roles[r].n} <span class="tag">· ${spH(x.roles[r].h)} h</span>`:'–'}</td>`).join('')}<td class="ra"><b>${x.sessions}</b></td><td class="ra"><b>${spH(x.hours)}</b>${x.noTime?` <span class="tag" title="Sessions with no start/end time">+${x.noTime} untimed</span>`:''}</td></tr>`).join('')}
+  </tbody></table></div></div>`:'<div class="empty">Nobody worked a session in this period (for the roles and programs picked).</div>'}`}
+  <p class="tag">Coaches and safety-boat drivers come from the <b>Coach schedule</b> – what was set for each date. If someone didn’t come, change that date on the Coach schedule and download again. Coxes come from the boats booked, minus anyone marked as a no-show at check-in. Cancelled classes don’t count. Hours = the session’s start to end time. Names marked “typed – not linked” were typed by hand – match them on the Coach schedule so they count for the right person.</p>`}
+function bindStaff(){const m=$('#main'),sp=S.sp;if(!sp)return;
+  m.querySelectorAll('[data-sppk]').forEach(b=>b.onclick=()=>{const [f,t]=spPeriod(b.dataset.sppk);Object.assign(sp,{from:f,to:t,pk:b.dataset.sppk,slots:null,loadedKey:null});render()});
+  const dt=()=>{const f=$('#spFrom').value,t=$('#spTo').value;if(!f||!t||t<f)return toast('Pick a “From” date before the “To” date');Object.assign(sp,{from:f,to:t,pk:null,slots:null,loadedKey:null});render()};
+  const f=$('#spFrom'),t=$('#spTo');if(f)f.onchange=dt;if(t)t.onchange=dt;
+  m.querySelectorAll('[data-sprole]').forEach(b=>b.onclick=()=>{const r=b.dataset.sprole;sp.roles=sp.roles.includes(r)?sp.roles.filter(x=>x!==r):[...sp.roles,r];render()});
+  m.querySelectorAll('[data-spprog]').forEach(b=>b.onclick=()=>{const p=b.dataset.spprog;sp.progs=!p?[]:sp.progs.includes(p)?sp.progs.filter(x=>x!==p):[...sp.progs,p];render()});
+  m.querySelectorAll('[data-member]').forEach(el=>el.onclick=()=>openMember(el.dataset.member));
+  const a=$('#spSum');if(a)a.onclick=()=>spCsv('summary');const re=$('#spRe');if(re)re.onclick=()=>{sp.loadedKey=null;sp.slots=null;render()};const b=$('#spAll');if(b)b.onclick=()=>spCsv('all');
+}
+
 function viewAdmin(){
   if(!canAdmin())return `<div class="banner"><h3>Admins only</h3>This page is for club admins.</div>`;
   const pend=pendingClaims();const all=Object.values(S.members);
@@ -5282,6 +5356,7 @@ function viewAdmin(){
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}
   <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage & message logs</a></div>
+  <div class="sec"><h4>Staff attendance</h4><p class="tag" style="margin:0 0 8px">Sessions and hours each coach, cox and safety-boat driver worked in a period – download a CSV.</p><a class="btn" href="#staff">📋 Staff attendance export</a></div>
   ${mailLogHtml()}
   ${versionHtml()}
   ${adminRoster()}`;
