@@ -640,7 +640,7 @@ async function init(){
   S._slowT=setTimeout(()=>{S.slow=true;render()},10000);
   sub('boats','boats');sub('issues','issues');sub('maintenance','maint');sub('events','events');
   sub('members','members');sub('activity','activity');sub('crews','crews');
-  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('weeklyWorkouts','wworkouts',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true,q=>q.orderBy('at','desc').limit(50));sub('viewAsLog','vaLog',true,q=>q.orderBy('at','desc').limit(20))}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
+  sub('programs','programs');sub('results','results',true);sub('attendance','attendance',true);sub('maintJobs','mjobs',true);sub('openErg','openErg',true);sub('coxAvail','coxAvail',true);sub('waitlist','waitlist',true);sub('regattaPublic','regPub',true);sub('regattaInterest','regInt',true);sub('shiftSignups','shSign',true);sub('driverApprovals','drivers',true);sub('privateGear','gear',true);subDoc('appSettings/regatta','regCfgDoc');sub('challenges','challenges',true);sub('feedback','feedback',true);subDoc('appSettings/features','features');subDoc('appSettings/booking','bookCfgDoc');sub('boatHolds','holds',true);sub('boatModels','bmodels',true);sub('maintTeams','mteams',true);sub('maintDone','mdone',true);subDoc('appSettings/maintenance','mcfgDoc');sub('feeRules','feeRules',true);sub('weeklyWorkouts','wworkouts',true);sub('sessionTypes','stypes',true);if(S.isAdmin){sub('registrations','regs',true);subDoc('regJobs/state','regJob');sub('invites','invites',true);sub('fees','fees',true);sub('feeRuns','feeRuns',true)}if(S.isAdmin){sub('mailLog','mailLog',true,q=>q.orderBy('at','desc').limit(50));sub('viewAsLog','vaLog',true,q=>q.orderBy('at','desc').limit(20))}sub('sessions','sessions');sub('bookings','bookings');sub('occurrences','occ',true);
   sub('memberPrefs','mprefs',true);sub('admins','admins',true);subDoc('config/settings','settings');
   if(S.isAdmin){sub('memberPrivate','mpriv',true);sub('claims','claims',true)}
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
@@ -1486,6 +1486,7 @@ function bindMembers(){chipsShowOn();
   {const q=$('#vaQ');if(q)q.oninput=()=>{S.vaQ=q.value;const pos=q.selectionStart;render();const n=$('#vaQ');if(n){n.focus();n.setSelectionRange(pos,pos)}}}
   m.querySelectorAll('[data-viewas]').forEach(el=>el.onclick=()=>startViewAs(el.dataset.viewas));
   {const b=$('#slackCheck');if(b)b.onclick=()=>slackJob('status',b,()=>'✓ Slack is connected')}
+  {const t=$('#wpwSel');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/booking').set({...bookCfg(),waterPerWeek:+t.value,updatedBy:S.me,updatedAt:nowIso()},{merge:true}),+t.value?`Limit set to ${t.value} a week`:'No weekly limit')}
   {const t=$('#csTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),coachSchedule:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Coach schedule turned on':'Coach schedule turned off')}
   {const t=$('#fbTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('appSettings/features').set({...feat(),feedback:t.checked,updatedBy:S.me,updatedAt:nowIso()}),t.checked?'Feedback tab shown to everyone':'Feedback tab hidden from members')}
   {const t=$('#claimMailTog');if(t)t.onchange=()=>guarded(()=>S.db.doc('memberPrefs/'+S.me).set({claimEmails:t.checked},{merge:true}),t.checked?'You’ll get join request emails':'Join request emails off')}
@@ -1800,6 +1801,15 @@ function waitlistHtml(sid,d){
   return blocks?`<div class="sec wl"><h4>Waitlist</h4>${blocks}<p class="tag" style="margin:6px 0 0">When an erg is cancelled, it goes automatically to the first person waiting in that erg’s group, who gets an email.</p></div>`:'';
 }
 const bMembers=b=>[...(b.crew||[]),b.cox].filter(Boolean);
+/* On-water limit per rower per week (Mon–Sun): club default appSettings/booking.waterPerWeek (3 when unset; 0 = no limit),
+   a program can set its own (programs.waterPerWeek). Counts every on-water booking the member rows in (not coxing),
+   any program, cancelled classes excluded. Enforced in the app for members; coaches/admins can override. */
+const bookCfg=()=>((S.bookCfgDoc||{}).booking)||{};
+function waterLimit(sid){const p=progOf(sid);const v=p.waterPerWeek!=null&&p.waterPerWeek!==''?+p.waterPerWeek:bookCfg().waterPerWeek!=null?+bookCfg().waterPerWeek:3;return v>0?v:0}
+function waterCount(mid,d,exceptBid){if(!mid)return 0;const ws=weekStartOf(d),we=addDays(ws,6);let n=0;
+  for(const [bid,b] of Object.entries(S.bookings)){if(bid===exceptBid||b.date<ws||b.date>we||!(b.crew||[]).includes(mid))continue;const s=S.sessions[b.sessionId];if(!s||s.type!=='water'||occ(b.sessionId,b.date).cancelled)continue;n++}
+  return n}
+const waterFull=(mid,sid,d,exceptBid)=>{const L=waterLimit(sid);return !!L&&(S.sessions[sid]||{}).type==='water'&&waterCount(mid,d,exceptBid)>=L};
 function windowState(sid,d){
   const s=S.sessions[sid],p=progOf(sid);const days=p.opensDays==null?6:+p.opensDays;
   const now=new Date();const openAt=pd(addDays(d,-days));openAt.setHours(0,0,0,0);
@@ -1881,7 +1891,8 @@ function viewSession(){
   const full=!!cap&&bk.length>=cap;
   const ergNone=erg&&!full&&!!me&&!mine&&!canManage(id)&&ergGroups(id).length&&!nextErg(id,d,me);
   const regd=!me||regOk(me,d);
-  const canBook=!o.cancelled&&(canManage(id)||(w.state==='open'&&!!me&&regd&&eligible(me,id)&&canMember()&&!full&&!ergNone));
+  const wFull=!erg&&!!me&&!mine&&waterFull(me,id,d);
+  const canBook=!o.cancelled&&(canManage(id)||(w.state==='open'&&!!me&&regd&&eligible(me,id)&&canMember()&&!full&&!ergNone&&!wFull));
   let notice='';
   if(o.cancelled)notice=`<div class="callout bad cancel-note"><b>Cancelled${o.reasonCode||o.reason?' – '+esc(CANCEL_REASONS[o.reasonCode]||o.reason):''}.</b>${o.cancelNotes?`<div style="margin-top:4px">${esc(o.cancelNotes)}</div>`:''}${o.cancelledBy?`<div class="tag" style="margin-top:4px">Cancelled by ${esc(o.cancelledBy)}${o.notified?` · ${o.notified} signed-up member${o.notified===1?' was':'s were'} emailed`:''}</div>`:''}</div>`;
   else if(w.state==='soon')notice=`<div class="callout">Sign-ups open ${dayLabel(w.at,true)}.</div>`;
@@ -1909,7 +1920,7 @@ function viewSession(){
   const rows=bk.map(([bid,b],i)=>{
     const boat=S.boats[b.boatId];const rerig=boat&&b.rig&&b.rig!==boat.currentRig;const amIn=!!me&&bMembers(b).includes(me);
     const isCapt=(!!me&&b.captain===me)||(!!S.me&&b.createdBy===S.me);const live=w.state!=='closed'&&!o.cancelled;
-    const canJoin=live&&!!me&&!amIn&&!mine&&b.open&&(b.crew||[]).some(x=>!x)&&canMember()&&((eligible(me,id)&&regd)||canAdmin());
+    const canJoin=live&&!!me&&!amIn&&!mine&&b.open&&(b.crew||[]).some(x=>!x)&&canMember()&&((eligible(me,id)&&regd&&!wFull)||canAdmin());
     const crew=(b.crew||[]).map(x=>x?`<span class="lnk" data-member="${esc(x)}">${esc(mName(x))}</span>${markBadge(markOf(id,d,x))}`:'<span class="oseat">open seat</span>').join(', ')+(b.cox?` <span class="tag">· cox</span> <span class="lnk" data-member="${esc(b.cox)}">${esc(mName(b.cox))}</span>${markBadge(markOf(id,d,b.cox))}`:(boat&&/\+/.test(b.rig||'')?' <span class="tag">· cox</span> <span class="oseat">needed</span>':''));
     const logged=amIn&&Object.values(S.results).some(r=>r.bookingId===bid&&r.memberId===me);
     const crewCell=crew+editedLine(b)+(!erg&&boat&&BA.isOut(boat.status)&&live?outBoatHtml(bid,b,boat,id,isCapt||canManage(id),avail):'')+bookingNotesHtml(bid,b,id,d);
@@ -1934,6 +1945,7 @@ function viewSession(){
     <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p></div>
     <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
     ${o.note||s.notes?`<div class="tag" style="margin-top:6px">${esc(o.note||s.notes)}</div>`:''}
+    ${wFull&&!canManage(id)&&!o.cancelled&&w.state!=='closed'?`<div class="callout">You’ve already got <b>${waterLimit(id)} on-water session${waterLimit(id)===1?'':'s'}</b> this week – the most allowed per rower. Ask a coach if you need an exception.</div>`:''}
     <div class="actions">${canBook&&(!mine||(canManage(id)&&!erg))?(erg?`<button class="btn pri" id="ergMe">${canManage(id)&&!me?'Reserve':'Sign me up'}</button>`:`<button class="btn pri" id="bookNew">Book a boat</button>`):''}${canManage(id)&&erg&&me&&canBook&&!mine?`<button class="btn" id="ergOther">Add someone else</button>`:''}${canCheckIn()&&d>=today()?(o.cancelled?`<button class="btn" id="unCancel">Reinstate class</button>`:`<button class="btn dan" id="cancelCls">Cancel class</button>`):''}${canCheckIn()&&!o.cancelled&&d<=today()&&!S.checkin?`<button class="btn pri" id="ciOpen">✓ Check in athletes</button>`:''}${canAdmin()?`<button class="btn" id="occEdit">Edit this date</button><button class="btn" id="sessEdit">Edit session</button>`:''}</div>
   </div>
   ${notice}
@@ -2109,6 +2121,8 @@ function bookingForm(sid,d,bid,preBoat){
         if(fd.boatId&&sessBookings(sid,d).some(([x,o])=>x!==bid&&o.boatId===fd.boatId))return'That boat was just booked by someone else.';
         if(!bid&&!canManage(sid)&&capacity(sid,d)&&sessBookings(sid,d).length>=capacity(sid,d))return'This session is full.';
         if(!canManage(sid)&&windowState(sid,d).state!=='open')return'Sign-ups aren’t open for this session.';
+        if(!canManage(sid)){const over=cr.filter(Boolean).find(x=>!(b&&(b.crew||[]).includes(x))&&waterFull(x,sid,d,bid));
+          if(over)return`${over===me?'You’ve':mName(over)+' has'} already got ${waterLimit(sid)} on-water session${waterLimit(sid)===1?'':'s'} this week – the most allowed. A coach can make an exception.`}
         if(needsReason(sid,b)&&!(fd.editNote||'').trim())return'Add a reason for the change – the crew will see it.';
         fd._crew=cr;fd._cox=cx;return null},
       save:async fd=>{
@@ -2224,6 +2238,7 @@ function programForm(pid){
   openModal(`<h3>${pid?'Edit '+esc(p.name):'Add a program'}</h3><form id="mform"><div class="fg">
     ${fld('Name',`<input name="name" required value="${esc(p.name||'')}">`)}
     ${fld('Colour',`<div class="rigpick">${PCOLORS.map(c=>`<label style="padding:4px 6px"><input type="radio" name="color" value="${c}" ${p.color===c?'checked':''} style="width:auto"><span class="dot" style="background:${c};width:14px;height:14px"></span></label>`).join('')}</div>`)}
+    ${fld('On-water sessions per rower per week',`<select name="waterPerWeek"><option value="" ${p.waterPerWeek==null?'selected':''}>Club default (${bookCfg().waterPerWeek!=null?(+bookCfg().waterPerWeek||'no limit'):3})</option>${[1,2,3,4,5,6,7,10].map(n=>`<option value="${n}" ${+p.waterPerWeek===n&&p.waterPerWeek!=null?'selected':''}>${n}</option>`).join('')}<option value="0" ${p.waterPerWeek===0?'selected':''}>No limit</option></select>`,'','Counts every on-water session a rower books that week (any program, not coxing). Coaches and admins can still add them.')}
     ${fld('Sign-ups open',`<select name="opensDays">${[1,2,3,4,5,6,7,10,14].map(n=>`<option value="${n}" ${+p.opensDays===n?'selected':''}>${n} day${n>1?'s':''} before</option>`).join('')}</select>`)}
     ${fld('Boat choice',`<select name="boatRequired"><option value="1" ${p.boatRequired!==false?'selected':''}>Members choose a boat</option><option value="0" ${p.boatRequired===false?'selected':''}>Optional – coach can assign</option></select>`)}
     ${fld('PCOC rowing',`<select name="pcocAllowed"><option value="1" ${p.pcocAllowed!==false?'selected':''}>Allowed</option><option value="0" ${p.pcocAllowed===false?'selected':''}>Not allowed</option></select>`)}
@@ -2232,7 +2247,7 @@ function programForm(pid){
   </div>${pid?'<p class="tag" style="margin:10px 0 0">Renaming also updates every member and session in this program.</p>':''}${formFoot(pid?'Save':'Add program')}</form>`,()=>wireForm({msg:pid?'Program saved':'Program added',
     validate:fd=>!fd.name.trim()?'Name is required.':(!pid&&Object.values(S.programs).some(x=>x.name.toLowerCase()===fd.name.trim().toLowerCase())?'That program already exists.':null),
     save:async fd=>{
-      const data={name:fd.name.trim(),color:fd.color||p.color,opensDays:+fd.opensDays,boatRequired:fd.boatRequired==='1',pcocAllowed:fd.pcocAllowed==='1',active:fd.active==='1',description:fd.description.trim(),updatedAt:nowIso()};
+      const data={name:fd.name.trim(),color:fd.color||p.color,opensDays:+fd.opensDays,boatRequired:fd.boatRequired==='1',pcocAllowed:fd.pcocAllowed==='1',active:fd.active==='1',description:fd.description.trim(),waterPerWeek:fd.waterPerWeek===''?null:+fd.waterPerWeek,updatedAt:nowIso()};
       if(pid){const old=p.name;await S.db.doc('programs/'+pid).update(data);
         if(old!==data.name){for(const [mid,m] of Object.entries(S.members))if((m.programs||[]).includes(old))await S.db.doc('members/'+mid).update({programs:m.programs.map(x=>x===old?data.name:x)});
           for(const [sid,s] of Object.entries(S.sessions))if((s.eligible||[]).includes(old))await S.db.doc('sessions/'+sid).update({eligible:s.eligible.map(x=>x===old?data.name:x)})}}
@@ -4277,6 +4292,11 @@ function csHomeHtml(){if(!csStaff())return '';const me=myMemberId(),mine=myCoach
     todo?`<a class="callout" href="#coaching">🗓 Set your coaching for <b>next week</b> – sign up, or mark when you’re away ›</a>`:'',
     myWeek.length?`<a class="callout" href="#coaching">🧢 You’re coaching <b>${myWeek.length} session${myWeek.length===1?'':'s'}</b> in the next 7 days ›</a>`:''].filter(Boolean);
   return parts.length?`<div class="home-alerts">${parts.join('')}</div>`:''}
+function waterAdminHtml(){const v=bookCfg().waterPerWeek!=null?+bookCfg().waterPerWeek:3;
+  const own=Object.values(S.programs).filter(p=>p.waterPerWeek!=null&&p.active!==false);
+  return `<div class="sec"><h4>On-water limit</h4><label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Each rower can book up to
+    <select id="wpwSel" style="width:auto">${[1,2,3,4,5,6,7,10].map(n=>`<option value="${n}" ${v===n?'selected':''}>${n}</option>`).join('')}<option value="0" ${v===0?'selected':''}>any number of</option></select> on-water sessions a week (Mon–Sun).</label>
+    <p class="tag" style="margin:6px 0 0">Coxing doesn’t count. Coaches and admins can still add a rower past the limit. ${own.length?'Programs with their own limit: '+own.map(p=>`${esc(p.name)} ${+p.waterPerWeek||'no limit'}`).join(' · ')+' (Edit program).':'A program can have its own limit under Edit program.'}</p></div>`}
 function csAdminHtml(){const on=csOn();
   return `<div class="sec"><h4>Coach schedule</h4><label class="tog" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="csTog" ${on?'checked':''}> Turn on the <b>Coach schedule</b> (Programs ▾ Coach schedule)</label><p class="tag" style="margin:6px 0 0">Coaches sign up for sessions in the programs they coach, mark away time and ask for subs. Admins are flagged about sessions with no coach (48 h ahead), clashes, coaches marked away and unanswered sub requests; coaches get a Thursday reminder to set next week. Turning it off hides the page and stops the messages – nothing is deleted.</p></div>`}
 
@@ -4707,7 +4727,7 @@ function viewAdmin(){
     <p class="tag" style="margin:10px 0 0">Approving links their sign-in to the member profile, so they can book and see their own details, and emails them a welcome message. Check the name, email and note match someone you know.</p></div>
   ${issueEmailToggle()}${claimEmailToggle()}
   ${regAdminHtml()}
-  ${fbAdminHtml()}${csAdminHtml()}
+  ${fbAdminHtml()}${csAdminHtml()}${waterAdminHtml()}
   ${feesAdminHtml()}
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}
