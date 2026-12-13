@@ -156,7 +156,7 @@ language, and keep the "propose → preview link → merge" workflow.
 - **Developer feedback** (`#feedback`, top nav "Feedback" + ☰ Club ▸ "Developer feedback", `[data-fb]`): members report
   🐞 bugs / 💡 feature requests / 💬 feedback (`feedback/{id}`: type, page (prefilled from `S.prevView`), title, details,
   steps, expected, photos (≤3: `photoField(3,…)` + `enablePhotoField(3)` thumbnail picker – adds up, × removes, toast when over the limit; `uploadPhotos`), device + portal version auto-added, by, name, votes{uid}, status
-  new|planned|progress|done|wont, adminNote, exportedAt). Everyone reads and ▲ +1s (own key only); authors edit/delete
+  new|planned|progress|hold|done|wont, adminNote, exportedAt). Everyone reads and ▲ +1s (own key only); authors edit/delete
   while "new"; admins set status/reply. Admin tools: tick items (or "Select all shown") → **📋 Copy for Claude** /
   **⬇ Download .md** (`fbClaudeText`: a self-contained brief pointing at this repo + CLAUDE.md, marks `exportedAt`).
   Admin page toggle hides the tab from members (`appSettings/features.feedback=false`; read via `feat()`); admins
