@@ -137,6 +137,7 @@ There's **nothing extra to log** – the results you log (and Concept2 workouts)
 
 ## fleet | Boats, rigging and boats away | all | fleet
 - **Fleet ▾ Boats** shows every boat with its status, seats and rigs. **Blue** rig chips are sculling (1x, 2x, 4x…), **amber** are sweep (2-, 4+, 8+…); the tag shows how it's rigged right now. Filter by status or Sculling / Sweep.
+- **Boat out of service:** if a boat you've booked is marked **Do Not Row** or **Long-term repair**, everyone in the crew gets a message with the reason and the boats with the same rig that are still free for that session. Home shows *⚠ Do Not Row, pick another boat*, and the session page lists the free boats – the person who made the booking or a coach taps one to switch. Your seats are kept.
 - **📅 Boats away** shows which boats are going to regattas over the next 12 weeks. Boats away can't be booked – if you'd already booked one you'll get an email asking you to pick another.
 - A boat's page (tap the boat) shows a **photo** of that kind of boat (for example a Fluid Design double or a Hudson eight). If the photo is of the model in general, it says "Typical …". Boats without a photo show a drawn outline of their rig, with a rigger on each side for sculling and one side per seat for sweep.
 
@@ -183,6 +184,7 @@ Once the club's Slack is connected, **My profile → How the portal reaches you*
 - **Class cancelled** (with the reason) or reinstated.
 - **Waitlist**: an erg opened up and it's yours.
 - **Boat away**: a boat you booked is going to a regatta – please pick another.
+- **Boat out of service**: a boat you booked is Do Not Row or in repair – with the free boats you can switch to.
 - **Fees**: a late-cancel / no-show fee was applied or removed.
 - **Regatta shifts**: calendar invites, time changes and day-before reminders.
 

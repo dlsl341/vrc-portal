@@ -423,6 +423,7 @@ tr.inact td{opacity:.55}
 .mb .calmini:hover{opacity:1}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
+.outb{margin:6px 0 2px;padding:8px 10px;font-size:13px}.outb-alts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
 .res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
@@ -536,6 +537,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 
 <script type="module">
 import * as CS from './js/coachsched.js';
+import * as BA from './js/boatalt.js';
 import { CONCEPT2 } from './js/config.js';
 /* ---------- constants ---------- */
 const RIGS=['1x','2x','2-','2+','4x','4x+','4-','4+','8+','8x+'];
@@ -1805,6 +1807,16 @@ function windowState(sid,d){
   if(now<openAt)return {state:'soon',at:ds(openAt)};if(now>st)return {state:'closed'};return {state:'open'};
 }
 function myBookingIn(sid,d){const me=myMemberId();if(!me)return null;return sessBookings(sid,d).find(([,b])=>bMembers(b).includes(me))||null}
+/* A booked boat went Do Not Row / Long-term repair: tell the crew and offer free boats with the same rig.
+   The booker / captain and the program's coaches (and admins) can switch in one tap; others are told who can. */
+function outBoatHtml(bid,b,boat,sid,canSwitch,avail){
+  const rig=b.rig||boat.currentRig,alts=BA.altBoats({boats:Object.fromEntries(avail),rig,seats:boat.seats,exclude:b.boatId});
+  const who=b.captain?mName(b.captain).split(' ')[0]:'the booker';
+  return `<div class="callout bad outb"><b>⚠ ${esc(boat.name)} is ${esc(STATUS[boat.status])}</b>${boat.statusNote?` – ${esc(boat.statusNote)}`:''}.
+    ${alts.length?(canSwitch?`<div class="outb-alts">Switch to: ${alts.map(a=>`<button class="btn sm" data-swapboat="${esc(bid)}|${esc(a.id)}">${esc(a.name)}${a.rerig?` <span class="tag">re-rig from ${esc(a.currentRig)}</span>`:''}</button>`).join(' ')}</div>`
+      :`<div>Free ${esc(rig)} boats for this session: ${alts.map(a=>esc(a.name)).join(', ')}. Ask ${esc(who)} or a coach to switch.</div>`)
+    :`<div>No other ${esc(rig)} is free for this session – talk to your coach.</div>`}</div>`;
+}
 function goSession(sid,d){closeBoat();location.hash='s-'+sid+'-'+d.replace(/-/g,'')}
 function seatsFor(rig){const n=parseInt(rig,10)||1;return {rowers:n,cox:/\+/.test(rig)}}
 
@@ -1900,7 +1912,7 @@ function viewSession(){
     const canJoin=live&&!!me&&!amIn&&!mine&&b.open&&(b.crew||[]).some(x=>!x)&&canMember()&&((eligible(me,id)&&regd)||canAdmin());
     const crew=(b.crew||[]).map(x=>x?`<span class="lnk" data-member="${esc(x)}">${esc(mName(x))}</span>${markBadge(markOf(id,d,x))}`:'<span class="oseat">open seat</span>').join(', ')+(b.cox?` <span class="tag">· cox</span> <span class="lnk" data-member="${esc(b.cox)}">${esc(mName(b.cox))}</span>${markBadge(markOf(id,d,b.cox))}`:(boat&&/\+/.test(b.rig||'')?' <span class="tag">· cox</span> <span class="oseat">needed</span>':''));
     const logged=amIn&&Object.values(S.results).some(r=>r.bookingId===bid&&r.memberId===me);
-    const crewCell=crew+editedLine(b)+bookingNotesHtml(bid,b,id,d);
+    const crewCell=crew+editedLine(b)+(!erg&&boat&&BA.isOut(boat.status)&&live?outBoatHtml(bid,b,boat,id,isCapt||canManage(id),avail):'')+bookingNotesHtml(bid,b,id,d);
     const acts=[amIn&&b.date<=today()&&!o.cancelled&&(b.date<today()||w.state==='closed')?(logged?'<span class="tag">✓ Result logged</span>':`<button class="btn sm pri" data-logres="${esc(bid)}">Log result</button>`):'',amIn&&b.date>=today()?`<button class="btn sm" data-bcal="${esc(bid)}" title="Add to my calendar">📅 Calendar</button>`:'',(isCapt||canManage(id))&&(live||canManage(id))?`<button class="btn sm" data-bedit="${esc(bid)}">Edit</button><button class="btn sm dan" data-bcancel="${esc(bid)}">Cancel</button>`:'',amIn&&!isCapt&&live?`<button class="btn sm" data-bleave="${esc(bid)}">Leave</button>`:'',canJoin?`<button class="btn sm pri" data-bjoin="${esc(bid)}">Join</button>`:''].join('');
     const eGrp=erg&&b.erg?ergGroupOf(id,b.erg):null;
     return erg?`<tr class="${amIn?'me':''}"><td class="num">${b.erg||i+1}${eGrp?`<div class="tag">${esc(eGrp.name)}</div>`:''}</td><td>${crewCell}</td><td class="hide-s">${esc(b.notes||'')}</td><td class="ra">${acts}</td></tr>`:
@@ -1953,6 +1965,9 @@ function bindPrograms(){
   on('#wlJoin',()=>joinWait(id,d));on('#wlLeave',()=>leaveWait(wlKey(id,d,myMemberId())));
   m.querySelectorAll('[data-wlrm]').forEach(el=>el.onclick=()=>{const w=S.waitlist[el.dataset.wlrm];leaveWait(el.dataset.wlrm,w?mName(w.memberId):'this member')});
   on('#ciOpen',()=>{S.checkin=true;render()});if(S.checkin)bindCheckin(m,id,d);
+  m.querySelectorAll('[data-swapboat]').forEach(el=>el.onclick=()=>{const [bid,nb]=el.dataset.swapboat.split('|'),b=S.bookings[bid],old=S.boats[b.boatId]||{},nw=S.boats[nb]||{};
+    guarded(async()=>{await S.db.doc('bookings/'+bid).update({boatId:nb,updatedAt:nowIso(),...(needsReason(b.sessionId,b)?editStamp(`${old.name||'The boat'} is ${STATUS[old.status]||'out of service'} – moved to ${nw.name}`):{})});
+      await logEvent(nb,'booking',`Took over a booking from ${old.name||'another boat'} (${STATUS[old.status]||'out of service'})`).catch(()=>{})},`Switched to ${nw.name}`)});
   m.querySelectorAll('[data-logres]').forEach(el=>el.onclick=()=>{const b=S.bookings[el.dataset.logres];resultForm(null,{sessionId:b.sessionId,date:b.date,bookingId:el.dataset.logres})});
   m.querySelectorAll('[data-ergres]').forEach(el=>el.onclick=()=>{const n=+el.dataset.ergres,me=myMemberId();if(canManage(id))return ergForm(id,d,null,n);ergSignup(id,d,me,n)});
   on('#occEdit',()=>occForm(id,d));on('#cancelCls',()=>cancelForm(id,d));on('#unCancel',()=>reinstateForm(id,d));on('#sessEdit',()=>sessionForm(id));
@@ -4520,7 +4535,8 @@ function columnChart(cols,{h=180,unit='km',labelTip=true}={}){
 function homeUpcoming(mid){
   const t=today(),items=[];
   for(const [bid,b] of Object.entries(S.bookings)){if(b.date<t||!bMembers(b).includes(mid))continue;const s=S.sessions[b.sessionId];if(!s)continue;const o=occ(b.sessionId,b.date);
-    const what=s.type==='erg'?(b.erg?`Erg ${b.erg}`:'Erg'):(b.boatId&&S.boats[b.boatId]?`${S.boats[b.boatId].name}${b.rig?' · '+b.rig:''}`:'Boat TBC');
+    const bo=s.type!=='erg'&&b.boatId&&S.boats[b.boatId],out=bo&&BA.isOut(bo.status)&&!o.cancelled;
+    const what=s.type==='erg'?(b.erg?`Erg ${b.erg}`:'Erg'):(bo?`${bo.name}${b.rig?' · '+b.rig:''}${out?` – ⚠ ${STATUS[bo.status]}, pick another boat`:''}`:'Boat TBC');
     items.push({d:b.date,t:s.start||'',title:s.title,sub:(b.cox===mid?'Coxing · ':'')+what,href:`#s-${b.sessionId}-${b.date.replace(/-/g,'')}`,kind:s.type==='erg'?'erg':'water',cancelled:o.cancelled?(o.reason||'Cancelled'):null,color:progOf(b.sessionId).color})}
   for(const [,w] of Object.entries(S.waitlist||{})){if(w.memberId!==mid||w.date<t||inSession(w.sessionId,w.date,mid))continue;const s=S.sessions[w.sessionId];if(!s)continue;
     items.push({d:w.date,t:s.start||'',title:s.title,sub:`Waitlist · #${waitPos(w.sessionId,w.date,mid)} for ${w.group}`,href:`#s-${w.sessionId}-${w.date.replace(/-/g,'')}`,kind:'erg',color:progOf(w.sessionId).color})}

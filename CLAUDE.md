@@ -259,6 +259,11 @@ language, and keep the "propose → preview link → merge" workflow.
   Managers bypass the sign-up window (`canBook` uses `canManage`) and keep "Book a boat" even when already in a boat. **Coach boat edits**:
   any coach (`isCoach`) gets "Rig & notes" (`coachBoatForm`: currentRig among `rigs`, notes) + "Change status" in the boat drawer; rules let
   coaches update only currentRig/notes/status/statusNote/updatedAt, never retire or touch retired boats.
+- **Boat goes out of service** (status → dnr/repair): server `emailOnBoatOut` (boats updated, usable → out) messages the crew of every
+  booking not yet started (skips cancelled classes) via `boatOutEmail`, listing `altBoats` (shared **`public/js/boatalt.js` =
+  `functions/boatalt.js`**, tests/boatalt.test.mjs: same rig, available, not booked that session / away / in maintenance; rigged-that-way first).
+  Session sheet `outBoatHtml`: ⚠ callout + "Switch to" buttons (`data-swapboat`, booker/captain/managers; managers stamp an edit note) or
+  "ask X or a coach"; Home Coming up flags it.
 - **Demo portal** (`…web.app/?demo`, help guide "demo"): an inline `<head>` script sees `?demo`, sets `window.__DEMO` and
   `document.write`s an **import map** that points the 4 gstatic Firebase URLs at `public/demo/firebase-*.js` – the same app
   then runs on an in-browser database (`demo/firebase-firestore.js`, kept in localStorage `vrcDemoStore`, reseeded after 2
