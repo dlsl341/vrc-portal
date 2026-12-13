@@ -1318,7 +1318,12 @@ Object.assign(S,{members:{},activity:{},crews:{},claims:{},mpriv:{},mprefs:{},op
 Object.assign(S.loaded,{members:false,activity:false,crews:false});
 
 const mKey=id=>{const m=S.members[id];return (m&&m.linkedUser)||id};
-const myMemberId=()=>{if(S.va)return S.va.mid;if(!S.me)return null;for(const [id,m] of Object.entries(S.members))if(m.linkedUser===S.me)return id;return null};
+// Cached: it's called thousands of times per page (privacy checks per result, coach checks…) and used to scan every member each time.
+// S.members is replaced with a new object on every update, so the cache is keyed on that object + the signed-in uid.
+let _mm={members:null,me:null,id:null};
+const myMemberId=()=>{if(S.va)return S.va.mid;if(!S.me)return null;if(_mm.members===S.members&&_mm.me===S.me)return _mm.id;
+  let id=null;for(const [k,m] of Object.entries(S.members||{}))if(m.linkedUser===S.me){id=k;break}
+  _mm={members:S.members,me:S.me,id};return id};
 const canSeePrivate=id=>canAdmin()||(!!S.me&&!!S.members[id]&&S.members[id].linkedUser===S.me);
 function mName(id){const m=S.members[id];return m?(m.displayName||'Member'):'(removed member)'}
 function initials(n){return (n||'?').replace(/[^\p{L}\s-]/gu,'').split(/[\s-]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?'}
@@ -1335,8 +1340,8 @@ function prefsOf(id){return S.mprefs[mKey(id)]||{}}
 /* Privacy choices (My profile → Edit my details): hideRank = left off leaderboards / top-km board / challenge boards;
    hideResults = results + km hidden from other members. Coaches, admins and the member themself still see everything. */
 const privSeeAll=()=>canAdmin()||isCoach();
-const rankHidden=mid=>!!mid&&mid!==myMemberId()&&!!(prefsOf(mid).hideRank||prefsOf(mid).hideResults)&&!privSeeAll();   // private results imply off the boards too
-const resHidden=mid=>!!mid&&mid!==myMemberId()&&!!prefsOf(mid).hideResults&&!privSeeAll();
+const rankHidden=mid=>{if(!mid)return false;const p=prefsOf(mid);return !!(p.hideRank||p.hideResults)&&mid!==myMemberId()&&!privSeeAll()};   // private results imply off the boards too
+const resHidden=mid=>!!mid&&!!prefsOf(mid).hideResults&&mid!==myMemberId()&&!privSeeAll();
 const privTag=mid=>(prefsOf(mid).hideRank||prefsOf(mid).hideResults)&&(mid===myMemberId()||privSeeAll())?` <span class="tag" title="${esc([prefsOf(mid).hideRank?'Not shown on leaderboards':'',prefsOf(mid).hideResults?'Results hidden from other members':''].filter(Boolean).join(' · '))} – coaches and admins still see it">🔒</span>`:'';
 function privOf(id){return S.mpriv[mKey(id)]||null}
 function dispName(first,last){first=(first||'').trim();last=(last||'').trim();return first+(last?' '+last[0].toUpperCase():'')}
