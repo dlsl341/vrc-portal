@@ -164,6 +164,7 @@ Admins schedule maintenance jobs (waxing, repairs, re-rigging) under **Fleet ▾
 - add a photo, your sides (stroke / bow / both), experience and a short bio;
 - set your **racing category** and **birth year** (for regatta Masters age bands – other members only see the band, e.g. *Masters D*);
 - update your **contact details, emergency contact and medical notes** – only you and the admins see these;
+- add your **PCOC card** (Pleasure Craft Operator Card): tap **📷 Upload PCOC card** under *PCOC card* and take a photo or pick a picture or PDF (up to 10 MB). Only you and the admins see it. You can add the card number, replace it or remove it; an admin marks it **✓ checked** once they've looked at it;
 - see your **member number**, attendance, results and session history;
 - connect **Concept2** and choose your calendar.
 

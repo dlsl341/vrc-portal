@@ -424,6 +424,7 @@ tr.inact td{opacity:.55}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .outb{margin:6px 0 2px;padding:8px 10px;font-size:13px}.outb-alts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pcoc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pcoc-img{max-width:260px;width:100%;border-radius:8px;border:1px solid var(--line);display:block}
 .lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
 .res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
@@ -1419,6 +1420,7 @@ function memberDetail(id,inPage){
      ${pv&&pv.medical?`<dt>Medical notes</dt><dd>${esc(pv.medical)}</dd>`:''}
      ${canAdmin()&&m.linkedUser?`<dt>Sign-in account</dt><dd>${esc((S.profiles[m.linkedUser]&&S.profiles[m.linkedUser].name)||'Linked')}</dd>`:''}
    </dl></div>`:''}
+   ${priv?pcocHtml(id,self):''}
    ${self||canAdmin()?membershipHtml(id,self):''}
    ${memberAttendanceHtml(id)}
    ${coxProfileHtml(id,self)}
@@ -1440,7 +1442,7 @@ function bindMemberDetail(root,id){
   {const o=root.querySelector('#cxOffer');if(o)o.onchange=e=>{e.stopPropagation();const me=myMemberId();if(me)setCoxAvail(me,{offered:o.checked}).then(()=>toast(o.checked?'You’re listed as a coxswain':'Removed from the coxswain list'))}}
   root.querySelectorAll('[data-reslog]').forEach(el=>el.onclick=e=>{e.stopPropagation();resultForm(null)});
   root.querySelectorAll('[data-resall]').forEach(el=>el.onclick=e=>{e.stopPropagation();S.resAll=S.resAll===id?null:id;render()});
-  bindMembership(root,id);
+  bindMembership(root,id);bindPcoc(root,id);
   root.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{const a=el.dataset.act;if(a==='viewas'){startViewAs(id);return}
     if(a==='admin')makeAdminForm(id);else if(a==='unadmin')removeAdminForm(id);else if(a==='editSelf')selfForm(id);else if(a==='edit')memberForm(id);else if(a==='merge')mergeForm(id);else if(a==='unlink')unlinkForm(id);else if(a==='invite')inviteForm(id);
     else if(a==='inactive'||a==='active')guarded(()=>S.db.doc('members/'+id).update({status:a==='active'?'active':'inactive',updatedAt:nowIso()}),a==='active'?'Member reactivated':'Marked inactive')});
@@ -2405,6 +2407,40 @@ async function shrinkPhoto(file){
     c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(b)return b}catch(e){}
   if(/^image\/(png|jpeg|gif|webp)$/.test(file.type))return file;
   throw {code:'photo',message:'That photo format isn’t supported – try a JPEG or PNG.'};
+}
+/* ---------- PCOC card (Pleasure Craft Operator Card) ----------
+   memberPrivate[mKey(id)].pcoc {url, type, name, cardNo, uploadedAt, by, checkedBy, checkedByName, checkedAt} – self + admins only
+   (firestore.rules memberPrivate). File goes to Storage private/<uploader uid>/… (storage.rules: owner + admins read). */
+function pcocHtml(id,self){const c=(privOf(id)||{}).pcoc,first=mName(id).split(' ')[0];
+  const isPdf=c&&/pdf/.test(c.type||'');
+  return `<div class="sec"><h4>PCOC card <span class="lock">🔒 ${self?'you and admins only':'admins and this member only'}</span></h4>
+    ${c&&c.url?`<div class="pcoc">${isPdf?`<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">📄 Open the card (PDF)</a>`:`<a href="${esc(c.url)}" target="_blank" rel="noopener"><img class="pcoc-img" src="${esc(c.url)}" alt="PCOC card"></a>`}
+      <div><dl class="kv">${c.cardNo?`<dt>Card number</dt><dd>${esc(c.cardNo)}</dd>`:''}<dt>Uploaded</dt><dd>${esc(fmtDate((c.uploadedAt||'').slice(0,10)))}</dd>
+        <dt>Checked</dt><dd>${c.checkedAt?`<span class="pill s-available">✓ ${esc(c.checkedByName||'An admin')} · ${esc(fmtDate(c.checkedAt.slice(0,10)))}</span>`:'<span class="tag">Not checked yet</span>'}</dd></dl>
+      <div class="actions" style="margin-top:6px">${self||canAdmin()?`<button class="btn sm" data-pcoc="up">Replace</button><button class="btn sm" data-pcoc="no">Card number</button>`:''}
+        ${canAdmin()?(c.checkedAt?`<button class="btn sm" data-pcoc="uncheck">Undo checked</button>`:`<button class="btn sm pri" data-pcoc="check">Mark as checked</button>`):''}
+        ${self||canAdmin()?`<button class="btn sm dan" data-pcoc="del">Remove</button>`:''}</div></div></div>`
+    :`<div class="empty" style="text-align:left">${self?'Add a photo of your Pleasure Craft Operator Card so admins can see you’re licensed to drive a launch.':`${esc(first)} hasn’t added a PCOC card.`}</div>
+      ${self||canAdmin()?`<div class="actions" style="margin-top:6px"><button class="btn sm pri" data-pcoc="up">📷 Upload PCOC card</button></div>`:''}`}
+    <input type="file" id="pcocFile" accept="image/*,application/pdf" hidden></div>`}
+function bindPcoc(root,id){
+  const ref=()=>S.db.doc('memberPrivate/'+mKey(id)),cur=()=>((privOf(id)||{}).pcoc)||{};
+  const f=root.querySelector('#pcocFile');
+  if(f)f.onchange=()=>{const file=f.files[0];f.value='';if(!file)return;
+    if(file.size>10*1024*1024){toast('That file is over 10 MB – try a photo instead.');return}
+    guarded(async()=>{const a=await assetsNs();if(!a)throw {code:'photo',message:'Uploads aren’t available for your account.'};
+      const pdf=file.type==='application/pdf',blob=pdf?file:await shrinkPhoto(file);
+      const r=await a.upload(blob,{folder:'private',type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:pdf?file.name:'pcoc.jpg'});
+      const old=cur();
+      await ref().set({pcoc:{url:r.id,type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:file.name||'',cardNo:old.cardNo||'',uploadedAt:nowIso(),by:S.me||null}},{merge:true});
+      if(old.url)a.delete(old.url).catch(()=>{})},'PCOC card saved')};
+  root.querySelectorAll('[data-pcoc]').forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.pcoc,c=cur();
+    if(k==='up'){f&&f.click();return}
+    if(k==='no'){openModal(`<h3>PCOC card number</h3><form id="mform"><div class="fg">${fld('Card number',`<input name="cardNo" value="${esc(c.cardNo||'')}" autocomplete="off">`,'full','Optional – as printed on the card.')}</div>${formFoot('Save')}</form>`,
+      ()=>wireForm({msg:'Saved',save:fd=>ref().set({pcoc:{...c,cardNo:fd.cardNo.trim()}},{merge:true})}));return}
+    if(k==='check'||k==='uncheck'){guarded(()=>ref().set({pcoc:{...c,...(k==='check'?{checkedBy:S.me,checkedByName:mName(myMemberId()||'')||'Admin',checkedAt:nowIso()}:{checkedBy:null,checkedByName:'',checkedAt:null})}},{merge:true}),k==='check'?'Marked as checked':'Check removed');return}
+    if(k==='del'){if(!confirm('Remove the PCOC card?'))return;
+      guarded(async()=>{await ref().set({pcoc:null},{merge:true});const a=await assetsNs();if(a&&c.url)a.delete(c.url).catch(()=>{})},'PCOC card removed')}});
 }
 async function uploadPhotos(files){
   const a=await assetsNs();if(!a)throw {code:'photo',message:'Photo uploads aren’t available for your account.'};
