@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart, coachFor, coachesFor, isDefaultCoach, awayRemovals, subHandOver, safetyRule, staffNeeds, coverCheck, boatsOut, coverIssues, safetyFor } from '../functions/coachsched.js';
+import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart, coachFor, coachesFor, isDefaultCoach, awayRemovals, subHandOver, safetyRule, staffNeeds, coverCheck, boatsOut, coverIssues, safetyFor, staffLog } from '../functions/coachsched.js';
 
 test('portal and server copies of the coach schedule logic are identical', () => {
   assert.equal(readFileSync(new URL('../functions/coachsched.js', import.meta.url), 'utf8'),
@@ -138,4 +138,18 @@ test('cover issues only for on-water sessions coming up soon', () => {
   assert.deepEqual(iss2.map(i => i.kind), ['cover', 'safetyboat']);
   assert.deepEqual(safetyFor(sessions, { w_20261219: { coaches: ['k9'] } }, { sid: 'w', key: 'w_20261219' }), ['s1']);   // only coaches changed that date
   assert.equal(coverIssues({ sessions, occ: {}, slots: {}, programs: {}, bookings, pcoc: {}, nowMs: Date.parse('2026-12-13T09:00:00-07:00') }).length, 0);   // six days away
+});
+
+test('staff attendance for pay: coaches, safety drivers, coxes; cancelled classes and no-shows left out', () => {
+  const sessions = { w: { programId: 'novice', weekday: 5, type: 'water', start: '10:00', end: '12:00', active: true, coachIds: ['k1'], safetyIds: ['s1'] },
+    e: { programId: 'masters', weekday: 1, type: 'erg', start: '18:00', end: '19:00', active: true, coach: 'Jorgen' } };
+  const occ = { w_20261212: { cancelled: true } };
+  const slots = { w_20261205: { coaches: ['k1', 'k2'] } };
+  const bookings = { a: { sessionId: 'w', date: '2026-12-05', boatId: 'b', crew: ['r'], cox: 'c1' }, b: { sessionId: 'w', date: '2026-12-05', boatId: 'b2', crew: ['r2'], cox: 'c2' },
+    c: { sessionId: 'w', date: '2026-12-12', boatId: 'b', crew: ['r'], cox: 'c1' } };
+  const attendance = { w_20261205: { marks: { c1: 'present', c2: 'absent' } } };
+  const rows = staffLog({ sessions, occ, slots, bookings, attendance, from: '2026-12-01', to: '2026-12-31', today: '2026-12-13' });
+  assert.deepEqual(rows.map(r => [r.date, r.role, r.memberId || r.name, r.hours]), [
+    ['2026-12-01', 'coach', 'Jorgen', 1], ['2026-12-05', 'coach', 'k1', 2], ['2026-12-05', 'coach', 'k2', 2], ['2026-12-05', 'cox', 'c1', 2], ['2026-12-05', 'safety', 's1', 2],
+    ['2026-12-08', 'coach', 'Jorgen', 1]]);       // the 12th was cancelled, c2 was a no-show, nothing after today
 });
