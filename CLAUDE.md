@@ -312,6 +312,13 @@ language, and keep the "propose → preview link → merge" workflow.
   asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
   `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
   Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
+- **Usage & message logs** (`#logs`, `#logs-msg`; admin-only page linked from the Admin page): `trackSeen()` (from `render()`, once a day per
+  uid+device via localStorage `vrcSeen_<uid>`, not in View as) writes `seen/{uid}` {uid, memberId, first, last, device, browser} and
+  `usageDays/{YYYY-MM-DD}` {date, users{uid: phone|tablet|desktop}} (rules: own entry only, admins read; tests). `loadLogs()` fetches 90 days of
+  usageDays, all seen and 30 days of `mailLog` on demand. Tabs: Usage (adoption tiles, daily chart, devices, by program, features, member list
+  with filters) and Messages (`msgKind` from `kind`/key prefix, `msgStatus` incl. stuck >15 min, filters). `sendOnce` now stores `kind`, `n`
+  and logs `mailLog/skip_<key>` {status:'skipped'} when neither SMTP nor Slack is set up. Demo seeds made-up visits + messages
+  (`@Y-n` id token = date). Demo/ui-fake `setDoc` merge is now deep, like Firestore.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 

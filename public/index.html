@@ -692,12 +692,14 @@ function route(){S.checkin=false;setMenu(false);if(S.view&&S.view!=='feedback'&&
   else if(/^results-.+$/.test(h)){S.sess=null;S.view='results'}
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
-  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
+  else if(h==='logs-msg'){S.sess=null;S.view='logs';S.logTab='msg'}
+  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
 /* ---------- render ---------- */
 function render(){
+  if(S.db&&S.me&&!S.va&&(S.guest||S.isAdmin||S.loaded.members))trackSeen();   // once a day per person+device → seen / usageDays (admin logs)
   if(!S._regSub&&S.db&&!S.guest&&canRegatta()){S._regSub=1;sub('regattas','regattas',true)}
   // coach notes are private: coaches/admins load all, members only those about them (rules require the filter). Wait for roles.
   if(!S._cnSub&&S.db&&!S.guest&&!S.va&&(S.isAdmin||S.loaded.members)){const mm=myMemberId();if(canCoachNotes()){S._cnSub=1;sub('coachNotes','cnotes',true)}else if(mm){S._cnSub=1;sub('coachNotes','cnotes',true,q=>q.where('memberIds','array-contains',mm))}}   // roles come from members, so check on every render
@@ -725,8 +727,8 @@ function render(){
   if(loading){m.innerHTML=`<div class="banner">${S.slow?'The fleet data can’t be reached yet. It will appear here once the connection recovers.':'Loading the fleet…'}</div>`;return}
   const stale=S.slow?`<div class="callout">Connection is slow – what you see may be out of date.</div>`:'';
   syncMyAdmin();
-  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
-  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
+  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='logs'?(canAdmin()?viewLogs():`<div class="banner"><h3>Admins only</h3>Usage and message logs are for club admins.</div>`):S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
+  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='logs'&&canAdmin())bindLogs();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
   if(S.open)renderDrawer();else if(S.openM)renderMemberDrawer();
 }
 
@@ -2439,7 +2441,7 @@ function bindPcoc(root,id){
       const pdf=file.type==='application/pdf',blob=pdf?file:await shrinkPhoto(file);
       const r=await a.upload(blob,{folder:'private',type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:pdf?file.name:'pcoc.jpg'});
       const old=cur();
-      await ref().set({pcoc:{url:r.id,type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:file.name||'',cardNo:old.cardNo||'',uploadedAt:nowIso(),by:S.me||null}},{merge:true});
+      await ref().set({pcoc:{url:r.id,type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:file.name||'',cardNo:old.cardNo||'',uploadedAt:nowIso(),by:S.me||null,checkedBy:null,checkedByName:'',checkedAt:null}},{merge:true});
       if(old.url)a.delete(old.url).catch(()=>{})},'PCOC card saved')};
   root.querySelectorAll('[data-pcoc]').forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.pcoc,c=cur();
     if(k==='up'){f&&f.click();return}
@@ -4666,6 +4668,9 @@ function bindHome(){
   m.querySelectorAll('[data-htrend]').forEach(el=>el.onclick=()=>{S.homeTrend=el.dataset.htrend;render()});
   {const b=$('#homeLog');if(b)b.onclick=()=>resultForm(null)}
   bindResultButtons(m);
+  bindCharts(m);
+}
+function bindCharts(m){
   m.querySelectorAll('.chart').forEach(ch=>{const tip=ch.querySelector('.ctip');
     ch.querySelectorAll('.ccol').forEach(g=>{g.addEventListener('mouseenter',e=>{tip.textContent=g.dataset.tip;tip.hidden=false});
       g.addEventListener('mousemove',e=>{const r=ch.getBoundingClientRect();tip.style.left=Math.min(r.width-160,Math.max(0,e.clientX-r.left+10))+'px';tip.style.top=(e.clientY-r.top-34)+'px'});
@@ -4678,9 +4683,100 @@ function claimEmailToggle(){const on=((S.mprefs||{})[S.me]||{}).claimEmails!==fa
   return `<label class="tog" style="margin:-6px 0 12px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="claimMailTog" ${on?'checked':''}> Email me when someone asks to join or link their profile</label>`}
 function issueEmailToggle(){const on=((S.mprefs||{})[S.me]||{}).issueEmails!==false;
   return `<label class="tog" style="margin:0 0 12px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="issueMailTog" ${on?'checked':''}> Email me when a member reports damage on a boat</label>`}
+/* ---------- Usage tracking & logs (admins only) ----------
+   Each signed-in person writes, at most once a day per device: seen/{uid} {uid, memberId, first, last, device, browser} and
+   usageDays/{YYYY-MM-DD} {date, users:{uid: device}} (rules: own key only; admins read). Messages = mailLog written by the server's
+   sendOnce (status sent|failed|partial|skipped|sending, via email|slack|email+slack, n recipients, kind, error). */
+function deviceKind(){const w=Math.min(screen.width||innerWidth,screen.height||innerHeight),ua=navigator.userAgent||'';
+  return /iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))?'tablet':/Mobi|iPhone|Android/i.test(ua)||w<600?'phone':'desktop'}
+function browserName(){const ua=navigator.userAgent||'';return /Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other'}
+function trackSeen(){if(!S.me||S.va||S._seenDone)return;S._seenDone=true;const d=today(),k='vrcSeen_'+S.me;
+  try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}
+  const dev=deviceKind(),now=nowIso(),ref=S.db.doc('seen/'+S.me);
+  ref.get().then(x=>ref.set({uid:S.me,memberId:myMemberId()||null,first:(x.exists&&x.data().first)||now,last:now,device:dev,browser:browserName()},{merge:true}))
+    .then(()=>S.db.doc('usageDays/'+d).set({date:d,users:{[S.me]:dev}},{merge:true})).catch(()=>{try{localStorage.removeItem(k)}catch(e){}})}
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+const vanIso=iso=>iso?new Date(Date.parse(iso)-7*3600e3).toISOString():'';   // UTC stamp → Vancouver (permanent UTC-7)
+S.logTab='usage';S.logs=null;S.logFilter={status:'all',q:''};
+async function loadLogs(){S.logs={loading:true};renderSoon();
+  const from90=addDays(today(),-89),from30=new Date(Date.now()-30*864e5).toISOString();
+  try{const [days,seen,mail]=await Promise.all([S.db.collection('usageDays').where('date','>=',from90).get(),S.db.collection('seen').get(),
+      S.db.collection('mailLog').where('at','>=',from30).orderBy('at','desc').limit(1500).get()]);
+    S.logs={days:Object.fromEntries(days.docs.map(d=>[d.id,d.data()])),seen:Object.fromEntries(seen.docs.map(d=>[d.id,d.data()])),mail:mail.docs.map(d=>[d.id,d.data()]).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))),at:nowIso()}}
+  catch(e){S.logs={error:(e&&e.message)||'Could not load the logs.'}}
+  renderSoon()}
+const MSG_KINDS={claim:'New join request',welcome:'Welcome',decline:'Request declined',issue:'Damage report',cancel:'Class cancelled',reinstate:'Class back on',invite:'Invitation',
+  wl:'Waitlist – got an erg',fee:'Fee',feerep:'Fee report',hold:'Boat away (regatta)',boatout:'Boat out of service',shift:'Regatta shift',regrem:'Regatta reminder',
+  ww:'Weekly workout',cn:'Coach feedback',cal:'Calendar invite',bkedit:'Booking changed',csiss:'Coach schedule check',csrem:'Coach reminder',cssub:'Coach sub request',
+  maint:'Maintenance reminder',parts:'Parts request',regend:'Registration ended',slack:'Slack'};
+const msgKind=(k,m)=>{const p=(m.kind||String(k).split(/[_-]/)[0]).toLowerCase();return MSG_KINDS[p]||Object.entries(MSG_KINDS).find(([x])=>p.startsWith(x))?.[1]||p};
+const msgStatus=m=>m.status==='sending'&&Date.now()-Date.parse(m.at||0)>15*60e3?'stuck':(m.status||'sending');
+const MSG_ST={sent:['Sent','s-available'],failed:['Failed','s-repair'],partial:['Partly sent','s-dnr'],skipped:['Not sent – not set up','s-dnr'],sending:['Sending','s-dnr'],stuck:['Stuck','s-repair']};
+function viewLogs(){const L=S.logs;
+  const tabs=`<div class="chips" style="margin:0 0 12px">${[['usage','👥 Usage & adoption'],['msg','✉ Messages']].map(([k,l])=>`<button class="chip ${S.logTab===k?'on':''}" data-logtab="${k}">${l}</button>`).join('')}
+    <button class="chip" id="logReload" title="Load again">↻ Refresh</button></div>`;
+  const head=`<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Usage & message logs</h2><p class="tag" style="margin:2px 0 0">Admins only${L&&L.at?' · loaded '+esc(fmtTime(vanIso(L.at).slice(11,16))):''}</p></div></div>`;
+  if(!L||L.loading)return head+tabs+'<div class="empty">Loading…</div>';
+  if(L.error)return head+tabs+`<div class="callout bad">${esc(L.error)}</div>`;
+  return head+tabs+(S.logTab==='msg'?logsMsgHtml(L):logsUsageHtml(L))}
+function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filter(([,m])=>m.status!=='inactive');
+  const uidMid={};Object.entries(S.members).forEach(([id,m])=>{if(m.linkedUser)uidMid[m.linkedUser]=id});Object.values(L.seen).forEach(x=>{if(x.memberId&&!uidMid[x.uid])uidMid[x.uid]=x.memberId});
+  const active=n=>{const from=addDays(t,-(n-1)),u=new Set();Object.values(L.days).forEach(d=>{if(d.date>=from)Object.keys(d.users||{}).forEach(x=>u.add(x))});return u};
+  const a1=active(1),a7=active(7),a30=active(30),linked=members.filter(([,m])=>m.linkedUser);
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+  const daysCols=[...Array(30)].map((_,i)=>{const d=addDays(t,i-29),n=Object.keys((L.days[d]||{}).users||{}).length;return {label:fmtDate(d).replace(/, \d{4}$/,''),value:n,hi:d===t}});
+  const devs={phone:0,tablet:0,desktop:0};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.values(d.users||{}).forEach(v=>{devs[v]=(devs[v]||0)+1})});const devT=Object.values(devs).reduce((a,b)=>a+b,0);
+  const daysActive=uid=>Object.values(L.days).filter(d=>d.date>=addDays(t,-29)&&(d.users||{})[uid]).length;
+  const progs=Object.values(S.programs).filter(p=>p.active!==false).map(p=>{const ms=members.filter(([,m])=>(m.programs||[]).includes(p.name));const lk=ms.filter(([,m])=>m.linkedUser);const ac=lk.filter(([,m])=>a30.has(m.linkedUser));return [p,ms.length,lk.length,ac.length]}).filter(x=>x[1]);
+  const prefs=Object.values(S.mprefs||{}),calSync=prefs.filter(x=>x.calSync).length,c2=Object.values(S.results).filter(r=>r.source==='concept2').reduce((s,r)=>s.add(r.memberId),new Set()).size;
+  const bk30=new Set();Object.values(S.bookings).forEach(b=>{if(b.date>=addDays(t,-29)&&b.date<=t)[...(b.crew||[]),b.cox].forEach(x=>x&&bk30.add(x))});
+  const res30=new Set(Object.values(S.results).filter(r=>r.date>=addDays(t,-29)).map(r=>r.memberId));
+  const f=S.logFilter,q=(f.q||'').toLowerCase();
+  const rows=members.map(([id,m])=>{const sx=m.linkedUser&&L.seen[m.linkedUser];return {id,m,last:sx&&sx.last||'',first:sx&&sx.first||'',dev:sx&&sx.device||'',br:sx&&sx.browser||'',d30:m.linkedUser?daysActive(m.linkedUser):0}})
+    .filter(r=>(!q||mName(r.id).toLowerCase().includes(q))&&(f.who==='never'?!r.m.linkedUser:f.who==='quiet'?r.m.linkedUser&&(!r.last||vanIso(r.last).slice(0,10)<addDays(t,-29)):true))
+    .sort((a,b)=>String(b.last).localeCompare(String(a.last))||mName(a.id).localeCompare(mName(b.id)));
+  const tile=(v,l,s)=>`<div class="stat"><b>${v}</b><span>${l}</span>${s?`<em>${s}</em>`:''}</div>`;
+  return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today','')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
+  <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people'}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
+    <p class="tag" style="margin:6px 0 0">Visits by device (30 days): 📱 phone ${pct(devs.phone,devT)} · 💻 desktop ${pct(devs.desktop,devT)} · tablet ${pct(devs.tablet,devT)}</p></div>
+  <div class="home-grid"><div class="sec"><h4>By program</h4><table class="t"><thead><tr><th>Program</th><th class="ra">Members</th><th class="ra">Signed up</th><th class="ra">Active 30 d</th></tr></thead><tbody>
+    ${progs.map(([p,n,lk,ac])=>`<tr><td><span class="dot" style="background:${esc(p.color||'#888')}"></span> ${esc(p.name)}</td><td class="ra">${n}</td><td class="ra">${lk} <span class="tag">${pct(lk,n)}</span></td><td class="ra">${ac} <span class="tag">${pct(ac,lk)}</span></td></tr>`).join('')}</tbody></table></div>
+   <div class="sec"><h4>Features in use</h4><dl class="kv">
+    <dt>Booked a session (30 d)</dt><dd>${bk30.size} people</dd><dt>Logged a result (30 d)</dt><dd>${res30.size} people</dd>
+    <dt>Concept2 connected</dt><dd>${c2} people</dd><dt>Calendar auto-sync on</dt><dd>${calSync} people</dd></dl></div></div>
+  <div class="sec"><h4><span>Members</span><span class="chips" style="margin:0">${[['all','Everyone'],['quiet','Not seen in 30 days'],['never','Not signed up']].map(([k,l])=>`<button class="chip ${(f.who||'all')===k?'on':''}" data-logwho="${k}">${l}</button>`).join('')}</span></h4>
+    <input id="logQ" placeholder="Search a name" value="${esc(f.q||'')}" style="max-width:260px;margin-bottom:8px">
+    <div class="mtwrap"><table class="t"><thead><tr><th>Member</th><th>Last seen</th><th class="ra">Days active (30 d)</th><th>Device</th><th>First seen</th></tr></thead><tbody>
+    ${rows.slice(0,300).map(r=>`<tr><td><a class="lnk" data-member="${esc(r.id)}" href="javascript:void 0">${esc(mName(r.id))}</a>${r.m.linkedUser?'':' <span class="tag">not signed up</span>'}</td><td>${r.last?esc(fmtDate(vanIso(r.last).slice(0,10))):'<span class="muted">—</span>'}</td><td class="ra">${r.d30||''}</td><td>${r.dev?esc(r.dev+(r.br?' · '+r.br:'')):''}</td><td>${r.first?esc(fmtDate(vanIso(r.first).slice(0,10))):''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nobody matches.</td></tr>'}
+    </tbody></table></div><p class="tag">Visits are counted from ${esc(fmtDate(Object.keys(L.days).sort()[0]||today()))} onwards (once a day per person and device).</p></div>`}
+function logsMsgHtml(L){const f=S.logFilter,q=(f.q||'').toLowerCase();
+  const all=L.mail.map(([k,m])=>({k,m,st:msgStatus(m),kind:msgKind(k,m)}));
+  const cnt=st=>all.filter(x=>st==='problem'?['failed','partial','stuck'].includes(x.st):x.st===st).length;
+  const list=all.filter(x=>(f.status==='all'||(f.status==='problem'?['failed','partial','stuck'].includes(x.st):x.st===f.status))&&(!q||(x.kind+' '+(x.m.to||'')+' '+(x.m.subject||'')).toLowerCase().includes(q)));
+  const byKind={};all.forEach(x=>{const o=byKind[x.kind]||(byKind[x.kind]={n:0,ok:0});o.n++;if(x.st==='sent')o.ok++});
+  const tile=(v,l,s)=>`<div class="stat"><b>${v}</b><span>${l}</span>${s?`<em>${s}</em>`:''}</div>`;
+  const okRate=all.length?Math.round(cnt('sent')/all.length*100)+'%':'—';
+  return `<div class="stats">${tile(all.length,'Messages · last 30 days','')}${tile(cnt('sent'),'Sent',okRate+' got through')}${tile(cnt('problem'),'Failed or stuck',cnt('problem')?'see below':'')}${tile(cnt('skipped'),'Not sent – email/Slack not set up','')}</div>
+  <div class="sec"><h4>By type</h4><div class="chips">${Object.entries(byKind).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<span class="chip" style="cursor:default">${esc(k)} <b>${o.n}</b>${o.ok<o.n?` <span class="tag">${o.n-o.ok} not sent</span>`:''}</span>`).join('')||'<span class="tag">None yet.</span>'}</div></div>
+  <div class="sec"><h4><span>Messages</span><span class="chips" style="margin:0">${[['all','All'],['sent','Sent'],['problem','Failed / stuck'],['skipped','Not set up']].map(([k,l])=>`<button class="chip ${f.status===k?'on':''}" data-logst="${k}">${l}</button>`).join('')}</span></h4>
+    <input id="logQ" placeholder="Search type, recipient or subject" value="${esc(f.q||'')}" style="max-width:320px;margin-bottom:8px">
+    <div class="mtwrap"><table class="t"><thead><tr><th>When</th><th>Type</th><th>To</th><th>Subject</th><th>How</th><th>Result</th></tr></thead><tbody>
+    ${list.slice(0,400).map(x=>{const m=x.m,[lab,cls]=MSG_ST[x.st]||[x.st,'s-dnr'];return `<tr><td style="white-space:nowrap">${esc(fmtDate(vanIso(m.at).slice(0,10)).replace(/, \d{4}$/,''))} ${esc(fmtTime(vanIso(m.at).slice(11,16)))}</td><td>${esc(x.kind)}</td><td>${esc(m.to||'')}${m.n>1?` <span class="tag">${m.n}</span>`:''}</td><td>${esc(m.subject||'')}</td>
+      <td>${esc(m.via||(m.status==='skipped'?'—':'email'))}${m.slack||m.slackFailed?` <span class="tag">Slack ${m.slack||0}${m.slackFailed?' · '+m.slackFailed+' fell back to email':''}</span>`:''}</td>
+      <td><span class="pill ${cls}">${lab}</span>${m.error||m.note?`<div class="tag" style="max-width:260px;white-space:normal">${esc(m.error||m.note)}</div>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">No messages match.</td></tr>'}
+    </tbody></table></div><p class="tag">Times are UTC-7 (Vancouver). Shows the last 30 days.</p></div>`}
+function bindLogs(){const m=$('#main');if(!S.logs)loadLogs();
+  m.querySelectorAll('[data-logtab]').forEach(el=>el.onclick=()=>{S.logTab=el.dataset.logtab;S.logFilter={status:'all',q:''};render()});
+  m.querySelectorAll('[data-logst]').forEach(el=>el.onclick=()=>{S.logFilter.status=el.dataset.logst;render()});
+  m.querySelectorAll('[data-logwho]').forEach(el=>el.onclick=()=>{S.logFilter.who=el.dataset.logwho;render()});
+  onClick('#logReload',loadLogs);
+  {const q=$('#logQ');if(q)q.oninput=debounce(()=>{S.logFilter.q=q.value;render();const n=$('#logQ');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}
+  m.querySelectorAll('[data-member]').forEach(el=>el.onclick=e=>{e.preventDefault();openMember(el.dataset.member)});
+  bindCharts(m);
+}
 function mailLogHtml(){const L=Object.entries(S.mailLog||{}).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))).slice(0,8);
   if(!L.length)return `<div class="sec"><h4>Member emails</h4><div class="empty">No emails sent yet. Welcome emails go out automatically when you approve a request – once email is set up (see docs/EMAIL.md).</div></div>`;
-  return `<div class="sec"><h4>Emails · recent</h4>${L.map(([k,m])=>`<div class="item"><div><b>${k.startsWith('claim')?'New join request':k.startsWith('welcome')?'Welcome':k.startsWith('issue')?'Damage report':k.startsWith('cancel')?'Class cancelled':k.startsWith('reinstate')?'Class back on':'Request declined'}</b> → ${esc(m.to||'')} <span class="tag">· ${fmtDate(String(m.at||'').slice(0,10))}</span></div>
+  return `<div class="sec"><h4><span>Emails · recent</span><a class="lnk" href="#logs-msg">All messages ›</a></h4>${L.map(([k,m])=>`<div class="item"><div><b>${k.startsWith('claim')?'New join request':k.startsWith('welcome')?'Welcome':k.startsWith('issue')?'Damage report':k.startsWith('cancel')?'Class cancelled':k.startsWith('reinstate')?'Class back on':'Request declined'}</b> → ${esc(m.to||'')} <span class="tag">· ${fmtDate(String(m.at||'').slice(0,10))}</span></div>
     <span class="pill ${m.status==='sent'?'s-available':m.status==='failed'?'s-repair':'s-dnr'}" title="${esc(m.error||'')}">${m.status==='sent'?'Sent':m.status==='failed'?'Failed':'Sending'}</span></div>`).join('')}</div>`}
 /* ---------- No-show / late-cancel fees (admins set per program; the server charges & emails – functions/fees.js) ---------- */
 S.feeRules={};S.fees={};S.feeRuns={};
@@ -4780,6 +4876,7 @@ function viewAdmin(){
   ${feesAdminHtml()}
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}
+  <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage & message logs</a></div>
   ${mailLogHtml()}
   ${versionHtml()}
   ${adminRoster()}`;

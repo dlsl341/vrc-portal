@@ -86,6 +86,20 @@ service cloud.firestore {
       allow read: if canUse();
       allow write: if isAdmin() || (isMember() && key == uid());
     }
+    // ---- usage logs (Admin → Usage & message logs): written by each signed-in person about themselves, read by admins ----
+    match /seen/{u} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && u == uid()
+        && request.resource.data.keys().hasOnly(['uid', 'memberId', 'first', 'last', 'device', 'browser'])
+        && request.resource.data.uid == uid();
+    }
+    match /usageDays/{d} {
+      allow read: if isAdmin();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['date', 'users'])
+        && request.resource.data.date == d && request.resource.data.users.keys().hasOnly([uid()]);
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['users'])
+        && request.resource.data.users.diff(resource.data.users).affectedKeys().hasOnly([uid()]);
+    }
     match /memberPrivate/{key} {          // email, phone, emergency contact, weight
       allow read, write: if isAdmin() || (isMember() && key == uid());
     }

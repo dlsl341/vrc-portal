@@ -99,6 +99,19 @@ test('coaches can re-rig, change status and notes – nothing else, and never re
   await assertFails(updateDoc(doc(bob, 'boats/b9'), { notes: 'hi' }));                        // plain member
   await assertFails(setDoc(doc(dan, 'boats/b7'), { name: 'New', rigs: ['1x'], currentRig: '1x', status: 'available' }));
 });
+test('usage logs: everyone records only their own visit; only admins read', async () => {
+  const alice = as('alice'), bob = as('bob'), carol = as('carol');
+  await assertSucceeds(setDoc(doc(alice, 'seen/alice'), { uid: 'alice', memberId: 'm_alice', first: 'x', last: 'x', device: 'phone', browser: 'Safari' }));
+  await assertFails(setDoc(doc(alice, 'seen/bob'), { uid: 'bob', last: 'x' }));
+  await assertFails(setDoc(doc(alice, 'seen/alice'), { uid: 'alice', last: 'x', admin: true }));
+  await assertSucceeds(setDoc(doc(alice, 'usageDays/2026-12-13'), { date: '2026-12-13', users: { alice: 'phone' } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(bob, 'usageDays/2026-12-13'), { users: { bob: 'desktop' } }, { merge: true }));
+  await assertFails(setDoc(doc(bob, 'usageDays/2026-12-13'), { users: { alice: 'desktop' } }, { merge: true }));   // someone else's entry
+  await assertFails(getDoc(doc(alice, 'usageDays/2026-12-13')));
+  await assertFails(getDoc(doc(alice, 'seen/alice')));
+  await assertSucceeds(getDoc(doc(carol, 'usageDays/2026-12-13')));
+  await assertSucceeds(getDoc(doc(carol, 'seen/alice')));
+});
 test('private details: only yourself and admins', async () => {
   await assertSucceeds(getDoc(doc(as('alice'), 'memberPrivate/alice')));
   await assertFails(getDoc(doc(as('bob'), 'memberPrivate/alice')));

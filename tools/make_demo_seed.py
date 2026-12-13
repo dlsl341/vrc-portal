@@ -79,6 +79,32 @@ for mid, dn, fn, ln, prog in members:
 # two made-up members who use the privacy choices, so the demo shows them (🔒 for coaches/admins, hidden for members)
 S['memberPrefs/' + members[6][0]]['hideRank'] = True
 S['memberPrefs/' + members[7][0]]['hideResults'] = True
+# usage & message logs for the admin "Usage & message logs" page – made-up visits by made-up members
+_uid = {mid: (UIDS.get(mid) or f'demo-u-{i}') for i, (mid, *_r) in enumerate(members) if UIDS.get(mid) or random.random() < .68}
+for mid, u in _uid.items():
+    if not UIDS.get(mid): S['members/' + mid]['linkedUser'] = u
+_dev = {u: random.choice(['phone', 'phone', 'phone', 'desktop', 'desktop', 'tablet']) for u in _uid.values()}
+_keen = {u: random.choice([.05, .15, .3, .5, .8]) for u in _uid.values()}
+for u in UIDS.values(): _keen[u] = .9
+for back in range(0, 45):
+    us = {u: _dev[u] for u in _uid.values() if random.random() < _keen[u]}
+    if us: put(f'usageDays/@Y-{back}', {'date': f'@D-{back}', 'users': us})
+for mid, u in _uid.items():
+    last = next((b for b in range(0, 45) if u in S.get(f'usageDays/@Y-{b}', {}).get('users', {})), None)
+    if last is None: continue
+    put('seen/' + u, {'uid': u, 'memberId': mid, 'first': f'@T-{random.randint(45, 80)}', 'last': f'@T-{last}', 'device': _dev[u],
+                      'browser': random.choice(['Safari', 'Chrome', 'Chrome', 'Edge', 'Firefox'])})
+_msgs = [('cn', 'Coach feedback on your crew', 1), ('ww', 'This week’s workout: Masters', 38), ('cancel', 'Class cancelled: Masters Sat AM', 14), ('welcome', 'Welcome to the VRC portal', 1),
+         ('boatout', 'Please pick another boat: Fraser is Do Not Row', 2), ('wl', 'You got an erg from the waitlist', 1), ('csiss', 'Coach schedule: 2 things need attention', 3),
+         ('cal', 'Updated: On Water: Fraser', 1), ('feerep', 'Weekly fee report', 3), ('invite', 'You’re invited to the VRC portal', 1)]
+for i in range(70):
+    k, subj, n = random.choice(_msgs)
+    st = random.choices(['sent', 'failed', 'partial'], [.92, .05, .03])[0]
+    rec = {'to': 'crew' if n > 1 else random.choice(members)[1].split()[0].lower() + '@example.com', 'subject': subj, 'at': f'@T-{random.randint(0, 29)}', 'status': st, 'kind': k, 'n': n,
+           'via': random.choice(['email', 'email', 'email+slack'])}
+    if st == 'failed': rec['error'] = 'Mailbox unavailable (550)'
+    if st == 'partial': rec.update({'slack': n - 1, 'slackFailed': 1, 'error': 'SMTP timeout'})
+    put(f'mailLog/demo_{k}_{i}', rec)
 for mid, uid in UIDS.items(): put('accounts/' + uid, {'memberId': mid, 'at': '@T-60'})
 
 def team_of(prog): return [m for m in members if m[4] == prog]
