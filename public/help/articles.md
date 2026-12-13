@@ -166,6 +166,7 @@ Admins schedule maintenance jobs (waxing, repairs, re-rigging) under **Fleet ▾
 - update your **contact details, emergency contact and medical notes** – only you and the admins see these;
 - add your **PCOC card** (Pleasure Craft Operator Card): tap **📷 Upload PCOC card** under *PCOC card* and take a photo or pick a picture or PDF (up to 10 MB). Only you and the admins see it. You can add the card number, replace it or remove it at any time. Uploading doesn't make you PCOC registered – **only an admin can approve it**. Until then it says *Waiting for an admin to approve*; once approved it shows **✓ Approved** with the date;
 - see your **member number**, attendance, results and session history;
+- note: admins can see when you last used the portal and on what kind of device (phone / desktop), to follow how the club uses it;
 - connect **Concept2** and choose your calendar.
 
 ## feedback | Feedback, bugs and ideas | all | feedback
@@ -251,6 +252,12 @@ Each regatta has tabs:
 - Email switches for damage reports, join requests and the weekly fee report.
 - **No-show & late-cancel fees** per program, the week's fees (Waive / Re-apply) and **Email me this report now**.
 - **Developer feedback tab** switch to show or hide Feedback from members.
+
+## admin-logs | Usage & message logs | admin | logs
+Admin page → **📊 Open usage & message logs** (admins only).
+- **👥 Usage & adoption** – how many members have signed up to the portal, how many used it today / in the last 7 and 30 days, a day-by-day chart, phone vs desktop, sign-up and activity **by program**, and which features people use (booking, results, Concept2, calendar sync). The member list shows each person's last visit and days active; filter **Not seen in 30 days** or **Not signed up** to see who to nudge or invite.
+- **✉ Messages** – every email and Slack message from the last 30 days: type, who it went to, subject, how it was sent and the result (**Sent**, **Failed**, **Partly sent**, **Stuck**, or **Not sent – not set up**), with the error when one failed. Filter to **Failed / stuck** to spot problems.
+- Visits are counted once a day per person and device, from this update onwards.
 
 ## admin-members | Adding & inviting members, roles | admin | members
 - **Members → + Add member**: fill in the name, programs and email, and leave **Email an invitation** ticked – they get a one-time link that signs them straight in (valid 14 days).

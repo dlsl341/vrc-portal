@@ -224,11 +224,16 @@ async function linkSlack(uid, email) {
 // Each recipient who chose Slack on their profile gets a Slack direct message instead of (or as well as) the email.
 async function sendOnce(key, to, msg) {
   const cfg = smtpSettings(), slackOn = !!slackToken();
-  if (!cfg && !slackOn) { console.warn('mail: SMTP not configured – skipped', key); return false; }
-  const ref = db.doc('mailLog/' + key);
   const all = typeof to === 'string' ? [to] : (to.bcc || []);
   const toLabel = typeof to === 'string' ? to : (to.label || `${all.length} admin${all.length === 1 ? '' : 's'}`);
-  try { await ref.create({ to: toLabel, subject: msg.subject, at: new Date().toISOString(), status: 'sending' }); }
+  const kind = String(key).split(/[_-]/)[0], n = all.length;
+  if (!cfg && !slackOn) {   // logged (separately, so it can still go out later) for the admin message log
+    console.warn('mail: SMTP not configured – skipped', key);
+    await db.doc('mailLog/skip_' + key).create({ to: toLabel, subject: msg.subject, at: new Date().toISOString(), status: 'skipped', kind, n, note: 'Email and Slack aren’t set up' }).catch(() => {});
+    return false;
+  }
+  const ref = db.doc('mailLog/' + key);
+  try { await ref.create({ to: toLabel, subject: msg.subject, at: new Date().toISOString(), status: 'sending', kind, n }); }
   catch (e) { console.log('mail: already sent', key); return; }
   let r = { email: all, slack: [] };
   try { if (slackOn) r = route(all, await slackPeople(), { configured: true, keepEmail: !!(msg.attachments || msg.icalEvent) }); }
