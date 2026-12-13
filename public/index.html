@@ -453,7 +453,7 @@ tr.inact td{opacity:.55}
 .ww-mt{flex:1;min-width:140px;font-weight:600}.ww-go{font-size:13px;color:var(--red-d);font-weight:600;white-space:nowrap}.ww-go::after{content:' ›'}.ww-mini[open] .ww-go::after{content:' ▾'}.ww-mini[open] .ww-go{color:var(--ink2)}.ww-mb{padding:0 12px 12px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
 .cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
-.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
+.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.fleet{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fbf8;font-size:14px}.fleet.short{background:#fff8ec;border-color:#f0c47a}.fleet-l{margin-top:3px}.fleet-p{margin-top:3px;color:var(--warn);font-weight:600}.fleet-ok{margin-top:3px;color:var(--ok);font-weight:600}.sf-rules{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
 .cs-sub{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-sub:first-of-type{border-top:0}
 .cs-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.cs-wl{font-weight:600;padding:0 8px}.cs-iss ul{margin:6px 0 0;padding-left:18px}
 .shead .stype{margin:2px 0 0;font-size:13px;color:var(--ink2)}.shead .stype .lnk{font-size:12px;margin-left:6px;background:none;border:0;cursor:pointer;padding:0}
@@ -2180,7 +2180,7 @@ function viewSession(){
     <a href="#programs" class="lnk">‹ Back to schedule</a>
     <div class="sh-row"><div><div class="tag" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--pc)">${esc(p.name||'')} · ${erg?'Erg':'On water'}</div><h2>${esc(s.title)}</h2>
     ${erg?`<p class="stype">📅 ${esc(sessEventTitle(id,''))}${canSessionTypes(s.programId)?` <button class="lnk" id="sTypeEdit" type="button">${sessType(id)?'Change session type':'Set session type'}</button>`:''}</p>`:''}
-    <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p>${wxLine(id,d)}${csOn()&&csStaff()&&!o.cancelled?(h=>h.trim()?`<div class="cs-sess"><span class="tag">Coach</span>${csCoachPill(id,d)}${h}</div>`:'')(csActionsHtml(id,d)):''}</div>
+    <p>${dayLabel(d,true)} · ${esc(timeRange(s))}${coachOf(id,d)?` · Coach ${esc(coachOf(id,d))}`:''}${safetyOf(id,d)?` · Safety boat ${esc(safetyOf(id,d))}`:''}</p>${wxLine(id,d)}${csOn()&&csStaff()&&!o.cancelled?(h=>h.trim()?`<div class="cs-sess"><span class="tag">Coach</span>${csCoachPill(id,d)}${h}</div>`:'')(csActionsHtml(id,d)):''}${!o.cancelled?fleetHtml(id,d):''}</div>
     <div class="sh-cap">${cap?`<b>${bk.length}</b>/${cap}<span>${erg?'ergs':'boats'}</span>`:!erg&&bk.some(([,b])=>!b.boatId)?`<b>${sessionPeople(id,d).length}</b><span>coming</span>`:`<b>${bk.length}</b><span>${erg?'signed up':'boats'}</span>`}</div></div>
     ${o.note||s.notes?`<div class="tag" style="margin-top:6px">${esc(o.note||s.notes)}</div>`:''}
     ${wFull&&!canManage(id)&&!o.cancelled&&w.state!=='closed'?`<div class="callout">You’ve already got <b>${waterLimit(id)} on-water session${waterLimit(id)===1?'':'s'}</b> this week – the most allowed per rower. Ask a coach if you need an exception.</div>`:''}
@@ -2216,7 +2216,7 @@ function bindPrograms(){
   on('#wlJoin',()=>joinWait(id,d));on('#wlLeave',()=>leaveWait(wlKey(id,d,myMemberId())));
   m.querySelectorAll('[data-wlrm]').forEach(el=>el.onclick=()=>{const w=S.waitlist[el.dataset.wlrm];leaveWait(el.dataset.wlrm,w?mName(w.memberId):'this member')});
   on('#ciOpen',()=>{S.checkin=true;render()});if(S.checkin)bindCheckin(m,id,d);
-  bindCsActions(m);on('#cbOpen',()=>{cbInit(id,d);render()});if(S.cb&&S.cb.key===id+'|'+d)bindCb(m,id,d);
+  bindCsActions(m);bindFleet(m);on('#cbOpen',()=>{cbInit(id,d);render()});if(S.cb&&S.cb.key===id+'|'+d)bindCb(m,id,d);
   m.querySelectorAll('[data-swapboat]').forEach(el=>el.onclick=()=>{const [bid,nb]=el.dataset.swapboat.split('|'),b=S.bookings[bid],old=S.boats[b.boatId]||{},nw=S.boats[nb]||{};
     guarded(async()=>{await S.db.doc('bookings/'+bid).update({boatId:nb,updatedAt:nowIso(),...(needsReason(b.sessionId,b)?editStamp(`${old.name||'The boat'} is ${STATUS[old.status]||'out of service'} – moved to ${nw.name}`):{})});
       await logEvent(nb,'booking',`Took over a booking from ${old.name||'another boat'} (${STATUS[old.status]||'out of service'})`).catch(()=>{})},`Switched to ${nw.name}`)});
@@ -2453,8 +2453,7 @@ function occForm(sid,d){
   </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Session updated',
     save:async fd=>{await S.db.doc('occurrences/'+occKey(sid,d)).set({sessionId:sid,date:d,coach:csOn()?'':(fd.coach||'').trim(),safety:fd.safety.trim(),capacity:fd.capacity?+fd.capacity:null,note:fd.note.trim(),updatedAt:nowIso()},{merge:true});
       if(!csOn())return;const k=CS.slotKey(sid,d),cs=fd._c.cday||[];
-      if(JSON.stringify([...cs].sort())===JSON.stringify(CS.defaultCoaches(s,d).sort())){if(hasSlot(sid,d))await S.db.doc('coachSlots/'+k).delete()}
-      else await S.db.doc('coachSlots/'+k).set({sessionId:sid,date:d,programId:s.programId,coaches:cs,by:S.me,updatedAt:nowIso()})}}));
+      await slotWrite(sid,d,{coaches:JSON.stringify([...cs].sort())===JSON.stringify(CS.defaultCoaches(s,d).sort())?null:cs})}}));
 }
 
 /* ---------- admin: manage programs & sessions ---------- */
@@ -2487,10 +2486,17 @@ function programForm(pid){
     ${fld('PCOC rowing',`<select name="pcocAllowed"><option value="1" ${p.pcocAllowed!==false?'selected':''}>Allowed</option><option value="0" ${p.pcocAllowed===false?'selected':''}>Not allowed</option></select>`)}
     ${fld('Status',`<select name="active"><option value="1" ${p.active!==false?'selected':''}>Active</option><option value="0" ${p.active===false?'selected':''}>Inactive</option></select>`)}
     ${fld('Description',`<input name="description" value="${esc(p.description||'')}">`,'full')}
+    ${(r=>`<div class="full sf-rules"><b>Safety on the water</b> <span class="tag">by boats on the water · empty = the suggested value shown</span><div class="fg" style="margin-top:6px">
+      ${fld('Coaches at least',`<input name="sr_minCoaches" type="number" min="0" max="9" value="${esc((p.safetyRules||{}).minCoaches??'')}" placeholder="${r.minCoaches}">`)}
+      ${fld('One more coach per … boats',`<input name="sr_boatsPerCoach" type="number" min="1" max="20" value="${esc((p.safetyRules||{}).boatsPerCoach??'')}" placeholder="${r.boatsPerCoach}">`)}
+      ${fld('One launch per … boats',`<input name="sr_boatsPerLaunch" type="number" min="1" max="20" value="${esc((p.safetyRules||{}).boatsPerLaunch??'')}" placeholder="${r.boatsPerLaunch}">`,'','Coach boats + safety boats; every driver needs an approved PCOC')}
+      ${fld('Safety boat',`<select name="sr_safetyBoat"><option value="" ${(p.safetyRules||{}).safetyBoat==null?'selected':''}>Suggested (${r.safetyBoat?'required':'not required'})</option><option value="1" ${(p.safetyRules||{}).safetyBoat===true?'selected':''}>Required when boats are out</option><option value="0" ${(p.safetyRules||{}).safetyBoat===false?'selected':''}>Not required</option></select>`)}
+    </div></div>`)(CS.safetyRule({name:p.name||''},pid))}
   </div>${pid?'<p class="tag" style="margin:10px 0 0">Renaming also updates every member and session in this program.</p>':''}${formFoot(pid?'Save':'Add program')}</form>`,()=>wireForm({msg:pid?'Program saved':'Program added',
     validate:fd=>!fd.name.trim()?'Name is required.':(!pid&&Object.values(S.programs).some(x=>x.name.toLowerCase()===fd.name.trim().toLowerCase())?'That program already exists.':null),
     save:async fd=>{
-      const data={name:fd.name.trim(),color:fd.color||p.color,opensDays:+fd.opensDays,boatRequired:fd.boatRequired==='1',pcocAllowed:fd.pcocAllowed==='1',active:fd.active==='1',description:fd.description.trim(),waterPerWeek:fd.waterPerWeek===''?null:+fd.waterPerWeek,updatedAt:nowIso()};
+      const data={name:fd.name.trim(),color:fd.color||p.color,opensDays:+fd.opensDays,boatRequired:fd.boatRequired==='1',pcocAllowed:fd.pcocAllowed==='1',active:fd.active==='1',description:fd.description.trim(),waterPerWeek:fd.waterPerWeek===''?null:+fd.waterPerWeek,
+        safetyRules:{minCoaches:fd.sr_minCoaches===''?null:+fd.sr_minCoaches,boatsPerCoach:fd.sr_boatsPerCoach===''?null:+fd.sr_boatsPerCoach,boatsPerLaunch:fd.sr_boatsPerLaunch===''?null:+fd.sr_boatsPerLaunch,safetyBoat:fd.sr_safetyBoat===''?null:fd.sr_safetyBoat==='1'},updatedAt:nowIso()};
       if(pid){const old=p.name;await S.db.doc('programs/'+pid).update(data);
         if(old!==data.name){for(const [mid,m] of Object.entries(S.members))if((m.programs||[]).includes(old))await S.db.doc('members/'+mid).update({programs:m.programs.map(x=>x===old?data.name:x)});
           for(const [sid,s] of Object.entries(S.sessions))if((s.eligible||[]).includes(old))await S.db.doc('sessions/'+sid).update({eligible:s.eligible.map(x=>x===old?data.name:x)})}}
@@ -4520,8 +4526,14 @@ const hasSlot=(sid,d)=>!!CS.slotList((S.cslots||{})[CS.slotKey(sid,d)]);
 const sessDefaults=s=>Array.isArray((s||{}).coachIds)?s.coachIds:((s||{}).coachId?[s.coachId]:[]);
 const csName=(s,p)=>{const t=(s&&s.title)||'',n=(p&&p.name)||'';return t.toLowerCase().startsWith(n.toLowerCase())?t:[n,t].filter(Boolean).join(' ')};
 const csIssueText=i=>{const s=S.sessions[i.sid]||{},p=S.programs[i.programId]||{},when=`${esc(csName(s,p))} · ${esc(dayLabel(i.date))} ${esc(fmtTime(s.start||''))}`;
+  if(i.kind==='coaches')return `<b>Only ${i.have} of ${i.need} coaches</b> for ${when} (${i.boats} boats)`;
+  if(i.kind==='cover')return `<b>Safety cover short:</b> ${i.have} of ${i.need} launches for ${when} (${i.boats} boats)`;
+  if(i.kind==='safetyboat')return `<b>No safety boat</b> for ${when}`;
+  if(i.kind==='pcoc')return `<b>No approved PCOC:</b> ${esc(i.who.map(mName).join(', '))} on ${when}`;
   return i.kind==='nocoach'?`<b>No coach</b> for ${when}`:i.kind==='away'?`<b>${esc(mName(i.coach))}</b> is coaching ${when} but marked away`:i.kind==='clash'?`<b>${esc(mName(i.coach))}</b> is on two sessions at once: ${when} and ${esc((S.sessions[i.other]||{}).title||'')}`:`<b>Nobody has taken</b> ${esc(mName(i.coach))}’s sub request for ${when}`};
-function csIssues(){return CS.scheduleIssues({sessions:S.sessions,occ:S.occ,slots:S.cslots||{},avail:S.coachAv||{},subs:S.csubs||{},nowMs:Date.now(),days:14})}
+const pcocMap=()=>Object.fromEntries(Object.entries(S.members).filter(([,m])=>m.pcoc===true&&m.status!=='inactive').map(([id])=>[id,true]));
+function csIssues(){return [...CS.scheduleIssues({sessions:S.sessions,occ:S.occ,slots:S.cslots||{},avail:S.coachAv||{},subs:S.csubs||{},nowMs:Date.now(),days:14}),
+  ...CS.coverIssues({sessions:S.sessions,occ:S.occ,slots:S.cslots||{},programs:S.programs,bookings:S.bookings,pcoc:pcocMap(),nowMs:Date.now(),days:7})]}
 function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach schedule</h3>${csOn()?'This page is for coaches and admins.':'The coach schedule is switched off. An admin can turn it on from the Admin page.'}</div>`;
   const me=myMemberId(),mine=myCoachProgs(),admin=canAdmin();
   const ws0=CS.weekStart(today()),off=S.csWeek||0,ws=CS.addDays(ws0,7*off);
@@ -4540,7 +4552,7 @@ function viewCoaching(){if(!csStaff())return `<div class="banner"><h3>Coach sche
       const who=coachesOf(o.programId);const avl=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='yes'&&mid!==c).map(([mid])=>mName(mid)),away=who.filter(([mid])=>CS.availOf(S.coachAv,mid,o.sid,d)==='no').map(([mid])=>mName(mid));
       const past=CS.startMs(d,s.start)<Date.now();
       return `<div class="cs-row ${past?'past':''}"><div class="cs-s"><span class="dot" style="background:${esc(p.color||'#888')}"></span><a class="cs-open" href="#s-${esc(o.sid)}-${d.replace(/-/g,'')}" title="Open the session"><b>${esc(csName(s,p))}</b></a> <span class="tag">${esc(timeRange(s))}${past?' · done':''}</span>
-          <div class="cs-c">${csCoachPill(o.sid,d)}${pending?' <span class="pill s-repair">Sub requested</span>':''}${(avl.length||away.length)&&(admin||iCoach)?` <span class="tag">${avl.length?'Available: '+esc(avl.join(', ')):''}${avl.length&&away.length?' · ':''}${away.length?'Away: '+esc(away.join(', ')):''}</span>`:''}</div></div>
+          <div class="cs-c">${csCoachPill(o.sid,d)} ${past?'':fleetPills(o.sid,d)}${pending?' <span class="pill s-repair">Sub requested</span>':''}${(avl.length||away.length)&&(admin||iCoach)?` <span class="tag">${avl.length?'Available: '+esc(avl.join(', ')):''}${avl.length&&away.length?' · ':''}${away.length?'Away: '+esc(away.join(', ')):''}</span>`:''}</div></div>
         <div class="cs-a">${csActionsHtml(o.sid,d)}</div></div>`}).join('')}</div>`};
   const days=[...Array(7)].map((_,i)=>CS.addDays(ws,i));
   return `<div class="page-h"><div><h2>Coach schedule</h2><p>Who’s coaching each session. Sign up for sessions in your programs, mark when you’re away, and ask for a sub if you can’t make it.</p></div>${me&&mine.length?`<button class="btn" id="csAway">+ Away time</button>`:''}</div>
@@ -4584,7 +4596,7 @@ function csWeeklyForm(sid,d){const s=S.sessions[sid]||{},p=S.programs[s.programI
       const ok=await guarded(async()=>{await S.db.doc('sessions/'+sid).update({coachIds:ids,coachUntil:u,updatedAt:nowIso()});
         // dates already changed one by one (their own coach list) get you added too
         if(!stop)for(const [k,sl] of Object.entries(S.cslots||{})){const l=CS.slotList(sl);if(sl.sessionId!==sid||!l||l.includes(me)||sl.date<today()||(u[me]&&sl.date>u[me])||CS.availOf(S.coachAv,me,sid,sl.date)==='no')continue;
-          await S.db.doc('coachSlots/'+k).set({sessionId:sid,date:sl.date,programId:s.programId,coaches:[...l,me],by:S.me,updatedAt:nowIso()})}},stop?'You’re no longer on it every week':'You’re on it every week');
+          await slotWrite(sid,sl.date,{coaches:[...l,me]})}},stop?'You’re no longer on it every week':'You’re on it every week');
       if(ok)closeModal()};
     $('#mform').onsubmit=e=>{e.preventDefault();save(false)};const st=$('#cwStop');if(st)st.onclick=()=>save(true);const c=$('#mbox [data-close]');if(c)c.onclick=closeModal})}
 const coachMembers=()=>Object.entries(S.members).filter(([,m])=>(m.roles||[]).includes('coach')&&m.status!=='inactive').sort((a,b)=>a[1].displayName.localeCompare(b[1].displayName));
@@ -4603,9 +4615,9 @@ function csAssignForm(sid,d){const s=S.sessions[sid]||{},p=S.programs[s.programI
     ${fld('Every week',`<label class="tog"><input type="checkbox" name="def" value="1"> Make these the <b>usual coaches</b> for every ${esc(DAYS_L[+s.weekday]||'')}${s.start?' '+esc(fmtTime(s.start)):''}</label>`,'full',def.length?`Usual now: ${esc(def.map(mName).join(', '))}. Without the tick, only ${esc(dayLabel(d))} changes.`:'No usual coach yet. Without the tick, only this date changes.')}
   </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Coaches saved',save:async fd=>{const cs=fd._c.c||[];
     if((fd._c.def||[]).length){const u={...(s.coachUntil||{})};Object.keys(u).forEach(x=>{if(!cs.includes(x))delete u[x]});
-      await S.db.doc('sessions/'+sid).update({coachIds:cs,coachId:null,coachUntil:u,...(cs.length?{coach:''}:{}),updatedAt:nowIso()});if(hasSlot(sid,d))await S.db.doc('coachSlots/'+k).delete()}
-    else if(JSON.stringify([...cs].sort())===JSON.stringify(CS.defaultCoaches(s,d).sort())){if(hasSlot(sid,d))await S.db.doc('coachSlots/'+k).delete()}
-    else await S.db.doc('coachSlots/'+k).set({sessionId:sid,date:d,programId:s.programId,coaches:cs,by:S.me,updatedAt:nowIso()})}}))}
+      await S.db.doc('sessions/'+sid).update({coachIds:cs,coachId:null,coachUntil:u,...(cs.length?{coach:''}:{}),updatedAt:nowIso()});await slotWrite(sid,d,{coaches:null})}
+    else if(JSON.stringify([...cs].sort())===JSON.stringify(CS.defaultCoaches(s,d).sort()))await slotWrite(sid,d,{coaches:null});
+    else await slotWrite(sid,d,{coaches:cs})}}))}
 // names typed by hand on sessions / dates before coaches were linked to members → match each to a member once
 const nameKey=t=>fold(t).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function csMatch(name){const n=nameKey(name);if(!n)return null;const first=n.split(' ')[0];
@@ -4626,10 +4638,44 @@ function csTypedHtml(){const xs=csTypedItems();if(!xs.length)return '';
 async function csTypedUse(k,id,mid){
   if(k==='s')return guarded(()=>S.db.doc('sessions/'+id).update({coachIds:[mid],coachId:null,coach:'',updatedAt:nowIso()}),`${mName(mid)} is now the usual coach`);
   const o=S.occ[id]||{},s=S.sessions[o.sessionId]||{};
-  return guarded(async()=>{await S.db.doc('coachSlots/'+id).set({sessionId:o.sessionId,date:o.date,programId:s.programId,coaches:[mid],by:S.me,updatedAt:nowIso()});
+  return guarded(async()=>{await slotWrite(o.sessionId,o.date,{coaches:[mid]});
     await S.db.doc('occurrences/'+id).set({coach:'',updatedAt:nowIso()},{merge:true})},`${mName(mid)} is coaching ${dayLabel(o.date)}`)}
-async function csSetCoaches(sid,d,list,msg){const k=CS.slotKey(sid,d);const s=S.sessions[sid]||{};
-  return guarded(()=>S.db.doc('coachSlots/'+k).set({sessionId:sid,date:d,programId:s.programId,coaches:[...new Set(list.filter(Boolean))],by:S.me,updatedAt:nowIso()}),msg||'Saved')}
+// one session date's coachSlots doc, written whole: coaches / safety = a list, null = back to the usual, undefined = keep as is
+async function slotWrite(sid,d,{coaches,safety}){const k=CS.slotKey(sid,d),s=S.sessions[sid]||{},sl=(S.cslots||{})[k]||null;
+  const out={sessionId:sid,date:d,programId:s.programId,by:S.me,updatedAt:nowIso()};
+  const c=coaches===undefined?CS.slotList(sl):coaches,f=safety===undefined?(sl&&Array.isArray(sl.safety)?sl.safety:null):safety;
+  if(c)out.coaches=[...new Set(c.filter(Boolean))];if(f)out.safety=[...new Set(f.filter(Boolean))];
+  if(!out.coaches&&!out.safety){if(sl)await S.db.doc('coachSlots/'+k).delete();return}
+  await S.db.doc('coachSlots/'+k).set(out)}
+async function csSetCoaches(sid,d,list,msg){return guarded(()=>slotWrite(sid,d,{coaches:list}),msg||'Saved')}
+/* ---------- Safety fleet (on-water sessions): coach boats (the date's coaches) + safety boats; every driver needs an approved PCOC ---------- */
+const dateSafety=(sid,d)=>CS.safetyFor(S.sessions,S.cslots||{},csO(sid,d));
+const canDrive=mid=>{const m=S.members[mid]||{};return m.status!=='inactive'&&(m.pcoc===true||(m.roles||[]).includes('coach'))};
+function fleetCheck(sid,d){const s=S.sessions[sid]||{};return CS.coverCheck({rule:CS.safetyRule(S.programs[s.programId],s.programId),boats:CS.boatsOut(S.bookings,sid,d),coaches:dateCoaches(sid,d),safety:dateSafety(sid,d),pcoc:pcocMap()})}
+const fleetProbText=p=>p.kind==='coaches'?`${p.have}/${p.need} coaches`:p.kind==='cover'?`${p.have}/${p.need} launches`:p.kind==='safetyboat'?'no safety boat':`no PCOC: ${p.who.map(mName).join(', ')}`;
+function fleetPills(sid,d){const s=S.sessions[sid]||{};if(s.type==='erg')return '';const sf=dateSafety(sid,d),c=fleetCheck(sid,d),pc=pcocMap();
+  return sf.map(m=>`<span class="pill s-available" title="Safety boat">🛟 ${esc(m===myMemberId()?'You':mName(m))}${pc[m]?'':' ⚠'}</span>`).join(' ')+(c.problems.length?` <span class="pill s-repair" title="${esc(c.boats+' boats on the water')}">⚠ ${esc(c.problems.map(fleetProbText).join(' · '))}</span>`:'')}
+function fleetHtml(sid,d){const s=S.sessions[sid]||{};if(s.type==='erg'||!csOn())return '';
+  const me=myMemberId(),cs=dateCoaches(sid,d),sf=dateSafety(sid,d),c=fleetCheck(sid,d),pc=pcocMap(),live=CS.startMs(d,s.start)>Date.now(),key=`${esc(sid)}|${d}`;
+  const who=(xs,ic)=>xs.length?xs.map(m=>`<span class="lnk" data-member="${esc(m)}">${esc(mName(m))}</span>${pc[m]?'':' <span class="pill s-dnr" title="Drivers need an approved PCOC">no PCOC</span>'}`).join(', '):'<span class="tag">none</span>';
+  const need=`${c.boats} boat${c.boats===1?'':'s'} on the water → needs ${c.need.coaches} coach${c.need.coaches===1?'':'es'}, ${c.need.launches} launch${c.need.launches===1?'':'es'}${c.need.safetyBoat?' incl. a safety boat':''}`;
+  return `<div class="fleet ${c.problems.length?'short':''}"><div><b>Safety fleet</b> <span class="tag">${esc(need)}</span></div>
+    <div class="fleet-l">🚤 Coach boats: ${who(cs)} · 🛟 Safety boats: ${who(sf)}</div>
+    ${(probs=>probs.length?`<div class="fleet-p">⚠ ${esc(probs.join(' · '))}</div>`:c.boats?'<div class="fleet-ok">✓ Enough coaches and launches</div>':'')([...(!cs.length&&c.need.coaches?['no coach yet']:[]),...c.problems.map(fleetProbText)])}
+    ${live?`<div class="actions" style="margin:6px 0 0">${me&&canDrive(me)?(sf.includes(me)?`<button class="btn sm" data-sfme="${key}|off">Step off safety</button>`:`<button class="btn sm" data-sfme="${key}|on">🛟 I’ll drive safety</button>`):''}${canAdmin()?`<button class="btn sm" data-sfedit="${key}">Edit safety fleet</button>`:''}</div>`:''}</div>`}
+function bindFleet(root){root.querySelectorAll('[data-sfme]').forEach(b=>b.onclick=()=>{const [sid,d,v]=b.dataset.sfme.split('|'),me=myMemberId(),cur=dateSafety(sid,d);
+    if(v==='on'&&!pcocMap()[me])toast('You need an approved PCOC to drive – upload yours on My profile');
+    if(v==='on'&&!pcocMap()[me])return;
+    guarded(()=>slotWrite(sid,d,{safety:v==='on'?[...cur,me]:cur.filter(x=>x!==me)}),v==='on'?'You’re on safety':'You’re off safety')});
+  root.querySelectorAll('[data-sfedit]').forEach(b=>b.onclick=()=>{const [sid,d]=b.dataset.sfedit.split('|');safetyForm(sid,d)})}
+function safetyForm(sid,d){const s=S.sessions[sid]||{},p=S.programs[s.programId]||{},cur=dateSafety(sid,d),pc=pcocMap();
+  const drivers=Object.entries(S.members).filter(([id])=>canDrive(id)).sort((a,b)=>(pc[b[0]]?1:0)-(pc[a[0]]?1:0)||a[1].displayName.localeCompare(b[1].displayName));
+  openModal(`<h3>Safety boats · ${esc(csName(s,p))}</h3><p class="muted" style="margin-top:-6px">${esc(dayLabel(d))} · ${esc(timeRange(s))}. Coaches count as coach boats – this is for safety-boat drivers.</p><form id="mform"><div class="fg">
+    ${fld('Safety-boat drivers',`<div class="rigpick cc-list">${drivers.map(([id,m])=>`<label><input type="checkbox" name="sf" value="${esc(id)}" ${cur.includes(id)?'checked':''}>${esc(m.displayName)}${pc[id]?'':' <span class="tag">no approved PCOC</span>'}</label>`).join('')||'<span class="tag">Nobody has an approved PCOC yet.</span>'}</div>`,'full','Coaches and members with an approved PCOC (My profile → PCOC card, approved by an admin).')}
+    ${fld('Every week',`<label class="tog"><input type="checkbox" name="def" value="1"> Make these the <b>usual safety drivers</b> every ${esc(DAYS_L[+s.weekday]||'')}</label>`,'full',(s.safetyIds||[]).length?`Usual now: ${esc(s.safetyIds.map(mName).join(', '))}`:'')}
+  </div>${formFoot('Save')}</form>`,()=>wireForm({msg:'Safety fleet saved',save:async fd=>{const sf=fd._c.sf||[];
+    if((fd._c.def||[]).length){await S.db.doc('sessions/'+sid).update({safetyIds:sf,updatedAt:nowIso()});await slotWrite(sid,d,{safety:null})}
+    else await slotWrite(sid,d,{safety:JSON.stringify([...sf].sort())===JSON.stringify([...(s.safetyIds||[])].sort())?null:sf})}}))}
 async function csSaveAvail(next){const me=myMemberId();return guarded(()=>S.db.doc('coachAvail/'+me).set({dates:next.dates||{},away:next.away||[],updatedAt:nowIso()}),'')}
 function csAwayForm(){const me=myMemberId();const a=(S.coachAv||{})[me]||{};
   openModal(`<h3>Away time</h3><p class="muted" style="margin-top:-6px">You’ll be taken off every session you coach in these dates. Where nobody else is on, the other coaches of the program are asked to sub – the first to say yes gets it.</p><form id="mform"><div class="fg">
@@ -4641,7 +4687,7 @@ function csSubForm(sid,d){const s=S.sessions[sid]||{},pid=s.programId,me=myMembe
     ${fld('Ask',`<select name="to"><option value="any">All coaches of ${esc((S.programs[pid]||{}).name||'the program')}</option>${others.map(([mid,m])=>`<option value="${esc(mid)}">${esc(m.displayName)}${CS.availOf(S.coachAv,mid,sid,d)==='yes'?' (available)':''}</option>`).join('')}</select>`,'full')}
     ${fld('Note (optional)',`<input name="note" maxlength="120" placeholder="e.g. Plan is in the weekly workout">`,'full')}</div>${formFoot('Send request')}</form>`,()=>wireForm({msg:'Sub request sent',
     save:fd=>S.db.collection('subRequests').add({slotId:CS.slotKey(sid,d),sessionId:sid,date:d,programId:pid,from:me,to:fd.to||'any',note:(fd.note||'').trim(),status:'open',by:S.me,at:nowIso()})}))}
-function bindCoaching(){chipsShowOn();const me=myMemberId();bindCsActions(document);
+function bindCoaching(){chipsShowOn();const me=myMemberId();bindCsActions(document);bindFleet(document);
   document.querySelectorAll('[data-csgap]').forEach(b=>b.onclick=()=>{S.csGap=!S.csGap;render()});
   document.querySelectorAll('[data-cstyped]').forEach(b=>{const go=v=>{const [k,id,mid]=v.split('|');if(mid)csTypedUse(k,id,mid)};if(b.tagName==='SELECT')b.onchange=()=>go(b.value);else b.onclick=()=>go(b.dataset.cstyped)});
   document.querySelectorAll('[data-csw]').forEach(b=>b.onclick=()=>{S.csWeek=Math.max(0,Math.min(5,(S.csWeek||0)+ +b.dataset.csw));render()});

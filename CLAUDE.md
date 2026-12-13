@@ -333,6 +333,15 @@ language, and keep the "propose → preview link → merge" workflow.
   72 h ahead (`nocoachHours`), away/clash per coach; admin digest lines link to the session. Coached sessions show in the weekly schedule's
   "My programs" (`coachProgs`), `iCoachOn` → "🧢 Coaching" on cards, and Home Coming up (kind 'coach'). Typed names (`sessions.coach`,
   `occurrences.coach`) are legacy: "typed name"; admins match them in `csTypedHtml` (`csMatch`). Past rows dimmed; "No coach yet" filter `S.csGap`.
+- **Safety fleet** (on-water sessions; shared logic in coachsched.js): drivers = the date's coaches (coach boats) + safety drivers
+  (`CS.safetyFor`: coachSlots `safety[]` if set, else `sessions.safetyIds`); **every driver needs an approved PCOC** (`members.pcoc`, `pcocMap`).
+  Rules per program `programs.safetyRules {minCoaches, boatsPerCoach, boatsPerLaunch, safetyBoat}` (Edit program → "Safety on the water";
+  empty = `CS.SAFETY_DEFAULTS` by program name – best estimates). `CS.boatsOut` (boats booked + people without a boat ÷ 4), `staffNeeds`,
+  `coverCheck` → problems coaches|cover|safetyboat|pcoc; `coverIssues` (≤72 h) join `csIssues` and the server digest. App: `fleetHtml` (session
+  page: needs, coach/safety boats, ⚠, "🛟 I'll drive safety" for coaches + PCOC holders, admin `safetyForm` with "usual safety drivers"),
+  `fleetPills` on Coach schedule rows. All coachSlots writes go through `slotWrite` (keeps the other list; null = back to the usual; deletes
+  an empty doc); server writes merge. Rules: coachSlots `coaches` – coaches of the program change only themselves; `safety` – coaches or
+  `hasPcoc()` members change only themselves; a list that was set can't be dropped; `sessions.safetyIds` admin-only.
 - **Install the app** (manifest.webmanifest + icons; `<head>` iOS meta tags and an inline script that keeps `beforeinstallprompt` in
   `window.__bip`): `installOffer()` (not standalone and: prompt available, iOS, or a phone/tablet) → Home card `installCardHtml` (notes block,
   "Not now" = localStorage `vrcInstallHide`), ☰ Club `a[data-install]`, My profile button. `installFlow()`: native prompt when `__bip`,

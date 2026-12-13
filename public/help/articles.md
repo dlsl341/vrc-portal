@@ -382,12 +382,21 @@ When an admin has turned it on, **Programs ▾ Coach schedule** shows every sess
 
 Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder (not if they're already on one, e.g. every week).
 
+## safety-fleet | Safety fleet (coach boats and safety boats) | all | session
+Every on-water session page shows its **safety fleet**: the coaches (each counts as a coach boat) and the safety-boat drivers.
+- It works out what the session needs from the **boats on the water** (people signed up without a boat count as one boat per four), using the program's rules – e.g. Novice: one launch for every 3 boats and a safety boat whenever boats are out.
+- **Everyone driving a launch needs an approved PCOC.** Upload your card on **My profile → PCOC card**; an admin approves it. Drivers without one are marked *no PCOC* and don't count.
+- Coaches and members with an approved PCOC can tap **🛟 I'll drive safety** (or **Step off safety**) on any upcoming on-water session.
+- If something is short – not enough coaches or launches, no safety boat, or a driver without a PCOC – the session shows ⚠ and admins are told 3 days ahead.
+
 ## admin-coaches | Assigning coaches (usual coaches, typed names) | admin | coaching
 - **Assign coach** appears on every upcoming session with no coach; **Change coaches** on the rest. Tick one or more coaches. The program's coaches are listed; **+ Add a coach from another program** opens the rest, for emergencies. Members need the **Coach** role and "Coaches these programs" (Edit member) to be listed.
 - Tick **Make these the usual coaches** to use them every week; without the tick only that date changes. **Edit session → Usual coaches** does the same, and **Edit this date** changes one date.
 - Tap **No coach yet** above the schedule to see only the sessions still needing a coach. The daily admin email lists sessions with no coach **3 days ahead**, each with a link straight to the session to assign someone.
 - **Typed coach names to match** lists sessions and dates where a name was typed by hand (e.g. "Kim"). Tap **Use Kim K** when the suggestion is right, or pick someone else. A visiting coach who isn't a portal member can stay as a typed name (**Edit session → Coach name (not in the portal)**).
 
+- **Safety rules per program:** Admin → Manage programs → Edit program → *Safety on the water*: coaches at least, one more coach per … boats, one launch per … boats, and whether a safety boat is required. Leave a box empty to use the suggested value shown (a starting point – change it to the club's rules).
+- **Edit safety fleet** on a session page picks that date's safety-boat drivers, or tick *usual safety drivers* to use them every week.
 ## coach-session-types | Erg session types (calendar names) | coach | session
 Coaches of a program (and admins) set what each erg day is called in members' calendars – for example Monday *Race Pieces*, Tuesday *Steady State*. Open any erg session of your program and tap **Set session type** (or **Change session type**) under the title. Enter a type for each day; leave a day blank for just "Erg Session 1". New invites and updates use the new name from then on – events already in calendars change the next time that booking changes.
 

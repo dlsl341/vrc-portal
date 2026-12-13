@@ -130,3 +130,58 @@ export function needsReminder({ coaches, sessions, occ, slots, avail, ws }) {
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Safety fleet (on-water sessions). Everyone driving a launch – a coach in a coach boat or a safety-boat driver – needs an
+// approved PCOC (members.pcoc). Coaches on an on-water date count as coach boats; safety drivers: that date's coachSlots
+// `safety` [ids] if set, else the session's usual sessions.safetyIds. Cover is measured by boats on the water.
+// Rules per program (programs.safetyRules, starting points below – admins change them under Edit program):
+//  minCoaches · boatsPerCoach (one more coach per N boats) · boatsPerLaunch (one launch per N boats) · safetyBoat (one safety boat when out)
+export const SAFETY_DEFAULTS = {
+  novice: { minCoaches: 1, boatsPerCoach: 4, boatsPerLaunch: 3, safetyBoat: true },
+  junior: { minCoaches: 1, boatsPerCoach: 4, boatsPerLaunch: 3, safetyBoat: true },
+  para: { minCoaches: 1, boatsPerCoach: 3, boatsPerLaunch: 2, safetyBoat: true },
+  intermediate: { minCoaches: 1, boatsPerCoach: 6, boatsPerLaunch: 4, safetyBoat: false },
+  masters: { minCoaches: 1, boatsPerCoach: 8, boatsPerLaunch: 5, safetyBoat: false },
+  other: { minCoaches: 1, boatsPerCoach: 8, boatsPerLaunch: 5, safetyBoat: false },
+};
+export function safetyRule(program, pid) {
+  const n = String((program && program.name) || pid || '').toLowerCase();
+  const k = Object.keys(SAFETY_DEFAULTS).find(x => x !== 'other' && n.includes(x)) || 'other';
+  const own = (program && program.safetyRules) || {}, out = { ...SAFETY_DEFAULTS[k] };
+  for (const f of Object.keys(out)) if (own[f] !== undefined && own[f] !== null && own[f] !== '') out[f] = typeof out[f] === 'boolean' ? !!own[f] : +own[f];
+  return out;
+}
+export const safetyFor = (sessions, slots, o) => { const sl = (slots || {})[o.key]; return (has(sl, 'safety') && Array.isArray(sl.safety) ? sl.safety : ((sessions || {})[o.sid] || {}).safetyIds || []).filter(Boolean); };
+// boats on the water: boats booked, plus people signed up without a boat (Novice) in fours
+export const boatsOut = (bookings, sid, d) => { let boats = 0, loose = 0;
+  for (const b of Object.values(bookings || {})) { if (b.sessionId !== sid || b.date !== d) continue; const n = [...(b.crew || []), b.cox].filter(Boolean).length; if (!n) continue; if (b.boatId) boats++; else if (!b.erg) loose += n; }
+  return boats + Math.ceil(loose / 4); };
+export function staffNeeds(rule, boats) {
+  return { coaches: Math.max(rule.minCoaches || 0, boats && rule.boatsPerCoach ? Math.ceil(boats / rule.boatsPerCoach) : 0),
+    launches: boats && rule.boatsPerLaunch ? Math.ceil(boats / rule.boatsPerLaunch) : 0, safetyBoat: !!(boats && rule.safetyBoat) };
+}
+// One on-water date: what it needs and what's missing. pcoc = {memberId: true} for approved PCOC holders.
+export function coverCheck({ rule, boats, coaches, safety, pcoc }) {
+  const need = staffNeeds(rule, boats), drivers = [...new Set([...coaches, ...safety])];
+  const ok = drivers.filter(m => (pcoc || {})[m]), noPcoc = drivers.filter(m => !(pcoc || {})[m]);
+  const safeOk = safety.filter(m => (pcoc || {})[m]);
+  const problems = [];
+  if (coaches.length && coaches.length < need.coaches) problems.push({ kind: 'coaches', need: need.coaches, have: coaches.length });
+  if (ok.length < need.launches) problems.push({ kind: 'cover', need: need.launches, have: ok.length });
+  if (need.safetyBoat && !safeOk.length) problems.push({ kind: 'safetyboat' });
+  if (noPcoc.length) problems.push({ kind: 'pcoc', who: noPcoc });
+  return { boats, need, launches: ok.length, problems };
+}
+// Cover problems for on-water sessions starting within `hours` (like "no coach", with enough notice to act).
+export function coverIssues({ sessions, occ, slots, programs, bookings, pcoc, nowMs, days = 7, hours = 72 }) {
+  const today = new Date(nowMs - 7 * 3600e3).toISOString().slice(0, 10), out = [];
+  for (const o of occurrences(sessions, occ, today, days)) {
+    const s = (sessions || {})[o.sid] || {}, h = (startMs(o.date, o.start) - nowMs) / 3600e3;
+    if (s.type === 'erg' || h <= 0 || h > hours) continue;
+    const c = coverCheck({ rule: safetyRule((programs || {})[o.programId], o.programId), boats: boatsOut(bookings, o.sid, o.date),
+      coaches: coachesFor(sessions, slots, o), safety: safetyFor(sessions, slots, o), pcoc });
+    for (const p of c.problems) out.push({ ...p, key: o.key + '|' + p.kind, sid: o.sid, date: o.date, programId: o.programId, boats: c.boats });
+  }
+  return out;
+}

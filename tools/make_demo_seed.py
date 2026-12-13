@@ -80,6 +80,11 @@ for mid, dn, fn, ln, prog in members:
     key = UIDS.get(mid, mid)
     put('memberPrivate/' + key, {'email': f'{fn.lower()}.{ln.lower()}@example.com', 'phone': '604-555-0' + str(100 + members.index((mid, dn, fn, ln, prog))), 'weightKg': random.choice([58, 64, 70, 76, 82, 88])})
     put('memberPrefs/' + key, {'sides': random.choice([['Port'], ['Starboard'], ['Port', 'Starboard'], ['Sculling'], ['Port', 'Sculling'], ['Starboard', 'Sculling'], ['Port', 'Starboard', 'Sculling'], ['Sculling', 'Cox']]), 'experience': random.choice(['1–2 years', '3–5 years', '5+ years']), 'gender': random.choice(['W', 'M']), 'birthYear': random.randint(1962, 1998)})
+# safety fleet: the demo coach and two made-up members hold an approved PCOC (boat driver's card); one coach doesn't
+for _m in (members[1][0], members[4][0], members[6][0]): S['members/' + _m]['pcoc'] = True
+S['members/' + members[3][0]]['pcoc'] = False
+S['sessions/novice-sat']['safetyIds'] = [members[4][0]]
+S['sessions/masters-sat-am']['safetyIds'] = [members[6][0]]
 # two made-up members who use the privacy choices, so the demo shows them (🔒 for coaches/admins, hidden for members)
 S['memberPrefs/' + members[6][0]]['hideRank'] = True
 S['memberPrefs/' + members[7][0]]['hideResults'] = True

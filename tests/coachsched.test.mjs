@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart, coachFor, coachesFor, isDefaultCoach, awayRemovals, subHandOver } from '../functions/coachsched.js';
+import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart, coachFor, coachesFor, isDefaultCoach, awayRemovals, subHandOver, safetyRule, staffNeeds, coverCheck, boatsOut, coverIssues, safetyFor } from '../functions/coachsched.js';
 
 test('portal and server copies of the coach schedule logic are identical', () => {
   assert.equal(readFileSync(new URL('../functions/coachsched.js', import.meta.url), 'utf8'),
@@ -107,4 +107,35 @@ test('sub hand-over', () => {
   assert.equal(subHandOver(['c2'], { from: 'c1', takenBy: 'c3' }), null);                       // asker no longer on it
   assert.deepEqual(subHandOver([], { from: 'c1', takenBy: 'c3', auto: true }), ['c3']);           // asker went away
   assert.equal(subHandOver(['c4'], { from: 'c1', takenBy: 'c3', auto: true }), null);             // someone already stepped in
+});
+
+test('safety rules per program, with admin changes on top', () => {
+  assert.equal(safetyRule({ name: 'Novice' }).safetyBoat, true);
+  assert.equal(safetyRule({ name: 'Masters' }).boatsPerLaunch, 5);
+  assert.deepEqual(safetyRule({ name: 'Masters', safetyRules: { boatsPerLaunch: '4', safetyBoat: true } }), { minCoaches: 1, boatsPerCoach: 8, boatsPerLaunch: 4, safetyBoat: true });
+  assert.deepEqual(staffNeeds(safetyRule({ name: 'Novice' }), 7), { coaches: 2, launches: 3, safetyBoat: true });
+  assert.deepEqual(staffNeeds(safetyRule({ name: 'Masters' }), 0), { coaches: 1, launches: 0, safetyBoat: false });
+});
+
+test('cover check: launches need PCOC drivers, safety boat when required', () => {
+  const rule = safetyRule({ name: 'Novice' });
+  const c = coverCheck({ rule, boats: 7, coaches: ['k1', 'k2'], safety: ['s1'], pcoc: { k1: true, s1: true } });
+  assert.deepEqual(c.problems.map(p => p.kind), ['cover', 'pcoc']);     // 2 drivers with PCOC, needs 3; k2 has no PCOC
+  assert.equal(c.launches, 2);
+  const d = coverCheck({ rule, boats: 2, coaches: ['k1'], safety: [], pcoc: { k1: true } });
+  assert.deepEqual(d.problems.map(p => p.kind), ['safetyboat']);
+  assert.equal(boatsOut({ a: { sessionId: 'n', date: '2026-12-19', boatId: 'b1', crew: ['x'] }, b: { sessionId: 'n', date: '2026-12-19', crew: ['p'] },
+    c: { sessionId: 'n', date: '2026-12-19', crew: ['q'] }, d: { sessionId: 'n', date: '2026-12-19', crew: [] } }, 'n', '2026-12-19'), 2);   // 1 boat + 2 people waiting ≈ 1 more
+});
+
+test('cover issues only for on-water sessions coming up soon', () => {
+  const sessions = { w: { programId: 'novice', weekday: 5, type: 'water', start: '10:00', active: true, coachIds: ['k1'], safetyIds: ['s1'] },
+    e: { programId: 'novice', weekday: 5, type: 'erg', start: '08:00', active: true } };
+  const bookings = Object.fromEntries([...Array(4)].map((_, i) => ['b' + i, { sessionId: 'w', date: '2026-12-19', boatId: 'x' + i, crew: ['r' + i] }]));
+  const iss = coverIssues({ sessions, occ: {}, slots: {}, programs: { novice: { name: 'Novice' } }, bookings, pcoc: { k1: true, s1: true }, nowMs: Date.parse('2026-12-17T09:00:00-07:00') });
+  assert.deepEqual(iss.map(i => i.kind), [], 'k1 + s1 cover 4 boats (needs 2 launches, 1 coach, a safety boat)');
+  const iss2 = coverIssues({ sessions, occ: {}, slots: { w_20261219: { safety: [] } }, programs: { novice: { name: 'Novice' } }, bookings, pcoc: { k1: true, s1: true }, nowMs: Date.parse('2026-12-17T09:00:00-07:00') });
+  assert.deepEqual(iss2.map(i => i.kind), ['cover', 'safetyboat']);
+  assert.deepEqual(safetyFor(sessions, { w_20261219: { coaches: ['k9'] } }, { sid: 'w', key: 'w_20261219' }), ['s1']);   // only coaches changed that date
+  assert.equal(coverIssues({ sessions, occ: {}, slots: {}, programs: {}, bookings, pcoc: {}, nowMs: Date.parse('2026-12-13T09:00:00-07:00') }).length, 0);   // six days away
 });
