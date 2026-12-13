@@ -4130,7 +4130,7 @@ function regCsv(id,kind){
 S.feedback={};S.features={};const feat=()=>(S.features||{}).features||{};S.fbFilter={type:'all',status:'open',q:''};S.fbSel=new Set();
 const fbVisible=()=>canAdmin()||(!S.guest&&!(feat().feedback===false));
 const FB_TYPES={bug:['🐞','Bug'],idea:['💡','Feature request'],feedback:['💬','Feedback']};
-const FB_STATUS={new:['New','s-available'],planned:['Planned','s-repair'],progress:['In progress','s-repair'],done:['Done','s-retired'],wont:['Won’t do','s-dnr']};
+const FB_STATUS={new:['New','s-available'],planned:['Planned','s-repair'],progress:['In progress','s-repair'],hold:['On hold / parked','pv'],done:['Done','s-retired'],wont:['Won’t do','s-dnr']};
 const FB_OPEN=['new','planned','progress'];
 function fbAdminHtml(){const on=!(feat().feedback===false);
   return `<div class="sec"><h4>Developer feedback tab</h4><label class="tog" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="fbTog" ${on?'checked':''}> Show the <b>Feedback</b> tab to members (bug reports, ideas, feedback)</label><p class="tag" style="margin:6px 0 0">When off, only admins see it. Existing reports are kept. <a class="lnk" href="#feedback">Open feedback ›</a></p></div>`}

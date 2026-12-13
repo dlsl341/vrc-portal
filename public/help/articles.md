@@ -180,7 +180,7 @@ Admins schedule maintenance jobs (waxing, repairs, re-rigging) under **Fleet ▾
 Help us make the portal better under **Feedback**:
 - **🐞 Report a bug** – what went wrong, the steps, and what you expected. Screenshots help a lot: tap **📷 Add screenshots** and pick up to 3 (several at once, or one at a time). Each one shows as a small picture – tap **×** to remove or swap it before you send.
 - **💡 Request a feature** or **💬 Feedback**.
-- Everyone can see the reports and give a **▲ +1** to the ones they care about. Each report shows its status (New, Planned, In progress, Done, Won't do) and any reply from the admins.
+- Everyone can see the reports and give a **▲ +1** to the ones they care about. Each report shows its status (New, Planned, In progress, On hold / parked, Done, Won't do – parked ideas are kept for later, not turned down) and any reply from the admins.
 
 ## slack | Getting portal messages on Slack | all | me
 Once the club's Slack is connected, **My profile → How the portal reaches you** lets you choose **✉ Email**, **💬 Slack**, or **Both**.
