@@ -322,6 +322,13 @@ language, and keep the "propose → preview link → merge" workflow.
   asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
   `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
   Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
+  **Default coach** = `sessions.coachId` (member id; Edit session "Default coach", or Assign coach → "Make this the default"). `CS.coachFor`
+  = that date's coachSlots doc if it has a `coach` key (null = nobody that date), else `coachId`; `isDefaultCoach` → "every week" tag. Used by
+  scheduleIssues/needsReminder/`coachOf`/`slotCoach`. Rules `sessionDefaultCoach(sid)`: a coach can't sign up over another's default, the default
+  coach may step down for a date (slot coach null) and ask for a sub without a slot doc; `coachSubTaken` reads the default too. Typed names
+  (`sessions.coach`, `occurrences.coach`) are legacy: shown as "typed name"; admins match them in `csTypedHtml` (`csMatch`: exact, or unique
+  first name among coaches, then members) → `coachId` / a coachSlots doc. Schedule rows link to the session; `csActionsHtml`/`bindCsActions`
+  shared with the session page (`.cs-sess`); admins "Assign coach"/"Change coach" → `csAssignForm`; "No coach yet" filter `S.csGap`; past rows dimmed.
 - **Install the app** (manifest.webmanifest + icons; `<head>` iOS meta tags and an inline script that keeps `beforeinstallprompt` in
   `window.__bip`): `installOffer()` (not standalone and: prompt available, iOS, or a phone/tablet) → Home card `installCardHtml` (notes block,
   "Not now" = localStorage `vrcInstallHide`), ☰ Club `a[data-install]`, My profile button. `installFlow()`: native prompt when `__bip`,

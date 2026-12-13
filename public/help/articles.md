@@ -370,14 +370,22 @@ Coaches post for the programs they coach (set by an admin under Edit member → 
 
 Videos: paste a link (best for long videos – upload to YouTube as **Unlisted** or to Google Drive) or add up to 3 short clips (100 MB each) straight from your phone. Only the people it's for, coaches and admins can see the feedback; they get a message unless you untick it.
 ## coach-schedule | Coach schedule | coach | coaching
-When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach, week by week (up to 5 weeks ahead).
+When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach, week by week (up to 5 weeks ahead). Tap a session's name to open it – the same coach buttons are on the session page too.
+- **Default coach (every week):** a session can have a regular coach. They're filled in for every week automatically (shown as *every week*), unless that one date is changed.
 - **I'll coach** – put yourself on a session that has no coach.
-- **✓ Available / ✗ Away** – tell admins and other coaches which sessions you could do. **+ Away time** marks whole days (holidays, trips).
-- **Need a sub** – ask all coaches of the program, or one coach. You stay on the session until someone says **I'll take it**; the first yes gets it and you get a message.
-- **Step down** – take yourself off (the session shows "No coach yet").
-- A session whose regular coach is typed in on **Edit session** (or **Edit this date**) shows that name with *set on the session* and is never flagged as "No coach". Sign up with **I'll coach** if you want it to count as yours (reminders, subs, clash checks).
+- **✓ Available / ✗ Away** – tell admins and other coaches which sessions you could do. **+ Away time** marks whole days (holidays, trips). If you're the coach of a session on a day you're away, admins are flagged that it needs a sub.
+- **Need a sub** – ask all coaches of the program, or one coach. You stay on the session until someone says **I'll take it**; the first yes gets it and you get a message. This works for your every-week sessions too.
+- **Step down** – take yourself off one date (it shows "No coach yet"); your other weeks stay as they are.
+- Sessions that have already happened are greyed out and have no buttons.
+- A name with *typed name* was typed by hand and isn't linked to a member – it gets no reminders or sub requests until an admin matches it.
 
-Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder. Home shows what you're coaching, sub requests you could take, and anything that needs attention.
+Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder (not if they're the default coach of one of them). Home shows what you're coaching, sub requests you could take, and anything that needs attention.
+
+## admin-coaches | Assigning coaches (default coaches, typed names) | admin | coaching
+- **Assign coach** appears on every upcoming session with no coach; **Change coach** on the rest. The list shows the coaches of that session's program first, then **Other coaches** for emergencies. Members need the **Coach** role (Edit member → Roles) to be listed.
+- Tick **Make this the default coach** to use that coach every week. Without the tick only that date changes. You can also set the **Default coach** under **Edit session**, and change one date under **Edit this date**.
+- Tap **No coach yet** above the schedule to see only the sessions still needing a coach.
+- **Typed coach names to match** lists sessions and dates where a name was typed by hand (e.g. "Kim"). Tap **Use Kim K** when the suggestion is right, or pick someone else. A session's name becomes its default coach; a date's name becomes the coach for that date. A visiting coach who isn't a portal member can stay as a typed name (**Edit session → Coach name (not in the portal)**).
 
 ## coach-session-types | Erg session types (calendar names) | coach | session
 Coaches of a program (and admins) set what each erg day is called in members' calendars – for example Monday *Race Pieces*, Tuesday *Steady State*. Open any erg session of your program and tap **Set session type** (or **Change session type**) under the title. Enter a type for each day; leave a day blank for just "Erg Session 1". New invites and updates use the new name from then on – events already in calendars change the next time that booking changes.

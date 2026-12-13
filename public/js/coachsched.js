@@ -2,6 +2,7 @@
 // The two files must stay identical (tests/coachsched.test.mjs checks). No Firestore, no DOM.
 //
 // Data: sessions {sid: {programId, weekday 0=Mon, start "HH:MM", end, type, active, title}}
+//       (sessions may have coachId = the default coach: a member id, used every week unless that date has a coachSlots doc)
 //       occ {"<sid>_<YYYYMMDD>": {cancelled}}           coachSlots {"<sid>_<YYYYMMDD>": {sessionId, date, programId, coach}}
 //       coachAvail {memberId: {dates: {"<sid>_<YYYYMMDD>": "yes"|"no"}, away: [{from, to, note}]}}
 //       subRequests {id: {slotId, sessionId, date, from, to ("any"|memberId), status open|accepted|taken|stale|cancelled}}
@@ -36,6 +37,16 @@ export function availOf(avail, mid, sid, d) {
   return v === 'yes' || v === 'no' ? v : null;
 }
 
+// Who coaches one occurrence ({sid, key}): that date's coachSlots doc wins – its coach, or nobody if it was cleared;
+// otherwise the session's default coach (sessions.coachId). Returns a member id or null.
+export function coachFor(sessions, slots, o) {
+  const sl = (slots || {})[o.key];
+  if (sl && Object.prototype.hasOwnProperty.call(sl, 'coach')) return sl.coach || null;
+  return ((sessions || {})[o.sid] || {}).coachId || null;
+}
+// true when the coach for that date comes from the session's default (no change made for that date)
+export const isDefaultCoach = (sessions, slots, o) => !Object.prototype.hasOwnProperty.call((slots || {})[o.key] || {}, 'coach') && !!((sessions || {})[o.sid] || {}).coachId;
+
 // The coach typed on the session ("Coach" on Edit session) or on one date ("Edit this date") – a name, not a sign-up.
 // A session with one of these is covered even when nobody has signed up for it on the Coach schedule.
 export function namedCoach(sessions, occ, o) {
@@ -48,7 +59,7 @@ export function namedCoach(sessions, occ, o) {
 export function scheduleIssues({ sessions, occ, slots, avail, subs, nowMs, days = 14 }) {
   const today = new Date(nowMs - 7 * 3600e3).toISOString().slice(0, 10);
   const list = occurrences(sessions, occ, today, days).filter(o => startMs(o.date, o.start) > nowMs);
-  const out = [], coachOf = o => ((slots || {})[o.key] || {}).coach || null;
+  const out = [], coachOf = o => coachFor(sessions, slots, o);
   for (const o of list) {
     const c = coachOf(o), h = (startMs(o.date, o.start) - nowMs) / 3600e3;
     if (!c && !namedCoach(sessions, occ, o) && h <= 48) out.push({ kind: 'nocoach', key: o.key, sid: o.sid, date: o.date, programId: o.programId });
@@ -80,7 +91,7 @@ export function needsReminder({ coaches, sessions, occ, slots, avail, ws }) {
     if (!mine.length) continue;
     const a = (avail || {})[mid] || {};
     const away = (a.away || []).some(r => r && r.from <= we && (r.to || r.from) >= ws);
-    const done = away || mine.some(o => ((slots || {})[o.key] || {}).coach === mid || (a.dates || {})[o.key]);
+    const done = away || mine.some(o => coachFor(sessions, slots, o) === mid || (a.dates || {})[o.key]);
     if (!done) out.push(mid);
   }
   return out;

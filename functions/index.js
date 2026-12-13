@@ -532,8 +532,13 @@ export const coachSubTaken = onDocumentUpdated({ document: 'subRequests/{id}', r
   const slotRef = db.doc('coachSlots/' + after.slotId);
   const ok = await db.runTransaction(async tx => {
     const sl = await tx.get(slotRef);
-    if (!sl.exists || sl.data().coach !== after.from) { tx.update(event.data.after.ref, { status: 'stale' }); return false; }
-    tx.update(slotRef, { coach: after.takenBy, by: 'sub', subFrom: after.from, updatedAt: new Date().toISOString() });
+    // the requester holds it through a coachSlots doc for that date, or as the session's default coach
+    let holder = sl.exists && Object.prototype.hasOwnProperty.call(sl.data(), 'coach') ? sl.data().coach : null;
+    if (!sl.exists || !Object.prototype.hasOwnProperty.call(sl.data(), 'coach')) {
+      const ss = await tx.get(db.doc('sessions/' + after.sessionId)); holder = ss.exists ? ss.data().coachId || null : null;
+    }
+    if (holder !== after.from) { tx.update(event.data.after.ref, { status: 'stale' }); return false; }
+    tx.set(slotRef, { sessionId: after.sessionId, date: after.date, programId: after.programId, coach: after.takenBy, by: 'sub', subFrom: after.from, updatedAt: new Date().toISOString() }, { merge: true });
     tx.update(event.data.after.ref, { status: 'taken' });
     return true;
   });
