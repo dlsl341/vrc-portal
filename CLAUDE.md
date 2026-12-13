@@ -203,7 +203,9 @@ language, and keep the "propose → preview link → merge" workflow.
 - **PCOC card** (profile section `pcocHtml`/`bindPcoc`, shown when `canSeePrivate`): `memberPrivate[mKey(id)].pcoc` {url, type, name, cardNo,
   uploadedAt, by, checkedBy, checkedByName, checkedAt}. Self or admins upload (image shrunk by `shrinkPhoto`, or PDF ≤10 MB) via adapter
   `upload(blob,{folder:'private'})` → Storage `private/<uploader uid>/<id>_<name>` (storage.rules: only that uid reads/deletes directly;
-  others see it through the stored download link). Admins "Mark as checked" / "Undo checked".
+  others see it through the stored download link). **Approval is admin-only**: "✓ Approve PCOC" sets `members.pcoc=true` + `pcocDate`
+  (members/ is admin-write in rules) and stamps the card checkedBy/At; "Withdraw approval" undoes both; a new upload clears the stamp
+  (status stays). `pcocState` shows Approved / Waiting; `pcocPending()` = cards without a stamp → admin Home note with names.
 - **Member number**: `memberPrivate.memberNo` (self + admins). Admins edit it (duplicate check); members
   see it read-only; optional on join requests (`claims.memberNo`, copied on approval, ✓/✗ vs file); admins
   can search the directory by it.
