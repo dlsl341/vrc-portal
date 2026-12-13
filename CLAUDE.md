@@ -255,6 +255,16 @@ language, and keep the "propose → preview link → merge" workflow.
   (`assetsNs`) and `c2Call` are off. Blue `#vabar` + Exit (`stopViewAs` restores `S.va.real`). Each use logged to
   `viewAsLog` (admins create own, read; no edits). `subDoc` now keeps several docs per key (needed for the member's
   c2Links/slackLinks). Data is the admin's, so rule-level denials aren't simulated.
+- **Arrange crews** (session page, `canManage` + on-water + today or later → `#cbOpen`): local draft `S.cb` (`cbInit`: boats from
+  bookings, pool = no-boat sign-ups + checked-in walk-ins, `src` labels; `orig`/`nb`/`known` for the save diff). Tap-to-place
+  (`cbPut` swaps, `cbToPool`, `cbSetRig`, `cbRemoveBoat`, `cbAddBoat`); tags `personTags` (sides P/S/Sc/Cox – demo "Both" = P+S –, level,
+  `memberPrefs.gender`); coxes `cbCoxes` (available first, sorted by `pastCox`). `cbSuggest`: out-of-service boats → `BA.altBoats` or crew
+  re-seated; fill open seats (sweep seat side by `seatSide`: stroke = port, alternating); then `build` 8s (M, W, mixed – only with a free
+  cox) → 4s (coxed when a cox is free) → 2x/2- → 1x (Sculling + Intermediate/Masters); most experienced at stroke (`expRank`). No weight
+  or shoe-size fit (weights are private). `cbSave`: deletes/updates/adds bookings with `editStamp` (→ `emailOnBookingEdit` messages
+  crews); people taken out of a boat keep a no-boat booking. Home `coachHomeHtml` (coach's programs, next 7 days).
+- **Weather** (`wxLine`, `loadWx`, `wxFor`): Open-Meteo hourly forecast (no key) for the boathouse, fetched in UTC and converted with
+  `tzOffsetMin`; on on-water session pages for everyone (≤15 days ahead) and short on Home coaching rows; ⚠ at gusts ≥30 / wind ≥20 km/h.
 - **Coach-managed bookings**: `members.coachPrograms` = program **ids** (Edit member → "Coaches these programs", only kept
   with the coach role). `canManage(sid)` = admin or coach of the session's program – replaces `canAdmin()` across the
   session page, `memberOpts`, `bookingForm`, `ergSignup`/`ergForm` (not "Edit this date / Edit session", not join).
@@ -312,6 +322,30 @@ language, and keep the "propose → preview link → merge" workflow.
   asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
   `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
   Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
+  **Several coaches per date**: `CS.coachesFor` = that date's coachSlots `coaches[]` (older docs `coach`), else the session's usual coaches
+  `CS.defaultCoaches` = `sessions.coachIds[]` (older `coachId`) minus those past `sessions.coachUntil{mid: date}`; `isDefaultCoach` → "every week".
+  App: `dateCoaches`, `sessDefaults`, `csSetCoaches` (full doc write, no merge), `coachChecks` (program coaches + "Add a coach from another program"
+  fold-out), `csAssignForm` (admins; "Make these the usual coaches"), `csWeeklyForm` (a coach's own "Every week…" + optional end date; also
+  adds them to already-changed future dates). Rules: coaches change only themselves in coachSlots.coaches (`onlyMeChanged` vs the slot or the
+  session's defaults) and in sessions.coachIds/coachUntil; sub requests need the asker in `dateCoaches`. Server: `coachAwayRemove`
+  (coachAvail written → `CS.awayRemovals` → slot without them, by:'away'; nobody left → `subRequests/away_<key>_<mid>` {auto:true} →
+  `coachSubAsked` asks the program's coaches), `coachSubTaken` uses `CS.subHandOver` (auto: only while nobody else stepped in). Issues: nocoach
+  72 h ahead (`nocoachHours`), away/clash per coach; admin digest lines link to the session. Coached sessions show in the weekly schedule's
+  "My programs" (`coachProgs`), `iCoachOn` → "🧢 Coaching" on cards, and Home Coming up (kind 'coach'). Typed names (`sessions.coach`,
+  `occurrences.coach`) are legacy: "typed name"; admins match them in `csTypedHtml` (`csMatch`). Past rows dimmed; "No coach yet" filter `S.csGap`.
+- **Safety fleet** (on-water sessions; shared logic in coachsched.js): drivers = the date's coaches (coach boats) + safety drivers
+  (`CS.safetyFor`: coachSlots `safety[]` if set, else `sessions.safetyIds`); **every driver needs an approved PCOC** (`members.pcoc`, `pcocMap`).
+  Rules per program `programs.safetyRules {minCoaches, boatsPerCoach, boatsPerLaunch, safetyBoat}` (Edit program → "Safety on the water";
+  empty = `CS.SAFETY_DEFAULTS` by program name – best estimates). `CS.boatsOut` (boats booked + people without a boat ÷ 4), `staffNeeds`,
+  `coverCheck` → problems coaches|cover|safetyboat|pcoc; `coverIssues` (≤72 h) join `csIssues` and the server digest. App: `fleetHtml` (session
+  page: needs, coach/safety boats, ⚠, "🛟 I'll drive safety" for coaches + PCOC holders, admin `safetyForm` with "usual safety drivers"),
+  `fleetPills` on Coach schedule rows. All coachSlots writes go through `slotWrite` (keeps the other list; null = back to the usual; deletes
+  an empty doc); server writes merge. Rules: coachSlots `coaches` – coaches of the program change only themselves; `safety` – coaches or
+  `hasPcoc()` members change only themselves; a list that was set can't be dropped; `sessions.safetyIds` admin-only.
+- **Install the app** (manifest.webmanifest + icons; `<head>` iOS meta tags and an inline script that keeps `beforeinstallprompt` in
+  `window.__bip`): `installOffer()` (not standalone and: prompt available, iOS, or a phone/tablet) → Home card `installCardHtml` (notes block,
+  "Not now" = localStorage `vrcInstallHide`), ☰ Club `a[data-install]`, My profile button. `installFlow()`: native prompt when `__bip`,
+  else iOS Safari / other-browser step-by-step modal. `trackSeen` stores `seen.app` when running standalone → usage logs tile + 📲 pill.
 - **Usage & message logs** (`#logs`, `#logs-msg`; admin-only page linked from the Admin page): `trackSeen()` (from `render()` and on
   `visibilitychange`; a **visit** = opening the portal or returning after ≥30 min, per device – localStorage `vrcVisit_<uid>`; not in View as)
   writes `seen/{uid}` {uid, memberId, first, last, device, browser, devices{dev: lastIso}, visits} and

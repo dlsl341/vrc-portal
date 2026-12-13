@@ -35,6 +35,13 @@ Home is your personal dashboard:
 - **Charts** of this week by day and your weekly / monthly trend – hover or tap a bar for the number.
 - **Coming up**: your bookings (including when you're coxing), open erg slots, waitlists and maintenance crews you're on.
 
+## install | Put the portal on your home screen | all | home
+Use the portal like an app – its own icon, opens in one tap, no browser bars, and you stay signed in.
+- **Android phones, and Chrome or Edge on a computer:** tap **📲 Install** on Home (or ☰ **Club ▸ 📲 Install the app**, or **My profile**), then **Install** in the box that pops up.
+- **iPhone / iPad:** open the portal in **Safari**, tap the **Share** button (the square with an arrow), scroll down and tap **Add to Home Screen**, then **Add**. The Install button shows these steps too. (Chrome on iPhone can't add it – open the portal in Safari first.)
+- Don't want the reminder? Tap **Not now** on Home – it stays in the menu.
+- Once you open the portal from the icon, the install reminders disappear.
+
 ## book | Booking a session | all | programs
 1. Go to **Programs ▾ Weekly schedule** and pick a session – use ‹ › to change weeks.
 2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. Narrow the list with the filters: **Seats** (1, 2, 4, 8), **Rig** (Sculling or Sweep) and **Cox** (Coxed or No cox) – pick one of each, e.g. Sweep + Coxed for a 4+ – plus two tick boxes: **Rigged that way now** (hides boats that would need a re-rig) and **Fits my weight** (compares *your own* weight on your profile with the boat's weight range). A tick box is on when it's filled in and outlined in navy. The portal remembers your filters for next time, and picks a matching rig when you choose the boat. Boats you've used lately are listed first.
@@ -197,6 +204,20 @@ Once the club's Slack is connected, **My profile → How the portal reaches you*
 - Signed in but only see "Find your member profile"? Your request is waiting for an admin.
 - Still stuck? **Feedback → Report a bug** – the details of your phone or computer are added automatically.
 
+## coach-arrange | Arranging crews (Arrange crews, Suggest boats) | coach | session
+One screen to see who's coming and put people into boats. Open an on-water session of a program you coach and tap **🧩 Arrange crews**.
+- **Boats** shows every boat already out, with the crew in each seat (bow → stroke, P/S marks the side of each sweep seat).
+- **Not in a boat yet** lists people signed up without a boat, walk-ins you've checked in, and anyone you take out of a boat. Each name shows their sides (P, S, Sc = sculling, Cox), level and racing category (W / M / X).
+- **Coxes available** lists coxswains who marked this session available, with how many times they've coxed – fewest first, so everyone gets turns.
+- **Move people:** tap a name, then tap a seat. Tapping a filled seat swaps the two people. **Take them out of the boat** sends someone back to "Not in a boat yet". Change a boat's rig from the box at the top of its card, or remove it with ✕.
+- **+ Add boat** adds any boat that's free for this session.
+- **✨ Suggest boats** fills open seats, then builds boats from whoever is left: a men's, women's or mixed 8 when there are enough people and a cox, then fours/quads (coxed when a cox is free), doubles/pairs, and singles for experienced scullers. A boat that's gone **Do Not Row** gets a free boat of the same rig, or its crew is re-seated. It's a starting point – change anything you like.
+- Nothing is saved until you tap **Save**. Everyone in a new or changed boat gets the usual "your booking was changed" message (add your own note if you like). People you leave out of a boat stay signed up as "Coach to assign".
+- **Your coaching · next 7 days** on Home lists your sessions with how many are coming, how many still need a boat and the weather.
+
+## weather | Weather on sessions | all | session
+On-water session pages show the forecast for that session's time at the club: temperature, wind and its direction, gusts and the chance of rain. Gusts of 30 km/h or more (or wind of 20 km/h) are marked **⚠ windy – check with your coach**. The forecast reaches about two weeks ahead and comes from Open-Meteo, a free weather service.
+
 ## coach-checkin | Checking in athletes (attendance) | coach | session
 From the day of the session, open it on the schedule and tap **✓ Check in athletes**:
 - Mark each person **Present**, **Late** or **No-show**, add **walk-ins**, or **Mark the rest present**.
@@ -349,15 +370,33 @@ Coaches post for the programs they coach (set by an admin under Edit member → 
 
 Videos: paste a link (best for long videos – upload to YouTube as **Unlisted** or to Google Drive) or add up to 3 short clips (100 MB each) straight from your phone. Only the people it's for, coaches and admins can see the feedback; they get a message unless you untick it.
 ## coach-schedule | Coach schedule | coach | coaching
-When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach, week by week (up to 5 weeks ahead).
-- **I'll coach** – put yourself on a session that has no coach.
-- **✓ Available / ✗ Away** – tell admins and other coaches which sessions you could do. **+ Away time** marks whole days (holidays, trips).
-- **Need a sub** – ask all coaches of the program, or one coach. You stay on the session until someone says **I'll take it**; the first yes gets it and you get a message.
-- **Step down** – take yourself off (the session shows "No coach yet").
-- A session whose regular coach is typed in on **Edit session** (or **Edit this date**) shows that name with *set on the session* and is never flagged as "No coach". Sign up with **I'll coach** if you want it to count as yours (reminders, subs, clash checks).
+When an admin has turned it on, **Programs ▾ Coach schedule** shows every session of the programs you coach (and any other session you're on), week by week, up to 5 weeks ahead. Tap a session's name to open it – the same coach buttons are on the session page too.
+- **More than one coach:** big sessions can have several coaches. Everyone on a session is shown with 🧢.
+- **I'll coach / Coach too** – put yourself on that date.
+- **Every week…** – put yourself on that session every week, with an optional end date. You're filled in automatically (shown as *every week*). Tap it again to change the end date or stop.
+- **+ Away time** (holidays, trips) or **✗ Away** on one session: you're **taken off** those dates automatically. If another coach is still on, nothing else happens. If nobody is left, the other coaches of the program get a **"Can you sub?"** message and the first to say **I'll take it** gets the session.
+- **Need a sub** – ask all coaches of the program, or one coach. You stay on until someone says yes.
+- **Step down** – take yourself off one date. Your other weeks stay as they are.
+- Sessions you coach also show on the **Weekly schedule** (🧢 Coaching, under *My programs*) and in **Coming up** on Home.
+- Sessions that have already happened are greyed out and have no buttons. A name with *typed name* was typed by hand and isn't linked to a member until an admin matches it.
 
-Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder. Home shows what you're coaching, sub requests you could take, and anything that needs attention.
+Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder (not if they're already on one, e.g. every week).
 
+## safety-fleet | Safety fleet (coach boats and safety boats) | all | session
+Every on-water session page shows its **safety fleet**: the coaches (each counts as a coach boat) and the safety-boat drivers.
+- It works out what the session needs from the **boats on the water** (people signed up without a boat count as one boat per four), using the program's rules – e.g. Novice: one launch for every 3 boats and a safety boat whenever boats are out.
+- **Everyone driving a launch needs an approved PCOC.** Upload your card on **My profile → PCOC card**; an admin approves it. Drivers without one are marked *no PCOC* and don't count.
+- Coaches and members with an approved PCOC can tap **🛟 I'll drive safety** (or **Step off safety**) on any upcoming on-water session.
+- If something is short – not enough coaches or launches, no safety boat, or a driver without a PCOC – the session shows ⚠ and admins are told 3 days ahead.
+
+## admin-coaches | Assigning coaches (usual coaches, typed names) | admin | coaching
+- **Assign coach** appears on every upcoming session with no coach; **Change coaches** on the rest. Tick one or more coaches. The program's coaches are listed; **+ Add a coach from another program** opens the rest, for emergencies. Members need the **Coach** role and "Coaches these programs" (Edit member) to be listed.
+- Tick **Make these the usual coaches** to use them every week; without the tick only that date changes. **Edit session → Usual coaches** does the same, and **Edit this date** changes one date.
+- Tap **No coach yet** above the schedule to see only the sessions still needing a coach. The daily admin email lists sessions with no coach **3 days ahead**, each with a link straight to the session to assign someone.
+- **Typed coach names to match** lists sessions and dates where a name was typed by hand (e.g. "Kim"). Tap **Use Kim K** when the suggestion is right, or pick someone else. A visiting coach who isn't a portal member can stay as a typed name (**Edit session → Coach name (not in the portal)**).
+
+- **Safety rules per program:** Admin → Manage programs → Edit program → *Safety on the water*: coaches at least, one more coach per … boats, one launch per … boats, and whether a safety boat is required. Leave a box empty to use the suggested value shown (a starting point – change it to the club's rules).
+- **Edit safety fleet** on a session page picks that date's safety-boat drivers, or tick *usual safety drivers* to use them every week.
 ## coach-session-types | Erg session types (calendar names) | coach | session
 Coaches of a program (and admins) set what each erg day is called in members' calendars – for example Monday *Race Pieces*, Tuesday *Steady State*. Open any erg session of your program and tap **Set session type** (or **Change session type**) under the title. Enter a type for each day; leave a day blank for just "Erg Session 1". New invites and updates use the new name from then on – events already in calendars change the next time that booking changes.
 

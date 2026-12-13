@@ -306,8 +306,9 @@ export function coachSubTakenEmail({ firstName, taker, what, link }) {
 }
 export function coachDigestEmail({ lines, link }) {
   return { subject: `Coach schedule: ${lines.length} thing${lines.length === 1 ? '' : 's'} need${lines.length === 1 ? 's' : ''} attention`,
-    html: frame('Coach schedule check', `<p>These need an admin's eye:</p><ul>${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>${button(link, 'Open the coach schedule')}`),
-    text: lines.map(l => '- ' + l).join('\n') + '\n\n' + link };
+    html: frame('Coach schedule check', `<p>These need an admin's eye:</p><ul>${lines.map(l => typeof l === 'string' ? `<li>${esc(l)}</li>`
+      : `<li>${esc(l.text)}${l.link ? ` – <a href="${esc(l.link)}">assign / open the session</a>` : ''}</li>`).join('')}</ul>${button(link, 'Open the coach schedule')}`),
+    text: lines.map(l => typeof l === 'string' ? '- ' + l : `- ${l.text}${l.link ? '\n  ' + l.link : ''}`).join('\n') + '\n\n' + link };
 }
 export function coachReminderEmail({ firstName, week, link }) {
   return { subject: `Set your coaching for the week of ${dateLabel(week)}`, html: frame('Next week’s coach schedule', `<p>Hi ${esc(firstName || 'there')},</p>

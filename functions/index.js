@@ -18,7 +18,7 @@ import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, 
 import { altBoats, isOut } from './boatalt.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { slotNumber, sessionTypeOf, eventTitle, eventDescription, calTargets } from './calsync.js';
-import { scheduleIssues, needsReminder, weekStart as csWeekStart, addDays as csAddDays } from './coachsched.js';
+import { scheduleIssues, needsReminder, weekStart as csWeekStart, addDays as csAddDays, slotList, defaultCoaches, subHandOver, awayRemovals, coverIssues } from './coachsched.js';
 import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
 import { remindersDue } from './maintenance.js';
@@ -531,9 +531,12 @@ export const coachSubTaken = onDocumentUpdated({ document: 'subRequests/{id}', r
   if (before.status !== 'open' || after.status !== 'accepted' || !after.takenBy) return;
   const slotRef = db.doc('coachSlots/' + after.slotId);
   const ok = await db.runTransaction(async tx => {
-    const sl = await tx.get(slotRef);
-    if (!sl.exists || sl.data().coach !== after.from) { tx.update(event.data.after.ref, { status: 'stale' }); return false; }
-    tx.update(slotRef, { coach: after.takenBy, by: 'sub', subFrom: after.from, updatedAt: new Date().toISOString() });
+    const sl = await tx.get(slotRef), ss = await tx.get(db.doc('sessions/' + after.sessionId));
+    // who coaches that date now: its coachSlots doc, else the session's default coaches
+    const list = slotList(sl.exists ? sl.data() : null) || defaultCoaches(ss.exists ? ss.data() : {}, after.date);
+    const next = subHandOver(list, after);
+    if (!next) { tx.update(event.data.after.ref, { status: 'stale' }); return false; }
+    tx.set(slotRef, { sessionId: after.sessionId, date: after.date, programId: after.programId, coaches: next, by: 'sub', subFrom: after.from, updatedAt: new Date().toISOString() }, { merge: true });
     tx.update(event.data.after.ref, { status: 'taken' });
     return true;
   });
@@ -542,6 +545,26 @@ export const coachSubTaken = onDocumentUpdated({ document: 'subRequests/{id}', r
   await sendOnce(`cstaken_${event.params.id}`, to, coachSubTakenEmail({ firstName: String(await memberName(after.from)).split(' ')[0],
     taker: await memberName(after.takenBy), what: await csWhat(after.sessionId, after.date), link: `${SITE}/#coaching` }));
 });
+// A coach added away time or marked a session "not available": take them off those dates. If nobody is left on a
+// date, open a sub request (auto) so the other coaches of the program are asked; the first to say yes gets it.
+export const coachAwayRemove = onDocumentWritten({ document: 'coachAvail/{mid}', region: REGION }, async (event) => {
+  if (!(await csEnabled())) return;
+  const mid = event.params.mid, before = (event.data.before && event.data.before.data()) || {}, after = (event.data.after && event.data.after.data()) || {};
+  const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10);
+  const map = snap => Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+  const [sessions, occ, slots] = await Promise.all([db.collection('sessions').get().then(map),
+    db.collection('occurrences').where('date', '>=', today).get().then(map), db.collection('coachSlots').where('date', '>=', today).get().then(map)]);
+  for (const r of awayRemovals({ sessions, occ, slots, before, after, mid, today, nowMs: Date.now() })) {
+    await db.doc('coachSlots/' + r.key).set({ sessionId: r.sid, date: r.date, programId: r.programId, coaches: r.coaches, by: 'away', awayFrom: mid, updatedAt: new Date().toISOString() }, { merge: true });
+    if (r.needSub) {
+      const ref = db.doc(`subRequests/away_${r.key}_${mid}`.replace(/[^\w/-]/g, '_'));
+      const ex = await ref.get();
+      if (!ex.exists || ex.data().status !== 'open')
+        await ref.set({ slotId: r.key, sessionId: r.sid, date: r.date, programId: r.programId, from: mid, to: 'any', note: 'Away – no other coach on this session', status: 'open', auto: true, by: 'server', at: new Date().toISOString() });
+    }
+  }
+});
+
 // Daily 08:20 (UTC-7): admins get one digest of new problems; on Thursdays coaches who haven't set next week get a reminder.
 export const coachScheduleDaily = onSchedule({ schedule: '20 8 * * *', region: REGION, timeZone: 'Etc/GMT+7' }, async () => {
   if (!(await csEnabled())) return;
@@ -553,15 +576,23 @@ export const coachScheduleDaily = onSchedule({ schedule: '20 8 * * *', region: R
     db.collection('subRequests').where('status', '==', 'open').get().then(map), db.collection('members').get().then(map)]);
   const name = id => (members[id] || {}).displayName || 'A coach';
   const what = (sid, d) => [((sessions[sid] || {}).title || sid), d, (sessions[sid] || {}).start || ''].join(' ');
-  const issues = scheduleIssues({ sessions, occ, slots, avail, subs, nowMs: Date.now(), days: 3 });
+  const [programs, bookings] = await Promise.all([db.collection('programs').get().then(map),
+    db.collection('bookings').where('date', '>=', today).where('date', '<=', csAddDays(today, 4)).get().then(map)]);
+  const pcoc = Object.fromEntries(Object.entries(members).filter(([, m]) => m.pcoc === true && m.status !== 'inactive').map(([id]) => [id, true]));
+  const issues = [...scheduleIssues({ sessions, occ, slots, avail, subs, nowMs: Date.now(), days: 4 }),
+    ...coverIssues({ sessions, occ, slots, programs, bookings, pcoc, nowMs: Date.now(), days: 4 })];
   const fresh = [];
   for (const i of issues) {   // only mention each problem once
     const key = `csiss_${i.kind}_${i.key}`.replace(/[^\w-]/g, '_');
     const seen = await db.doc('mailLog/' + key).get(); if (seen.exists) continue;
     await db.doc('mailLog/' + key).set({ kind: 'coachIssue', at: new Date().toISOString() });
-    fresh.push(i.kind === 'nocoach' ? `No coach yet: ${what(i.sid, i.date)}` : i.kind === 'away' ? `${name(i.coach)} is marked away but on ${what(i.sid, i.date)}`
+    fresh.push({ text: i.kind === 'coaches' ? `Only ${i.have} of ${i.need} coaches for ${i.boats} boats: ${what(i.sid, i.date)}`
+      : i.kind === 'cover' ? `Safety cover short – ${i.have} of ${i.need} launches for ${i.boats} boats: ${what(i.sid, i.date)}`
+      : i.kind === 'safetyboat' ? `No safety boat: ${what(i.sid, i.date)}`
+      : i.kind === 'pcoc' ? `Driving without an approved PCOC (${i.who.map(name).join(', ')}): ${what(i.sid, i.date)}`
+      : i.kind === 'nocoach' ? `No coach yet: ${what(i.sid, i.date)}` : i.kind === 'away' ? `${name(i.coach)} is marked away but on ${what(i.sid, i.date)}`
       : i.kind === 'clash' ? `${name(i.coach)} is on two sessions at once on ${i.date}: ${(sessions[i.sid] || {}).title} and ${(sessions[i.other] || {}).title}`
-      : `Nobody has taken ${name(i.coach)}'s sub request for ${what(i.sid, i.date)}`);
+      : `Nobody has taken ${name(i.coach)}'s sub request for ${what(i.sid, i.date)}`, link: `${SITE}/#s-${i.sid}-${String(i.date).replace(/-/g, '')}` });
   }
   if (fresh.length) for (const to of await adminEmails('coachEmails'))
     await sendOnce(`csdig_${today}_${to}`, to, coachDigestEmail({ lines: fresh, link: `${SITE}/#coaching` }));

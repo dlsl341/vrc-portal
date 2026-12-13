@@ -32,7 +32,11 @@ put('config/settings', {'ownerUid': 'demo-admin', 'clubName': 'Vancouver Rowing 
 put('admins/demo-admin', {'memberId': ADMIN, 'at': '@T-60'})
 put('appSettings/features', {'feedback': True, 'coachSchedule': True})
 for k, v in P.items(): put('programs/' + k, v)
-for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': 'Jordan H' if v['programId'] == 'masters' else ''})
+# Masters sessions: coaches sign up week by week on the Coach schedule. Novice ergs have a default coach (every week);
+# Novice Saturday has none (a gap to assign). Two sessions still have a coach name typed by hand – the admin's "match" list.
+for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': {'intermediate-sat': 'Jordan', 'rec-para-fri-erg': 'Pat (visiting coach)'}.get(k, ''),
+    'coachIds': [members[1][0]] if k in ('novice-mon-erg', 'novice-thu-erg') else [members[1][0], members[3][0]] if k == 'rec-sun' else [],
+    **({'coachUntil': {members[3][0]: '@D+60'}} if k == 'rec-sun' else {})})
 for k, v in BOATS.items(): put('boats/' + k, {**v, 'source': 'Demo fleet'})
 # weekly workouts (this week + next) and private coach feedback for the demo member
 put('weeklyWorkouts/demo-ww-masters-0', {'programId': 'masters', 'week': '@W0:0', 'title': 'Base building – long steady pieces',
@@ -53,7 +57,7 @@ for week in (0, 1):
     for i, (sid, v) in enumerate(msess):
         if (i + week) % 4 == 3: continue                      # leave some sessions without a coach
         coach = COACH if (i + week) % 2 == 0 else COACH2
-        put(f'coachSlots/{sid}_@K{week}:{v["weekday"]}', {'sessionId': sid, 'date': f'@W{week}:{v["weekday"]}', 'programId': 'masters', 'coach': coach, 'by': 'demo', 'updatedAt': '@T-3'})
+        put(f'coachSlots/{sid}_@K{week}:{v["weekday"]}', {'sessionId': sid, 'date': f'@W{week}:{v["weekday"]}', 'programId': 'masters', 'coaches': [coach], 'by': 'demo', 'updatedAt': '@T-3'})
 put('coachAvail/' + COACH2, {'dates': {}, 'away': [{'from': '@W1:4', 'to': '@W1:6', 'note': 'Away for the weekend'}]})
 if msess:
     sid, v = next(((k, x) for i, (k, x) in enumerate(msess) if (i + 1) % 4 != 3 and (i + 1) % 2 == 1), msess[0])
@@ -68,21 +72,30 @@ for mid, dn, fn, ln, prog in members:
     m = {'displayName': dn, 'firstName': fn, 'lastName': ln, 'level': prog, 'programs': [prog], 'roles': roles, 'status': 'active', 'pcoc': prog in ('Masters', 'Rec'),
          'regs': [{'program': prog, 'season': '@SEASON', 'from': '@SS', 'to': '@SE', 'end': '@SE', 'ended': False}], 'bookableFrom': '@SS', 'bookableUntil': '@SE',
          'linkedUser': UIDS.get(mid), 'createdAt': '@T-90', 'source': 'Demo'}
-    if mid == COACH: m['coachPrograms'] = ['masters', 'intermediate']
+    if mid == COACH: m['coachPrograms'] = ['masters', 'intermediate', 'novice']
     if mid == members[3][0]: m['coachPrograms'] = ['masters']
     if mid == ADMIN: m['siteAdmin'] = True
     put('members/' + mid, m)
     put(f'registrations/{mid}_@SID_{pid[prog]}', {'memberId': mid, 'program': prog, 'season': '@SEASON', 'start': '@SS', 'end': '@SE', 'by': 'demo-admin'})
     key = UIDS.get(mid, mid)
     put('memberPrivate/' + key, {'email': f'{fn.lower()}.{ln.lower()}@example.com', 'phone': '604-555-0' + str(100 + members.index((mid, dn, fn, ln, prog))), 'weightKg': random.choice([58, 64, 70, 76, 82, 88])})
-    put('memberPrefs/' + key, {'sides': [random.choice(['Port', 'Starboard', 'Both'])], 'experience': random.choice(['1–2 years', '3–5 years', '5+ years']), 'gender': random.choice(['W', 'M']), 'birthYear': random.randint(1962, 1998)})
+    put('memberPrefs/' + key, {'sides': random.choice([['Port'], ['Starboard'], ['Port', 'Starboard'], ['Sculling'], ['Port', 'Sculling'], ['Starboard', 'Sculling'], ['Port', 'Starboard', 'Sculling'], ['Sculling', 'Cox']]), 'experience': random.choice(['1–2 years', '3–5 years', '5+ years']), 'gender': random.choice(['W', 'M']), 'birthYear': random.randint(1962, 1998)})
+# safety fleet: the demo coach and two made-up members hold an approved PCOC (boat driver's card); one coach doesn't
+for _m in (members[1][0], members[4][0], members[6][0]): S['members/' + _m]['pcoc'] = True
+S['members/' + members[3][0]]['pcoc'] = False
+S['sessions/novice-sat']['safetyIds'] = [members[4][0]]
+S['sessions/masters-sat-am']['safetyIds'] = [members[6][0]]
 # two made-up members who use the privacy choices, so the demo shows them (🔒 for coaches/admins, hidden for members)
 S['memberPrefs/' + members[6][0]]['hideRank'] = True
 S['memberPrefs/' + members[7][0]]['hideResults'] = True
 # usage & message logs for the admin "Usage & message logs" page – made-up visits by made-up members
 _uid = {mid: (UIDS.get(mid) or f'demo-u-{i}') for i, (mid, *_r) in enumerate(members) if UIDS.get(mid) or random.random() < .68}
 for mid, u in _uid.items():
-    if not UIDS.get(mid): S['members/' + mid]['linkedUser'] = u
+    if not UIDS.get(mid):
+        S['members/' + mid]['linkedUser'] = u
+        # linked members keep their prefs/private docs under the account id, like the real portal
+        for col in ('memberPrefs', 'memberPrivate'):
+            if col + '/' + mid in S: S[col + '/' + u] = S.pop(col + '/' + mid)
 _dev = {u: random.choice(['phone', 'phone', 'phone', 'desktop', 'desktop', 'tablet']) for u in _uid.values()}
 _keen = {u: random.choice([.05, .15, .3, .5, .8]) for u in _uid.values()}
 for u in UIDS.values(): _keen[u] = .9
@@ -136,10 +149,21 @@ for week in (-3, -2, -1, 0, 1):
 
 # a boat that went Do Not Row after the demo member booked it for next Saturday – shows the warning + "Switch to" buttons
 _taken = {v['boatId'] for k, v in S.items() if k.startswith('bookings/') and v.get('sessionId') == 'masters-sat-am' and v.get('date') == '@W1:5'}
+for _k, _v in S.items():  # the two people in the Do Not Row boat aren't in another boat that morning
+    if _k.startswith('bookings/') and _v.get('sessionId') == 'masters-sat-am' and _v.get('date') == '@W1:5':
+        _v['crew'] = [None if c in (MEMBER, members[5][0]) else c for c in _v['crew']]
+        if _v.get('cox') in (MEMBER, members[5][0]): _v['cox'] = None
+        _v['open'] = None in _v['crew']
 _dnr = next(k for k, b in sorted(club) if b['seats'] == 2 and '2x' in b['rigs'] and k not in _taken)
 S['boats/' + _dnr] = {**S['boats/' + _dnr], 'status': 'dnr', 'statusNote': 'Cracked fin box – waiting for the repairer'}
 put(f'bookings/demo{bk}', {'sessionId': 'masters-sat-am', 'date': '@W1:5', 'boatId': _dnr, 'rig': '2x', 'crew': [MEMBER, members[5][0]], 'cox': None,
     'open': False, 'crewMix': '100% Program Rowers', 'captain': MEMBER, 'createdBy': 'demo-member', 'notes': '', 'at': '@T-1'}); bk += 1
+
+# Novice next Saturday: everyone signed up without a boat (coach builds the crews with "Arrange crews" / "Suggest boats")
+for _k in [k for k, v in S.items() if k.startswith('bookings/') and v.get('sessionId') == 'novice-sat' and v.get('date') == '@W1:5']: del S[_k]
+for x in [m[0] for m in team_of('Novice')][:14]:
+    put(f'bookings/demo{bk}', {'sessionId': 'novice-sat', 'date': '@W1:5', 'boatId': None, 'rig': '', 'crew': [x], 'cox': None, 'open': False,
+        'captain': x, 'createdBy': UIDS.get(x, 'demo-x'), 'notes': '', 'at': '@T-1'}); bk += 1
 
 rk = 0
 WORK = [('2k test', 2.0), ('5k steady', 5.0), ('6k steady', 6.0), ('8k UT2', 8.0), ('10k UT2', 10.0), ('3 x 2k', 6.0), ('12k on the water', 12.0), ('16k on the water', 16.0)]
