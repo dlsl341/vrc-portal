@@ -342,9 +342,9 @@ language, and keep the "propose → preview link → merge" workflow.
   `fleetPills` on Coach schedule rows. All coachSlots writes go through `slotWrite` (keeps the other list; null = back to the usual; deletes
   an empty doc); server writes merge. Rules: coachSlots `coaches` – coaches of the program change only themselves; `safety` – coaches or
   `hasPcoc()` members change only themselves; a list that was set can't be dropped; `sessions.safetyIds` admin-only.
-- **Staff attendance & pay** (`#staffpay`, admin-only, linked from the Admin page): `CS.staffLog` (shared, tested) = coach/safety rows from
+- **Staff attendance** (`#staff`, admin-only, linked from the Admin page): `CS.staffLog` (shared, tested) = coach/safety rows from
   the Coach schedule per date that ran (`coachesFor`/`safetyFor`; typed legacy coach names as memberId null) + cox rows from bookings minus
-  check-in no-shows; cancelled classes skipped; hours = session start→end (`sessionHours`). Page `viewStaffPay`/`bindStaffPay` (`S.sp`: period
+  check-in no-shows; cancelled classes skipped; hours = session start→end (`sessionHours`). Page `viewStaff`/`bindStaff` (`S.sp`: period
   chips/dates, role + program filters), loads that period's coachSlots on demand, per-person table, CSVs `spCsv('summary'|'all')` (member
   number + email from memberPrivate). Corrections: admins can page the Coach schedule back 8 weeks (`csLoadOld` → `S.cslotsOld`, merged by
   `slotsAll()`), "Correct coaches" (`csAssignForm`) / "Correct safety fleet" on past dates. Usual coaches apply to past dates too.

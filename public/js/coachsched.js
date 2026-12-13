@@ -187,7 +187,7 @@ export function coverIssues({ sessions, occ, slots, programs, bookings, pcoc, no
 }
 
 // ---------------------------------------------------------------------------------------------
-// Staff attendance for paying program support (admin export). Between `from` and `to` (and not after `today`):
+// Staff attendance (admin export). Between `from` and `to` (and not after `today`):
 //  coach / safety – from the Coach schedule for each date that ran (cancelled classes don't count); a coach name typed by hand
 //                   (not linked to a member) is listed with name and memberId null
 //  cox            – from bookings (boats out that day), minus anyone the coach marked as a no-show at check-in

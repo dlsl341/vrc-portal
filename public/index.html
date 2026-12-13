@@ -712,7 +712,7 @@ function route(){S.checkin=false;if(S.cb&&!location.hash.startsWith('#'+S.cb.has
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
   else if(h==='logs-msg'){S.sess=null;S.view='logs';S.logTab='msg'}
-  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs','staffpay'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
+  else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs','staff'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 
@@ -747,8 +747,8 @@ function render(){
   if(loading){m.innerHTML=`<div class="banner">${S.slow?'The fleet data can’t be reached yet. It will appear here once the connection recovers.':'Loading the fleet…'}</div>`;return}
   const stale=S.slow?`<div class="callout">Connection is slow – what you see may be out of date.</div>`:'';
   syncMyAdmin();
-  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='staffpay'?(canAdmin()?viewStaffPay():`<div class="banner"><h3>Admins only</h3>The staff export is for club admins.</div>`):S.view==='logs'?(canAdmin()?viewLogs():`<div class="banner"><h3>Admins only</h3>Usage and message logs are for club admins.</div>`):S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
-  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='logs'&&canAdmin())bindLogs();else if(S.view==='staffpay'&&canAdmin())bindStaffPay();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
+  m.innerHTML=adminNotice()+stale+(S.view==='issues'?viewIssues():S.view==='maintenance'?viewMaint():S.view==='members'?viewMembers():S.view==='me'?viewMe():S.view==='programs'?viewPrograms():S.view==='manage'?viewManage():S.view==='import'?viewImport():S.view==='admin'?viewAdmin():S.view==='results'?viewResults():S.view==='leaderboard'?viewLeaderboard():S.view==='openerg'?viewOpenErg():S.view==='coxswains'?viewCoxswains():S.view==='help'?viewHelp():S.view==='challenges'?viewChallenges():S.view==='coaching'?viewCoaching():S.view==='workouts'?viewWorkouts():S.view==='coachfb'?viewCoachFb():S.view==='staff'?(canAdmin()?viewStaff():`<div class="banner"><h3>Admins only</h3>The staff export is for club admins.</div>`):S.view==='logs'?(canAdmin()?viewLogs():`<div class="banner"><h3>Admins only</h3>Usage and message logs are for club admins.</div>`):S.view==='feedback'?(fbVisible()?viewFeedback():`<div class="banner"><h3>Feedback is switched off</h3>An admin has hidden the feedback page for now.</div>`):S.view==='regattas'?(canRegatta()?viewRegattas():viewMemberRegattas()):S.view==='home'?viewHome():viewFleet());
+  if(S.view==='members'||S.view==='me'||S.view==='admin')bindMembers();else if(S.view==='programs')bindPrograms();else if(S.view==='manage')bindManage();else if(S.view==='import')bindImport();else if(S.view==='results')bindResults();else if(S.view==='leaderboard')bindLeaderboard();else if(S.view==='openerg')bindOpenErg();else if(S.view==='coxswains')bindCoxswains();else if(S.view==='regattas')canRegatta()?bindRegattas():bindMemberRegattas();else if(S.view==='feedback'&&fbVisible())bindFeedback();else if(S.view==='challenges')bindChallenges();else if(S.view==='coaching')bindCoaching();else if(S.view==='workouts')bindWorkouts();else if(S.view==='coachfb')bindCoachFb();else if(S.view==='logs'&&canAdmin())bindLogs();else if(S.view==='staff'&&canAdmin())bindStaff();else if(S.view==='help')bindHelp();else if(S.view==='home')bindHome();else bindMain();
   if(S.open)renderDrawer();else if(S.openM)renderMemberDrawer();
 }
 
@@ -4570,7 +4570,7 @@ function csCoachPill(sid,d){const cs=dateCoaches(sid,d),me=myMemberId();
   return nm?`<span class="pill s-available" title="A name typed by hand – not linked to a member, so it doesn’t get reminders or sub requests">🧢 ${esc(nm)}</span> <span class="tag">typed name${canAdmin()?' – match it above':''}</span>`:`<span class="pill s-dnr">No coach yet</span>`}
 // buttons for one session (Coach schedule rows and the session page): sign up / every week / sub / step down / availability; admins assign
 function csActionsHtml(sid,d){const s=S.sessions[sid]||{};if(!csOn())return '';
-  if(CS.startMs(d,s.start)<Date.now())return canAdmin()?`<button class="btn sm" data-csassign="${esc(sid)}|${d}" title="Correct who coached – used for the staff pay export">Correct coaches</button>`:'';
+  if(CS.startMs(d,s.start)<Date.now())return canAdmin()?`<button class="btn sm" data-csassign="${esc(sid)}|${d}" title="Correct who coached – used for the staff attendance export">Correct coaches</button>`:'';
   const me=myMemberId(),cs=dateCoaches(sid,d),onIt=!!me&&cs.includes(me),iCoach=myCoachProgs().includes(s.programId),admin=canAdmin(),k=CS.slotKey(sid,d),key=`${esc(sid)}|${d}`;
   const pending=Object.values(S.csubs||{}).some(r=>r.status==='open'&&r.slotId===k&&r.from===me),v=me?CS.availOf(S.coachAv,me,sid,d):null;
   const weekly=!!me&&sessDefaults(s).includes(me);
@@ -5264,7 +5264,7 @@ function claimItem(uid,c){
     ${c.note?`<div class="muted" style="margin-top:3px">“${esc(c.note)}”</div>`:''}<div class="when">Sent ${fmtDate(c.at)}</div></div>
     <div class="actions" style="margin:0;flex:none"><button class="btn sm pri" data-approve="${esc(uid)}">Approve</button><button class="btn sm" data-reject="${esc(uid)}">Decline</button></div></div>`;
 }
-/* ---------- Staff attendance & pay (admin export) ----------
+/* ---------- Staff attendance (admin export) ----------
    Coaches + safety drivers from the Coach schedule for each date that ran; coxes from bookings minus check-in no-shows
    (CS.staffLog). Past coachSlots are loaded on demand for the chosen period (only the last week is kept live). */
 S.sp=null;
@@ -5297,13 +5297,13 @@ function spCsv(kind){const sp=S.sp,rows=spRows(),q=v=>`"${String(v==null?'':v).r
     rows.forEach(r=>{const s=S.sessions[r.sid]||{};out.push([r.date,s.title||r.sid,(S.programs[r.programId]||{}).name||'',s.start||'',s.end||'',SP_ROLES[r.role],spWho(r),no(r.memberId),r.hours==null?'':spH(r.hours),r.status])})}
   const u=URL.createObjectURL(new Blob([out.map(r=>r.map(q).join(',')).join('\n')+'\n'],{type:'text/csv'}));const a=document.createElement('a');a.href=u;
   a.download=`staff-${kind==='summary'?'summary':'sessions'}_${sp.from}_to_${sp.to}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-function viewStaffPay(){
+function viewStaff(){
   if(!S.sp){const [f,t]=spPeriod('last');S.sp={from:f,to:t,pk:'last',roles:['coach','cox','safety'],progs:[]}}
   const sp=S.sp;if(!sp.loading&&!sp.error&&sp.loadedKey!==sp.from+'|'+sp.to)setTimeout(spLoad,0);
   const rows=spRows(),sum=spSummary(rows),tot=sum.reduce((a,x)=>a+x.hours,0);
   const progs=Object.entries(S.programs).filter(([,p])=>p.active!==false).sort((a,b)=>(a[1].order||0)-(b[1].order||0));
   const roleCols=sp.roles.filter(r=>sum.some(x=>x.roles[r]));
-  return `<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Staff attendance & pay</h2><p>Who coached, coxed and drove safety boats, and for how long – to pay out program support.</p></div></div>
+  return `<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Staff attendance</h2><p>Who coached, coxed and drove safety boats, and for how long.</p></div></div>
   <div class="sec sp-f">
     <div class="chips scroll">${[['last','Last month'],['this','This month'],['2w','Last 2 weeks']].map(([k,l])=>`<button class="chip ${sp.pk===k?'on':''}" data-sppk="${k}">${l}</button>`).join('')}</div>
     <div class="sp-dates"><label>From <input type="date" class="f" id="spFrom" value="${sp.from}"></label><label>To <input type="date" class="f" id="spTo" value="${sp.to}"></label></div>
@@ -5321,7 +5321,7 @@ function viewStaffPay(){
     ${sum.map(x=>`<tr><td>${x.memberId?`<span class="lnk" data-member="${esc(x.memberId)}">${esc(x.name)}</span>`:`<span class="tag">${esc(x.name)}</span>`}</td>${roleCols.map(r=>`<td class="ra">${x.roles[r]?`${x.roles[r].n} <span class="tag">· ${spH(x.roles[r].h)} h</span>`:'–'}</td>`).join('')}<td class="ra"><b>${x.sessions}</b></td><td class="ra"><b>${spH(x.hours)}</b>${x.noTime?` <span class="tag" title="Sessions with no start/end time">+${x.noTime} untimed</span>`:''}</td></tr>`).join('')}
   </tbody></table></div></div>`:'<div class="empty">Nobody worked a session in this period (for the roles and programs picked).</div>'}`}
   <p class="tag">Coaches and safety-boat drivers come from the <b>Coach schedule</b> – what was set for each date. If someone didn’t come, change that date on the Coach schedule and download again. Coxes come from the boats booked, minus anyone marked as a no-show at check-in. Cancelled classes don’t count. Hours = the session’s start to end time. Names marked “typed – not linked” were typed by hand – match them on the Coach schedule so they count for the right person.</p>`}
-function bindStaffPay(){const m=$('#main'),sp=S.sp;if(!sp)return;
+function bindStaff(){const m=$('#main'),sp=S.sp;if(!sp)return;
   m.querySelectorAll('[data-sppk]').forEach(b=>b.onclick=()=>{const [f,t]=spPeriod(b.dataset.sppk);Object.assign(sp,{from:f,to:t,pk:b.dataset.sppk,slots:null,loadedKey:null});render()});
   const dt=()=>{const f=$('#spFrom').value,t=$('#spTo').value;if(!f||!t||t<f)return toast('Pick a “From” date before the “To” date');Object.assign(sp,{from:f,to:t,pk:null,slots:null,loadedKey:null});render()};
   const f=$('#spFrom'),t=$('#spTo');if(f)f.onchange=dt;if(t)t.onchange=dt;
@@ -5354,7 +5354,7 @@ function viewAdmin(){
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}
   <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage & message logs</a></div>
-  <div class="sec"><h4>Staff attendance & pay</h4><p class="tag" style="margin:0 0 8px">Sessions and hours each coach, cox and safety-boat driver worked in a period – download a CSV to pay out program support.</p><a class="btn" href="#staffpay">💵 Staff attendance & pay export</a></div>
+  <div class="sec"><h4>Staff attendance</h4><p class="tag" style="margin:0 0 8px">Sessions and hours each coach, cox and safety-boat driver worked in a period – download a CSV.</p><a class="btn" href="#staff">📋 Staff attendance export</a></div>
   ${mailLogHtml()}
   ${versionHtml()}
   ${adminRoster()}`;
