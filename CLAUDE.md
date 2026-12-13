@@ -344,6 +344,10 @@ Private/prefs docs are keyed by **member id** until the member links an account,
 - **BC is on permanent UTC-7 since Nov 2026**; `tzOffsetMin()` hard-codes −420 after 2026-03-08 so
   calendar invites are right even on devices with stale time-zone data.
 - Sign-ups open `program.opensDays` (default 6) days before and close at session start; admins bypass.
+- **On-water limit per rower per week** (Mon–Sun): `appSettings/booking.waterPerWeek` (Admin page "On-water limit", default 3, 0 = none),
+  per-program override `programs.waterPerWeek` (Edit program; null = club default) → `waterLimit(sid)`; `waterCount` = water bookings the member
+  rows in (crew, not cox), cancelled classes excluded; `waterFull` hides Book/Join for members and blocks `bookingForm` for any crew
+  member over it unless `canManage`. App-only (not in firestore.rules).
 - Novice: `boatRequired: false` (coach assigns). PCOC off for Intermediate/Novice/Para/Juniors.
 - Calendar invites: `.ics` download + Google/Outlook links, provider chosen from the member's email.
 - Rigs: **sculling** = rig contains `x` (1x 2x 4x 4x+ 8x+), **sweep** = otherwise (2- 2+ 4- 4+ 8+) → `rigStyle`,

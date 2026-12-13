@@ -44,6 +44,7 @@ Home is your personal dashboard:
 
 - You can book a program's sessions while you're **registered** in that program for the date (see *Programs, seasons and registration*).
 - Booking opens **6 days before** (some programs differ) and closes when the session starts.
+- **On-water limit:** each rower can be booked into **3 on-water sessions a week** (Monday–Sunday, any program; coxing doesn't count). Once you reach it, Book a boat and Join are hidden for the rest of that week. Admins set the number on the Admin page (and per program under Edit program); coaches and admins can still add you for an exception.
 - See a boat with an **open seat**? Tap **Join**. Changed your mind? **Leave** keeps the rest of the crew booked.
 - Boats that are out of service, being maintained or **away at a regatta** don't appear in the list.
 
