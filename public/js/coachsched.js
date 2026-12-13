@@ -37,15 +37,49 @@ export function availOf(avail, mid, sid, d) {
   return v === 'yes' || v === 'no' ? v : null;
 }
 
-// Who coaches one occurrence ({sid, key}): that date's coachSlots doc wins – its coach, or nobody if it was cleared;
-// otherwise the session's default coach (sessions.coachId). Returns a member id or null.
-export function coachFor(sessions, slots, o) {
-  const sl = (slots || {})[o.key];
-  if (sl && Object.prototype.hasOwnProperty.call(sl, 'coach')) return sl.coach || null;
-  return ((sessions || {})[o.sid] || {}).coachId || null;
+// Coaches of one session date. A session can have several (big cohorts).
+//  · default coaches: sessions.coachIds [memberId] (older data: coachId), each optionally until a date (sessions.coachUntil {memberId: 'YYYY-MM-DD'})
+//  · a coachSlots doc for that date overrides the defaults: coaches [memberId] (older docs: coach memberId|null)
+const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+export const dateOfKey = key => { const m = String(key || '').match(/_(\d{4})(\d{2})(\d{2})$/); return m ? `${m[1]}-${m[2]}-${m[3]}` : ''; };
+export function defaultCoaches(s, d) {
+  s = s || {}; const ids = Array.isArray(s.coachIds) ? s.coachIds : (s.coachId ? [s.coachId] : []), until = s.coachUntil || {};
+  return ids.filter(m => m && (!until[m] || !d || d <= until[m]));
 }
-// true when the coach for that date comes from the session's default (no change made for that date)
-export const isDefaultCoach = (sessions, slots, o) => !Object.prototype.hasOwnProperty.call((slots || {})[o.key] || {}, 'coach') && !!((sessions || {})[o.sid] || {}).coachId;
+export const slotList = sl => has(sl, 'coaches') && Array.isArray(sl.coaches) ? sl.coaches.filter(Boolean) : has(sl, 'coach') ? (sl.coach ? [sl.coach] : []) : null;
+export function coachesFor(sessions, slots, o) {
+  const l = slotList((slots || {})[o.key]); if (l) return l;
+  return defaultCoaches((sessions || {})[o.sid], o.date || dateOfKey(o.key));
+}
+export const coachFor = (sessions, slots, o) => coachesFor(sessions, slots, o)[0] || null;
+// true when that date simply follows the session's default coaches
+export const isDefaultCoach = (sessions, slots, o) => !slotList((slots || {})[o.key]) && defaultCoaches((sessions || {})[o.sid], o.date || dateOfKey(o.key)).length > 0;
+
+// A coach added away time / marked "not available": take them off every session date they were coaching that is now "no".
+// Returns [{key, sid, date, programId, coaches (the new list), needSub (nobody left)}] – the server writes these and, when
+// needSub, opens a sub request so the other coaches of the program are asked.
+export function awayRemovals({ sessions, occ, slots, before, after, mid, today, days = 42, nowMs }) {
+  const out = [];
+  for (const o of occurrences(sessions, occ, today, days)) {
+    if (nowMs && startMs(o.date, o.start) < nowMs) continue;
+    const list = coachesFor(sessions, slots, o);
+    if (!list.includes(mid)) continue;
+    if (availOf({ [mid]: after }, mid, o.sid, o.date) !== 'no' || availOf({ [mid]: before }, mid, o.sid, o.date) === 'no') continue;
+    const coaches = list.filter(m => m !== mid);
+    out.push({ key: o.key, sid: o.sid, date: o.date, programId: o.programId, coaches, needSub: !coaches.length });
+  }
+  return out;
+}
+// A coach said yes to a sub request: the new coach list, or null when the request no longer makes sense (stale).
+//  normal request – the asker must still be on it; they're swapped for the taker
+//  auto request (asker went away and was already taken off) – only while nobody else has stepped in
+export function subHandOver(list, r) {
+  list = (list || []).filter(Boolean);
+  if (list.includes(r.takenBy)) return r.auto ? list : null;
+  if (r.auto) return list.length ? null : [r.takenBy];
+  if (!list.includes(r.from)) return null;
+  return list.map(m => m === r.from ? r.takenBy : m);
+}
 
 // The coach typed on the session ("Coach" on Edit session) or on one date ("Edit this date") – a name, not a sign-up.
 // A session with one of these is covered even when nobody has signed up for it on the Coach schedule.
@@ -54,24 +88,24 @@ export function namedCoach(sessions, occ, o) {
 }
 
 // Things admins should know about, for sessions starting between now and `days` ahead.
-//  nocoach – no coach and it starts within 48 h · clash – a coach on two overlapping sessions the same day
+//  nocoach – no coach and it starts within 72 h (3 days' notice) · clash – a coach on two overlapping sessions the same day
 //  away – the assigned coach marked themselves away / not available · sub – a sub request nobody took, < 24 h to go
-export function scheduleIssues({ sessions, occ, slots, avail, subs, nowMs, days = 14 }) {
+export function scheduleIssues({ sessions, occ, slots, avail, subs, nowMs, days = 14, nocoachHours = 72 }) {
   const today = new Date(nowMs - 7 * 3600e3).toISOString().slice(0, 10);
   const list = occurrences(sessions, occ, today, days).filter(o => startMs(o.date, o.start) > nowMs);
-  const out = [], coachOf = o => coachFor(sessions, slots, o);
+  const out = [], coachesOf = o => coachesFor(sessions, slots, o);
   for (const o of list) {
-    const c = coachOf(o), h = (startMs(o.date, o.start) - nowMs) / 3600e3;
-    if (!c && !namedCoach(sessions, occ, o) && h <= 48) out.push({ kind: 'nocoach', key: o.key, sid: o.sid, date: o.date, programId: o.programId });
-    if (c && availOf(avail, c, o.sid, o.date) === 'no') out.push({ kind: 'away', key: o.key, sid: o.sid, date: o.date, coach: c, programId: o.programId });
+    const cs = coachesOf(o), h = (startMs(o.date, o.start) - nowMs) / 3600e3;
+    if (!cs.length && !namedCoach(sessions, occ, o) && h <= nocoachHours) out.push({ kind: 'nocoach', key: o.key, sid: o.sid, date: o.date, programId: o.programId });
+    for (const c of cs) if (availOf(avail, c, o.sid, o.date) === 'no') out.push({ kind: 'away', key: o.key + '|' + c, sid: o.sid, date: o.date, coach: c, programId: o.programId });
   }
   const byCoachDay = {};
-  for (const o of list) { const c = coachOf(o); if (c) (byCoachDay[c + '|' + o.date] ||= []).push(o); }
-  for (const xs of Object.values(byCoachDay)) {
+  for (const o of list) for (const c of coachesOf(o)) (byCoachDay[c + '|' + o.date] ||= []).push(o);
+  for (const [cd, xs] of Object.entries(byCoachDay)) { const c = cd.split('|')[0];
     for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
       const a = xs[i], b = xs[j];
       if (toMin(a.start) < toMin(b.end || b.start) && toMin(b.start) < toMin(a.end || a.start))
-        out.push({ kind: 'clash', key: a.key + '|' + b.key, sid: a.sid, other: b.sid, date: a.date, coach: coachOf(a), programId: a.programId });
+        out.push({ kind: 'clash', key: a.key + '|' + b.key + '|' + c, sid: a.sid, other: b.sid, date: a.date, coach: c, programId: a.programId });
     }
   }
   for (const [id, r] of Object.entries(subs || {})) {
@@ -91,7 +125,7 @@ export function needsReminder({ coaches, sessions, occ, slots, avail, ws }) {
     if (!mine.length) continue;
     const a = (avail || {})[mid] || {};
     const away = (a.away || []).some(r => r && r.from <= we && (r.to || r.from) >= ws);
-    const done = away || mine.some(o => coachFor(sessions, slots, o) === mid || (a.dates || {})[o.key]);
+    const done = away || mine.some(o => coachesFor(sessions, slots, o).includes(mid) || (a.dates || {})[o.key]);
     if (!done) out.push(mid);
   }
   return out;

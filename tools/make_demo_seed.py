@@ -34,8 +34,9 @@ put('appSettings/features', {'feedback': True, 'coachSchedule': True})
 for k, v in P.items(): put('programs/' + k, v)
 # Masters sessions: coaches sign up week by week on the Coach schedule. Novice ergs have a default coach (every week);
 # Novice Saturday has none (a gap to assign). Two sessions still have a coach name typed by hand – the admin's "match" list.
-for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': {'intermediate-sat': 'Jordan', 'rec-sun': 'Pat (visiting coach)'}.get(k, ''),
-                                               'coachId': members[1][0] if k in ('novice-mon-erg', 'novice-thu-erg') else None})
+for k, v in SESS.items(): put('sessions/' + k, {**v, 'coach': {'intermediate-sat': 'Jordan', 'rec-para-fri-erg': 'Pat (visiting coach)'}.get(k, ''),
+    'coachIds': [members[1][0]] if k in ('novice-mon-erg', 'novice-thu-erg') else [members[1][0], members[3][0]] if k == 'rec-sun' else [],
+    **({'coachUntil': {members[3][0]: '@D+60'}} if k == 'rec-sun' else {})})
 for k, v in BOATS.items(): put('boats/' + k, {**v, 'source': 'Demo fleet'})
 # weekly workouts (this week + next) and private coach feedback for the demo member
 put('weeklyWorkouts/demo-ww-masters-0', {'programId': 'masters', 'week': '@W0:0', 'title': 'Base building – long steady pieces',
@@ -56,7 +57,7 @@ for week in (0, 1):
     for i, (sid, v) in enumerate(msess):
         if (i + week) % 4 == 3: continue                      # leave some sessions without a coach
         coach = COACH if (i + week) % 2 == 0 else COACH2
-        put(f'coachSlots/{sid}_@K{week}:{v["weekday"]}', {'sessionId': sid, 'date': f'@W{week}:{v["weekday"]}', 'programId': 'masters', 'coach': coach, 'by': 'demo', 'updatedAt': '@T-3'})
+        put(f'coachSlots/{sid}_@K{week}:{v["weekday"]}', {'sessionId': sid, 'date': f'@W{week}:{v["weekday"]}', 'programId': 'masters', 'coaches': [coach], 'by': 'demo', 'updatedAt': '@T-3'})
 put('coachAvail/' + COACH2, {'dates': {}, 'away': [{'from': '@W1:4', 'to': '@W1:6', 'note': 'Away for the weekend'}]})
 if msess:
     sid, v = next(((k, x) for i, (k, x) in enumerate(msess) if (i + 1) % 4 != 3 and (i + 1) % 2 == 1), msess[0])
