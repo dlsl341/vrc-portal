@@ -117,7 +117,15 @@ service cloud.firestore {
     // one shared photo per boat make + model + size (admins upload, everyone sees it)
     match /boatModels/{id}  { allow read: if canUse(); allow write: if isAdmin(); }
     match /programs/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
-    match /sessions/{id}    { allow read: if canUse(); allow write: if isAdmin(); }
+    match /sessions/{id}    {
+      allow read: if canUse(); allow write: if isAdmin();
+      // a coach of the program can say "I'll coach this every week" (with an optional end date) or stop – only for themselves
+      allow update: if isCoach() && resource.data.programId in myCoachPrograms()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coachIds', 'coachUntil', 'updatedAt'])
+        && request.resource.data.get('coachIds', []) is list
+        && onlyMeChanged(request.resource.data.get('coachIds', []), idsOr(resource.data, 'coachIds', 'coachId'))
+        && request.resource.data.get('coachUntil', {}).diff(resource.data.get('coachUntil', {})).affectedKeys().hasOnly([myMemberId()]);
+    }
     // This week's workout per program: everyone reads; admins or that program's coaches post.
     match /weeklyWorkouts/{id} {
       allow read: if canUse();
@@ -140,22 +148,26 @@ service cloud.firestore {
     // ---- Coach schedule (Admin page switch). Assignments are readable by members (the session page shows the coach);
     // availability and sub requests only by coaches and admins.
     function myCoachPrograms() { return get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []); }
-    // a session's default coach (member id) – used every week unless that date has its own coachSlots doc
-    function sessionDefaultCoach(sid) {
-      return exists(/databases/$(database)/documents/sessions/$(sid)) ? get(/databases/$(database)/documents/sessions/$(sid)).data.get('coachId', null) : null;
+    // Coaches of a session date: its coachSlots doc (coaches [ids]; older docs: coach id|null), else the session's default
+    // coaches (coachIds [ids]; older data: coachId). A coach may only ever add or remove themselves.
+    function idsOr(d, listKey, oneKey) { return d.get(listKey, d.get(oneKey, null) == null ? [] : [d.get(oneKey, null)]); }
+    function sessionDefaultCoaches(sid) {
+      return exists(/databases/$(database)/documents/sessions/$(sid)) ? idsOr(get(/databases/$(database)/documents/sessions/$(sid)).data, 'coachIds', 'coachId') : [];
+    }
+    function onlyMeChanged(nw, base) {
+      return nw.toSet().difference(base.toSet()).hasOnly([myMemberId()]) && base.toSet().difference(nw.toSet()).hasOnly([myMemberId()]);
+    }
+    function dateCoaches(slotId, sid) {
+      return exists(/databases/$(database)/documents/coachSlots/$(slotId)) ? idsOr(get(/databases/$(database)/documents/coachSlots/$(slotId)).data, 'coaches', 'coach') : sessionDefaultCoaches(sid);
     }
     match /coachSlots/{id} {
       allow read: if canUse();
       allow write: if isAdmin();
-      // a coach of the program may put themselves on an empty session, or take themselves off one they hold
+      // a coach of the program may add themselves to a date, or take themselves off it – never anyone else
       allow create, update: if isCoach() && request.resource.data.programId in myCoachPrograms()
-        && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coach', 'by', 'at', 'updatedAt'])
-        && ((request.resource.data.coach == myMemberId()
-              && ((resource == null && sessionDefaultCoach(request.resource.data.sessionId) in [null, myMemberId()])
-                  || (resource != null && (resource.data.get('coach', null) == null || resource.data.coach == myMemberId()))))
-            || (request.resource.data.coach == null && resource != null && resource.data.get('coach', null) == myMemberId())
-            // the session's default coach stepping down for one date
-            || (request.resource.data.coach == null && resource == null && sessionDefaultCoach(request.resource.data.sessionId) == myMemberId()));
+        && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coaches', 'by', 'at', 'updatedAt'])
+        && request.resource.data.coaches is list
+        && onlyMeChanged(request.resource.data.coaches, resource == null ? sessionDefaultCoaches(request.resource.data.sessionId) : idsOr(resource.data, 'coaches', 'coach'));
     }
     match /coachAvail/{mid} {
       allow read: if isAdmin() || isCoach();
@@ -164,9 +176,7 @@ service cloud.firestore {
     match /subRequests/{id} {
       allow read: if isAdmin() || isCoach();
       allow create: if isCoach() && request.resource.data.from == myMemberId() && request.resource.data.status == 'open'
-        && (exists(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId))
-              ? get(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId)).data.get('coach', null) == myMemberId()
-              : sessionDefaultCoach(request.resource.data.sessionId) == myMemberId());
+        && myMemberId() in dateCoaches(request.resource.data.slotId, request.resource.data.sessionId);
       allow update: if isAdmin()
         // the requester can cancel
         || (isCoach() && resource.data.from == myMemberId() && request.resource.data.status == 'cancelled'

@@ -322,13 +322,17 @@ language, and keep the "propose → preview link → merge" workflow.
   asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
   `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
   Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
-  **Default coach** = `sessions.coachId` (member id; Edit session "Default coach", or Assign coach → "Make this the default"). `CS.coachFor`
-  = that date's coachSlots doc if it has a `coach` key (null = nobody that date), else `coachId`; `isDefaultCoach` → "every week" tag. Used by
-  scheduleIssues/needsReminder/`coachOf`/`slotCoach`. Rules `sessionDefaultCoach(sid)`: a coach can't sign up over another's default, the default
-  coach may step down for a date (slot coach null) and ask for a sub without a slot doc; `coachSubTaken` reads the default too. Typed names
-  (`sessions.coach`, `occurrences.coach`) are legacy: shown as "typed name"; admins match them in `csTypedHtml` (`csMatch`: exact, or unique
-  first name among coaches, then members) → `coachId` / a coachSlots doc. Schedule rows link to the session; `csActionsHtml`/`bindCsActions`
-  shared with the session page (`.cs-sess`); admins "Assign coach"/"Change coach" → `csAssignForm`; "No coach yet" filter `S.csGap`; past rows dimmed.
+  **Several coaches per date**: `CS.coachesFor` = that date's coachSlots `coaches[]` (older docs `coach`), else the session's usual coaches
+  `CS.defaultCoaches` = `sessions.coachIds[]` (older `coachId`) minus those past `sessions.coachUntil{mid: date}`; `isDefaultCoach` → "every week".
+  App: `dateCoaches`, `sessDefaults`, `csSetCoaches` (full doc write, no merge), `coachChecks` (program coaches + "Add a coach from another program"
+  fold-out), `csAssignForm` (admins; "Make these the usual coaches"), `csWeeklyForm` (a coach's own "Every week…" + optional end date; also
+  adds them to already-changed future dates). Rules: coaches change only themselves in coachSlots.coaches (`onlyMeChanged` vs the slot or the
+  session's defaults) and in sessions.coachIds/coachUntil; sub requests need the asker in `dateCoaches`. Server: `coachAwayRemove`
+  (coachAvail written → `CS.awayRemovals` → slot without them, by:'away'; nobody left → `subRequests/away_<key>_<mid>` {auto:true} →
+  `coachSubAsked` asks the program's coaches), `coachSubTaken` uses `CS.subHandOver` (auto: only while nobody else stepped in). Issues: nocoach
+  72 h ahead (`nocoachHours`), away/clash per coach; admin digest lines link to the session. Coached sessions show in the weekly schedule's
+  "My programs" (`coachProgs`), `iCoachOn` → "🧢 Coaching" on cards, and Home Coming up (kind 'coach'). Typed names (`sessions.coach`,
+  `occurrences.coach`) are legacy: "typed name"; admins match them in `csTypedHtml` (`csMatch`). Past rows dimmed; "No coach yet" filter `S.csGap`.
 - **Install the app** (manifest.webmanifest + icons; `<head>` iOS meta tags and an inline script that keeps `beforeinstallprompt` in
   `window.__bip`): `installOffer()` (not standalone and: prompt available, iOS, or a phone/tablet) → Home card `installCardHtml` (notes block,
   "Not now" = localStorage `vrcInstallHide`), ☰ Club `a[data-install]`, My profile button. `installFlow()`: native prompt when `__bip`,

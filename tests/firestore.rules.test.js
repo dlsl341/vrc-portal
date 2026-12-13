@@ -558,37 +558,44 @@ test('coach feedback is private to the people it is about, coaches and admins', 
   await assertFails(addDoc(collection(D, 'coachNotes'), { memberIds: ['m_alice'], text: 'x', by: 'someoneelse' }));
 });
 
-test('coach schedule: coaches sign themselves up, ask for subs and take them; members only see assignments', async () => {
+test('coach schedule: coaches add/remove only themselves (one date or every week), ask for subs and take them', async () => {
   await env.withSecurityRulesDisabled(async ctx => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
     await setDoc(doc(db, 'members/m_bob'), { displayName: 'Bob (coach)', linkedUser: 'bob', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
-    await setDoc(doc(db, 'coachSlots/s2_20261208'), { sessionId: 's2', date: '2026-12-08', programId: 'masters', coach: 'm_bob' });
+    await setDoc(doc(db, 'coachSlots/s2_20261208'), { sessionId: 's2', date: '2026-12-08', programId: 'masters', coaches: ['m_bob'] });
+    await setDoc(doc(db, 'sessions/s5'), { programId: 'masters', weekday: 1, coachIds: ['m_bob'] });
+    await setDoc(doc(db, 'sessions/s6'), { programId: 'masters', weekday: 2, coachId: 'm_bob' });      // older single-coach data
   });
   const D = as('dan'), B = as('bob'), A = as('alice'), C = as('carol');
-  const slot = c => ({ sessionId: 's1', date: '2026-12-08', programId: 'masters', coach: c, by: 'x', updatedAt: 'now' });
-  await assertSucceeds(setDoc(doc(D, 'coachSlots/s1_20261208'), slot('m_dan')));          // sign up for an empty session
-  await assertFails(setDoc(doc(B, 'coachSlots/s1_20261208'), slot('m_bob')));             // can't bump Dan
-  await assertFails(setDoc(doc(D, 'coachSlots/s9_20261208'), { ...slot('m_dan'), programId: 'novice' }));   // not his program
-  await assertFails(setDoc(doc(A, 'coachSlots/s3_20261208'), slot('m_alice')));           // members can't
-  await assertSucceeds(getDoc(doc(A, 'coachSlots/s1_20261208')));                         // …but can see who's coaching
-  await assertSucceeds(setDoc(doc(C, 'coachSlots/s1_20261208'), slot('m_bob')));          // admin assigns anyone
+  const slot = (sid, cs) => ({ sessionId: sid, date: '2026-12-08', programId: 'masters', coaches: cs, by: 'x', updatedAt: 'now' });
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/s1_20261208'), slot('s1', ['m_dan'])));             // sign up for an empty session
+  await assertSucceeds(setDoc(doc(B, 'coachSlots/s1_20261208'), slot('s1', ['m_dan', 'm_bob'])));    // a second coach joins
+  await assertFails(setDoc(doc(B, 'coachSlots/s1_20261208'), slot('s1', ['m_bob'])));                // …but can't remove Dan
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/s1_20261208'), slot('s1', ['m_bob'])));             // Dan steps down
+  await assertFails(setDoc(doc(D, 'coachSlots/s9_20261208'), { ...slot('s9', ['m_dan']), programId: 'novice' }));   // not his program
+  await assertFails(setDoc(doc(A, 'coachSlots/s3_20261208'), slot('s3', ['m_alice'])));             // members can't
+  await assertSucceeds(getDoc(doc(A, 'coachSlots/s1_20261208')));                                   // …but can see who's coaching
+  await assertSucceeds(setDoc(doc(C, 'coachSlots/s1_20261208'), slot('s1', ['m_alice'])));           // admin assigns anyone
+  // defaults: Bob coaches s5 every week – Dan can join a date, can't drop Bob; Bob can step down for one date
+  await assertFails(setDoc(doc(D, 'coachSlots/s5_20261208'), slot('s5', ['m_dan'])));
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/s5_20261208'), slot('s5', ['m_bob', 'm_dan'])));
+  await assertSucceeds(setDoc(doc(B, 'coachSlots/s6_20261208'), { ...slot('s6', []), date: '2026-12-09' }));
+  // every week: a coach adds/removes only themselves on the session (with an optional end date)
+  await assertSucceeds(updateDoc(doc(D, 'sessions/s5'), { coachIds: ['m_bob', 'm_dan'], coachUntil: { m_dan: '2027-03-31' }, updatedAt: 'now' }));
+  await assertFails(updateDoc(doc(D, 'sessions/s5'), { coachIds: ['m_dan'], updatedAt: 'now' }));                   // can't drop Bob
+  await assertFails(updateDoc(doc(D, 'sessions/s5'), { coachUntil: { m_dan: '2027-03-31', m_bob: '2026-12-31' } })); // can't end Bob's
+  await assertFails(updateDoc(doc(D, 'sessions/s5'), { title: 'Mine now' }));
+  await assertFails(updateDoc(doc(A, 'sessions/s5'), { coachIds: ['m_bob', 'm_alice'] }));
   await assertSucceeds(setDoc(doc(D, 'coachAvail/m_dan'), { dates: { s1_20261208: 'no' }, away: [] }));
   await assertFails(setDoc(doc(D, 'coachAvail/m_bob'), { dates: {}, away: [] }));
-  await assertFails(getDoc(doc(A, 'coachAvail/m_dan')));                                  // members can't see availability
+  await assertFails(getDoc(doc(A, 'coachAvail/m_dan')));                                            // members can't see availability
   // Bob holds s2 and asks for a sub; Dan takes it
   const req = { slotId: 's2_20261208', sessionId: 's2', date: '2026-12-08', programId: 'masters', from: 'm_bob', to: 'any', status: 'open' };
-  await assertFails(setDoc(doc(D, 'subRequests/r0'), { ...req, from: 'm_dan' }));        // Dan doesn't hold s2
+  await assertFails(setDoc(doc(D, 'subRequests/r0'), { ...req, from: 'm_dan' }));                   // Dan doesn't hold s2
   await assertSucceeds(setDoc(doc(B, 'subRequests/r1'), req));
   await assertFails(updateDoc(doc(B, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_bob' }));   // can't take your own
   await assertSucceeds(updateDoc(doc(D, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_dan', takenAt: 'now' }));
   await assertFails(getDocs(collection(A, 'subRequests')));
-  // default coach: Bob is the default for s5 – Dan can't sign up over him; Bob can step down for one date and ask for a sub
-  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'sessions/s5'), { programId: 'masters', weekday: 1, coachId: 'm_bob' }); });
-  const s5 = c => ({ sessionId: 's5', date: '2026-12-08', programId: 'masters', coach: c, by: 'x', updatedAt: 'now' });
-  await assertFails(setDoc(doc(D, 'coachSlots/s5_20261208'), s5('m_dan')));
-  await assertSucceeds(setDoc(doc(B, 'subRequests/r5'), { ...req, slotId: 's5_20261208', sessionId: 's5' }));
-  await assertFails(setDoc(doc(D, 'subRequests/r6'), { ...req, slotId: 's5_20261208', sessionId: 's5', from: 'm_dan' }));
-  await assertSucceeds(setDoc(doc(B, 'coachSlots/s5_20261208'), s5(null)));
-  await assertSucceeds(setDoc(doc(D, 'coachSlots/s5_20261208'), s5('m_dan')));               // now it's open
+  await assertSucceeds(setDoc(doc(B, 'subRequests/r5'), { ...req, slotId: 's6_20261216', sessionId: 's6', date: '2026-12-16' }));   // default coach (older data)
 });
