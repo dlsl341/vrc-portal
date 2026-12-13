@@ -599,3 +599,26 @@ test('coach schedule: coaches add/remove only themselves (one date or every week
   await assertFails(getDocs(collection(A, 'subRequests')));
   await assertSucceeds(setDoc(doc(B, 'subRequests/r5'), { ...req, slotId: 's6_20261216', sessionId: 's6', date: '2026-12-16' }));   // default coach (older data)
 });
+
+test('safety fleet: coaches and approved PCOC holders add/remove only themselves as safety drivers', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'members/m_dan'), { displayName: 'Dan (coach)', linkedUser: 'dan', roles: ['rower', 'coach'], coachPrograms: ['masters'] });
+    await setDoc(doc(db, 'members/m_alice'), { displayName: 'Alice', linkedUser: 'alice', pcoc: true });
+    await setDoc(doc(db, 'accounts/frank'), { memberId: 'm_frank' });
+    await setDoc(doc(db, 'members/m_frank'), { displayName: 'Frank', linkedUser: 'frank' });
+    await setDoc(doc(db, 'sessions/sw'), { programId: 'novice', weekday: 5, type: 'water', coachIds: ['m_bob'], safetyIds: ['m_eve'] });
+  });
+  const D = as('dan'), A = as('alice'), C = as('carol');
+  const base = { sessionId: 'sw', date: '2026-12-19', programId: 'novice', by: 'x', updatedAt: 'now' };
+  await assertSucceeds(setDoc(doc(A, 'coachSlots/sw_20261219'), { ...base, safety: ['m_eve', 'm_alice'] }));      // PCOC holder joins
+  await assertFails(setDoc(doc(A, 'coachSlots/sw_20261219'), { ...base, safety: ['m_alice'] }));                  // can't drop Eve
+  await assertFails(setDoc(doc(A, 'coachSlots/sw_20261219'), { ...base, safety: ['m_eve', 'm_alice'], coaches: ['m_alice'] }));   // not a coach
+  await assertFails(setDoc(doc(A, 'coachSlots/sw_20261219'), { ...base }));                                        // can't drop the list
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/sw_20261219'), { ...base, safety: ['m_eve', 'm_alice', 'm_dan'] }));   // any coach can drive safety
+  await assertFails(setDoc(doc(D, 'coachSlots/sw_20261219'), { ...base, safety: ['m_eve', 'm_alice', 'm_dan'], coaches: ['m_bob', 'm_dan'] }));   // not his program
+  await assertSucceeds(setDoc(doc(A, 'coachSlots/sw_20261219'), { ...base, safety: ['m_eve', 'm_dan'] }));        // Alice steps off
+  await assertFails(setDoc(doc(as('frank'), 'coachSlots/sw_20261226'), { ...base, date: '2026-12-26', safety: ['m_eve', 'm_frank'] }));   // no PCOC
+  await assertFails(updateDoc(doc(D, 'sessions/sw'), { safetyIds: ['m_eve', 'm_dan'] }));                         // usual safety drivers: admins
+  await assertSucceeds(updateDoc(doc(C, 'sessions/sw'), { safetyIds: ['m_eve', 'm_dan'] }));
+});

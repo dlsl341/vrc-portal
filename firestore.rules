@@ -160,14 +160,28 @@ service cloud.firestore {
     function dateCoaches(slotId, sid) {
       return exists(/databases/$(database)/documents/coachSlots/$(slotId)) ? idsOr(get(/databases/$(database)/documents/coachSlots/$(slotId)).data, 'coaches', 'coach') : sessionDefaultCoaches(sid);
     }
+    // safety-boat drivers of a session date: coachSlots.safety [ids] if set, else the session's usual safetyIds
+    function sessionDefaultSafety(sid) {
+      return exists(/databases/$(database)/documents/sessions/$(sid)) ? get(/databases/$(database)/documents/sessions/$(sid)).data.get('safetyIds', []) : [];
+    }
+    function hasPcoc() { return exists(/databases/$(database)/documents/members/$(myMemberId())) && get(/databases/$(database)/documents/members/$(myMemberId())).data.get('pcoc', false) == true; }
+    function baseCoaches() { return resource == null ? sessionDefaultCoaches(request.resource.data.sessionId) : (resource.data.keys().hasAny(['coaches', 'coach']) ? idsOr(resource.data, 'coaches', 'coach') : sessionDefaultCoaches(request.resource.data.sessionId)); }
+    function baseSafety() { return resource == null || !('safety' in resource.data) ? sessionDefaultSafety(request.resource.data.sessionId) : resource.data.safety; }
     match /coachSlots/{id} {
       allow read: if canUse();
       allow write: if isAdmin();
-      // a coach of the program may add themselves to a date, or take themselves off it – never anyone else
-      allow create, update: if isCoach() && request.resource.data.programId in myCoachPrograms()
-        && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coaches', 'by', 'at', 'updatedAt'])
-        && request.resource.data.coaches is list
-        && onlyMeChanged(request.resource.data.coaches, resource == null ? sessionDefaultCoaches(request.resource.data.sessionId) : idsOr(resource.data, 'coaches', 'coach'));
+      // coaches of the program may add themselves to a date or take themselves off it; coaches and members with an approved
+      // PCOC may do the same as a safety-boat driver – never anyone else, and a list that was set can't be dropped
+      allow create, update: if canUse()
+        && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coaches', 'safety', 'by', 'at', 'updatedAt'])
+        && (resource == null || !resource.data.keys().hasAny(['coaches', 'coach']) || 'coaches' in request.resource.data)
+        && (resource == null || !('safety' in resource.data) || 'safety' in request.resource.data)
+        && (!('coaches' in request.resource.data) || (request.resource.data.coaches is list
+              && onlyMeChanged(request.resource.data.coaches, baseCoaches())
+              && (request.resource.data.coaches.toSet() == baseCoaches().toSet() || (isCoach() && request.resource.data.programId in myCoachPrograms()))))
+        && (!('safety' in request.resource.data) || (request.resource.data.safety is list
+              && onlyMeChanged(request.resource.data.safety, baseSafety())
+              && (request.resource.data.safety.toSet() == baseSafety().toSet() || isCoach() || hasPcoc())));
     }
     match /coachAvail/{mid} {
       allow read: if isAdmin() || isCoach();
