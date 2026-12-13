@@ -4724,7 +4724,8 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
   const active=n=>{const from=addDays(t,-(n-1)),u=new Set();Object.values(L.days).forEach(d=>{if(d.date>=from)Object.keys(d.users||{}).forEach(x=>u.add(x))});return u};
   const a1=active(1),a7=active(7),a30=active(30),linked=members.filter(([,m])=>m.linkedUser);
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const daysCols=[...Array(30)].map((_,i)=>{const d=addDays(t,i-29),n=Object.keys((L.days[d]||{}).users||{}).length;return {label:fmtDate(d).replace(/, \d{4}$/,''),value:n,hi:d===t}});
+  const daysCols=[...Array(30)].map((_,i)=>{const d=addDays(t,i-29),n=Object.keys((L.days[d]||{}).users||{}).length,mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5,7)-1];
+    return {label:(i===0||d.slice(8)==='01'?mon+' ':'')+(+d.slice(8)),sub:fmtDate(d).replace(/, \d{4}$/,''),value:n,hi:d===t}});
   const devs={phone:0,tablet:0,desktop:0};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.values(d.users||{}).forEach(v=>{devs[v]=(devs[v]||0)+1})});const devT=Object.values(devs).reduce((a,b)=>a+b,0);
   const daysActive=uid=>Object.values(L.days).filter(d=>d.date>=addDays(t,-29)&&(d.users||{})[uid]).length;
   const progs=Object.values(S.programs).filter(p=>p.active!==false).map(p=>{const ms=members.filter(([,m])=>(m.programs||[]).includes(p.name));const lk=ms.filter(([,m])=>m.linkedUser);const ac=lk.filter(([,m])=>a30.has(m.linkedUser));return [p,ms.length,lk.length,ac.length]}).filter(x=>x[1]);
@@ -4735,9 +4736,10 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
   const rows=members.map(([id,m])=>{const sx=m.linkedUser&&L.seen[m.linkedUser];return {id,m,last:sx&&sx.last||'',first:sx&&sx.first||'',dev:sx&&sx.device||'',br:sx&&sx.browser||'',d30:m.linkedUser?daysActive(m.linkedUser):0}})
     .filter(r=>(!q||mName(r.id).toLowerCase().includes(q))&&(f.who==='never'?!r.m.linkedUser:f.who==='quiet'?r.m.linkedUser&&(!r.last||vanIso(r.last).slice(0,10)<addDays(t,-29)):true))
     .sort((a,b)=>String(b.last).localeCompare(String(a.last))||mName(a.id).localeCompare(mName(b.id)));
-  const tile=(v,l,s)=>`<div class="stat"><b>${v}</b><span>${l}</span>${s?`<em>${s}</em>`:''}</div>`;
+  const tile=(v,l,s)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="dl">${s}</div>`:''}</div>`;
   return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today','')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
   <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people'}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
+    ${(()=>{const f=Object.keys(L.days).sort()[0];return f&&f>addDays(t,-29)?`<p class="tag" style="margin:6px 0 0">Counting started ${esc(fmtDate(f))} – the chart fills in as people use the portal.</p>`:''})()}
     <p class="tag" style="margin:6px 0 0">Visits by device (30 days): 📱 phone ${pct(devs.phone,devT)} · 💻 desktop ${pct(devs.desktop,devT)} · tablet ${pct(devs.tablet,devT)}</p></div>
   <div class="home-grid"><div class="sec"><h4>By program</h4><table class="t"><thead><tr><th>Program</th><th class="ra">Members</th><th class="ra">Signed up</th><th class="ra">Active 30 d</th></tr></thead><tbody>
     ${progs.map(([p,n,lk,ac])=>`<tr><td><span class="dot" style="background:${esc(p.color||'#888')}"></span> ${esc(p.name)}</td><td class="ra">${n}</td><td class="ra">${lk} <span class="tag">${pct(lk,n)}</span></td><td class="ra">${ac} <span class="tag">${pct(ac,lk)}</span></td></tr>`).join('')}</tbody></table></div>
@@ -4754,7 +4756,7 @@ function logsMsgHtml(L){const f=S.logFilter,q=(f.q||'').toLowerCase();
   const cnt=st=>all.filter(x=>st==='problem'?['failed','partial','stuck'].includes(x.st):x.st===st).length;
   const list=all.filter(x=>(f.status==='all'||(f.status==='problem'?['failed','partial','stuck'].includes(x.st):x.st===f.status))&&(!q||(x.kind+' '+(x.m.to||'')+' '+(x.m.subject||'')).toLowerCase().includes(q)));
   const byKind={};all.forEach(x=>{const o=byKind[x.kind]||(byKind[x.kind]={n:0,ok:0});o.n++;if(x.st==='sent')o.ok++});
-  const tile=(v,l,s)=>`<div class="stat"><b>${v}</b><span>${l}</span>${s?`<em>${s}</em>`:''}</div>`;
+  const tile=(v,l,s)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="dl">${s}</div>`:''}</div>`;
   const okRate=all.length?Math.round(cnt('sent')/all.length*100)+'%':'—';
   return `<div class="stats">${tile(all.length,'Messages · last 30 days','')}${tile(cnt('sent'),'Sent',okRate+' got through')}${tile(cnt('problem'),'Failed or stuck',cnt('problem')?'see below':'')}${tile(cnt('skipped'),'Not sent – email/Slack not set up','')}</div>
   <div class="sec"><h4>By type</h4><div class="chips">${Object.entries(byKind).sort((a,b)=>b[1].n-a[1].n).map(([k,o])=>`<span class="chip" style="cursor:default">${esc(k)} <b>${o.n}</b>${o.ok<o.n?` <span class="tag">${o.n-o.ok} not sent</span>`:''}</span>`).join('')||'<span class="tag">None yet.</span>'}</div></div>
