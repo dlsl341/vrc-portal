@@ -424,6 +424,7 @@ tr.inact td{opacity:.55}
 .ww{border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.ww-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ww-p{font-weight:700;color:var(--pc)}.ww-t{margin:6px 0 4px;font:700 17px 'Libre Baskerville',serif}.ww-b{font-size:14px}.ww-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:flex-start}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .outb{margin:6px 0 2px;padding:8px 10px;font-size:13px}.outb-alts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pcoc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pcoc-img{max-width:260px;width:100%;border-radius:8px;border:1px solid var(--line);display:block}
 .lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
 .res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
@@ -1419,6 +1420,7 @@ function memberDetail(id,inPage){
      ${pv&&pv.medical?`<dt>Medical notes</dt><dd>${esc(pv.medical)}</dd>`:''}
      ${canAdmin()&&m.linkedUser?`<dt>Sign-in account</dt><dd>${esc((S.profiles[m.linkedUser]&&S.profiles[m.linkedUser].name)||'Linked')}</dd>`:''}
    </dl></div>`:''}
+   ${priv?pcocHtml(id,self):''}
    ${self||canAdmin()?membershipHtml(id,self):''}
    ${memberAttendanceHtml(id)}
    ${coxProfileHtml(id,self)}
@@ -1440,7 +1442,7 @@ function bindMemberDetail(root,id){
   {const o=root.querySelector('#cxOffer');if(o)o.onchange=e=>{e.stopPropagation();const me=myMemberId();if(me)setCoxAvail(me,{offered:o.checked}).then(()=>toast(o.checked?'You’re listed as a coxswain':'Removed from the coxswain list'))}}
   root.querySelectorAll('[data-reslog]').forEach(el=>el.onclick=e=>{e.stopPropagation();resultForm(null)});
   root.querySelectorAll('[data-resall]').forEach(el=>el.onclick=e=>{e.stopPropagation();S.resAll=S.resAll===id?null:id;render()});
-  bindMembership(root,id);
+  bindMembership(root,id);bindPcoc(root,id);
   root.querySelectorAll('[data-act]').forEach(el=>el.onclick=()=>{const a=el.dataset.act;if(a==='viewas'){startViewAs(id);return}
     if(a==='admin')makeAdminForm(id);else if(a==='unadmin')removeAdminForm(id);else if(a==='editSelf')selfForm(id);else if(a==='edit')memberForm(id);else if(a==='merge')mergeForm(id);else if(a==='unlink')unlinkForm(id);else if(a==='invite')inviteForm(id);
     else if(a==='inactive'||a==='active')guarded(()=>S.db.doc('members/'+id).update({status:a==='active'?'active':'inactive',updatedAt:nowIso()}),a==='active'?'Member reactivated':'Marked inactive')});
@@ -2405,6 +2407,53 @@ async function shrinkPhoto(file){
     c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));if(b)return b}catch(e){}
   if(/^image\/(png|jpeg|gif|webp)$/.test(file.type))return file;
   throw {code:'photo',message:'That photo format isn’t supported – try a JPEG or PNG.'};
+}
+/* ---------- PCOC card (Pleasure Craft Operator Card) ----------
+   memberPrivate[mKey(id)].pcoc {url, type, name, cardNo, uploadedAt, by, checkedBy, checkedByName, checkedAt} – self + admins only
+   (firestore.rules memberPrivate). File goes to Storage private/<uploader uid>/… (storage.rules: owner + admins read). */
+/* Approval = members.pcoc (+ pcocDate) – only admins can write members/ (firestore.rules), so a member uploading a card never
+   approves themselves. Approving also stamps the card (checkedBy/At); a newly uploaded card clears that stamp until an admin looks. */
+function pcocState(id){const m=S.members[id]||{},c=((privOf(id)||{}).pcoc)||{};
+  if(m.pcoc&&c.url&&!c.checkedAt)return `<span class="pill s-available">Approved</span> <span class="tag">new card waiting for an admin to check</span>`;
+  if(m.pcoc)return `<span class="pill s-available">✓ Approved${c.checkedByName?' by '+esc(c.checkedByName):''}</span>${m.pcocDate?' <span class="muted">'+esc(fmtDate(m.pcocDate))+'</span>':''}`;
+  return c.url?'<span class="pill s-dnr" style="background:#fff3d6;color:#8a5a00">Waiting for an admin to approve</span>':'<span class="muted">Not approved</span>'}
+const pcocPending=()=>Object.keys(S.members).filter(id=>{const c=((privOf(id)||{}).pcoc)||{};return c.url&&!c.checkedAt&&S.members[id].status!=='inactive'});
+function pcocHtml(id,self){const c=(privOf(id)||{}).pcoc,first=mName(id).split(' ')[0];
+  const isPdf=c&&/pdf/.test(c.type||'');
+  return `<div class="sec"><h4>PCOC card <span class="lock">🔒 ${self?'you and admins only':'admins and this member only'}</span></h4>
+    ${c&&c.url?`<div class="pcoc">${isPdf?`<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">📄 Open the card (PDF)</a>`:`<a href="${esc(c.url)}" target="_blank" rel="noopener"><img class="pcoc-img" src="${esc(c.url)}" alt="PCOC card"></a>`}
+      <div><dl class="kv">${c.cardNo?`<dt>Card number</dt><dd>${esc(c.cardNo)}</dd>`:''}<dt>Uploaded</dt><dd>${esc(fmtDate((c.uploadedAt||'').slice(0,10)))}</dd>
+        <dt>PCOC status</dt><dd>${pcocState(id)}</dd></dl>
+      <div class="actions" style="margin-top:6px">${self||canAdmin()?`<button class="btn sm" data-pcoc="up">Replace</button><button class="btn sm" data-pcoc="no">Card number</button>`:''}
+        ${canAdmin()?(S.members[id]&&S.members[id].pcoc&&c.checkedAt?`<button class="btn sm" data-pcoc="uncheck">Withdraw approval</button>`:`<button class="btn sm pri" data-pcoc="check">✓ Approve PCOC</button>`):''}
+        ${self||canAdmin()?`<button class="btn sm dan" data-pcoc="del">Remove</button>`:''}</div></div></div>`
+    :`<div class="empty" style="text-align:left">${self?'Add a photo of your Pleasure Craft Operator Card so an admin can approve your PCOC status. Only admins can approve it.':`${esc(first)} hasn’t added a PCOC card.`}</div>
+      ${self||canAdmin()?`<div class="actions" style="margin-top:6px"><button class="btn sm pri" data-pcoc="up">📷 Upload PCOC card</button></div>`:''}`}
+    <input type="file" id="pcocFile" accept="image/*,application/pdf" hidden></div>`}
+function bindPcoc(root,id){
+  const ref=()=>S.db.doc('memberPrivate/'+mKey(id)),cur=()=>((privOf(id)||{}).pcoc)||{};
+  const f=root.querySelector('#pcocFile');
+  if(f)f.onchange=()=>{const file=f.files[0];f.value='';if(!file)return;
+    if(file.size>10*1024*1024){toast('That file is over 10 MB – try a photo instead.');return}
+    guarded(async()=>{const a=await assetsNs();if(!a)throw {code:'photo',message:'Uploads aren’t available for your account.'};
+      const pdf=file.type==='application/pdf',blob=pdf?file:await shrinkPhoto(file);
+      const r=await a.upload(blob,{folder:'private',type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:pdf?file.name:'pcoc.jpg'});
+      const old=cur();
+      await ref().set({pcoc:{url:r.id,type:pdf?'application/pdf':(blob.type||'image/jpeg'),name:file.name||'',cardNo:old.cardNo||'',uploadedAt:nowIso(),by:S.me||null}},{merge:true});
+      if(old.url)a.delete(old.url).catch(()=>{})},'PCOC card saved')};
+  root.querySelectorAll('[data-pcoc]').forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.pcoc,c=cur();
+    if(k==='up'){f&&f.click();return}
+    if(k==='no'){openModal(`<h3>PCOC card number</h3><form id="mform"><div class="fg">${fld('Card number',`<input name="cardNo" value="${esc(c.cardNo||'')}" autocomplete="off">`,'full','Optional – as printed on the card.')}</div>${formFoot('Save')}</form>`,
+      ()=>wireForm({msg:'Saved',save:fd=>ref().set({pcoc:{...c,cardNo:fd.cardNo.trim()}},{merge:true})}));return}
+    if(k==='check'){const m=S.members[id]||{};
+      openModal(`<h3>Approve PCOC · ${esc(mName(id))}</h3><form id="mform"><p class="tag">This marks ${esc(mName(id).split(' ')[0])} as PCOC registered – cleared for off-program rowing.</p><div class="fg">
+        ${fld('PCOC date',`<input type="date" name="pcocDate" value="${esc(m.pcocDate||today())}">`,'','The date on their card or when they qualified.')}</div>${formFoot('Approve')}</form>`,
+        ()=>wireForm({msg:'PCOC approved',save:async fd=>{await S.db.doc('members/'+id).update({pcoc:true,pcocDate:fd.pcocDate||today(),updatedAt:nowIso()});
+          await ref().set({pcoc:{...c,checkedBy:S.me,checkedByName:mName(myMemberId()||'')||'Admin',checkedAt:nowIso()}},{merge:true})}}));return}
+    if(k==='uncheck'){if(!confirm('Withdraw PCOC approval? They will no longer show as PCOC registered.'))return;
+      guarded(async()=>{await S.db.doc('members/'+id).update({pcoc:false,updatedAt:nowIso()});await ref().set({pcoc:{...c,checkedBy:null,checkedByName:'',checkedAt:null}},{merge:true})},'Approval withdrawn');return}
+    if(k==='del'){if(!confirm('Remove the PCOC card?'))return;
+      guarded(async()=>{await ref().set({pcoc:null},{merge:true});const a=await assetsNs();if(a&&c.url)a.delete(c.url).catch(()=>{})},'PCOC card removed')}});
 }
 async function uploadPhotos(files){
   const a=await assetsNs();if(!a)throw {code:'photo',message:'Photo uploads aren’t available for your account.'};
@@ -4574,8 +4623,8 @@ function viewHome(){
     <div class="actions" style="margin:0"><a class="btn pri" href="#programs">Book a session</a><a class="btn" href="#openerg">Open erg</a>${me&&canMember()?'<button class="btn" id="homeLog">+ Log a result</button>':''}<a class="btn" href="#help" title="Short guides to the portal">? Help</a></div></div>`;
   const urgentAdm=canAdmin()?(()=>{const us=new Set(Object.values(S.issues).filter(i=>i.status!=='resolved'&&i.severity==='unsafe').map(i=>i.boatId)).size;
     return us?`<a class="callout adm-go bad" href="#issues" style="display:block">⚠ <b>${us} boat${us===1?'':'s'} reported unsafe</b> – not to be rowed until checked ›</a>`:''})():'';
-  const admin=canAdmin()?(()=>{const pc=pendingClaims().length,oi=Object.values(S.issues).filter(i=>i.status!=='resolved').length,odt=overdueTeams().length;
-    return pc||oi||odt?`<div class="home-alerts" data-adm>${pc?`<a class="callout adm-go" href="#admin"><b>${pc} profile request${pc===1?'':'s'}</b> waiting for approval ›</a>`:''}${oi?`<a class="callout adm-go" href="#issues" style="border-left-color:var(--warn)"><b>${oi} open issue${oi===1?'':'s'}</b> on the fleet ›</a>`:''}${odt?`<a class="callout adm-go" href="#maintenance" style="border-left-color:#b8232a"><b>${odt} maintenance team${odt===1?'':'s'}</b> overdue ›</a>`:''}</div>`:''})():'';
+  const admin=canAdmin()?(()=>{const pc=pendingClaims().length,oi=Object.values(S.issues).filter(i=>i.status!=='resolved').length,odt=overdueTeams().length,pq=pcocPending();
+    return pc||oi||odt||pq.length?`<div class="home-alerts" data-adm>${pc?`<a class="callout adm-go" href="#admin"><b>${pc} profile request${pc===1?'':'s'}</b> waiting for approval ›</a>`:''}${oi?`<a class="callout adm-go" href="#issues" style="border-left-color:var(--warn)"><b>${oi} open issue${oi===1?'':'s'}</b> on the fleet ›</a>`:''}${odt?`<a class="callout adm-go" href="#maintenance" style="border-left-color:#b8232a"><b>${odt} maintenance team${odt===1?'':'s'}</b> overdue ›</a>`:''}${pq.length?`<div class="callout adm-go" style="border-left-color:#3a6ea5"><b>${pq.length} PCOC card${pq.length===1?'':'s'}</b> to check: ${pq.slice(0,6).map(x=>`<a class="lnk" data-member="${esc(x)}" href="javascript:void 0">${esc(mName(x))}</a>`).join(', ')}${pq.length>6?` and ${pq.length-6} more`:''}</div>`:''}</div>`:''})():'';
   if(!me)return head+(urgentAdm?`<div class="home-alerts">${urgentAdm}</div>`:'')+admin+`<div class="banner"><h3>Your dashboard</h3>Link your member profile to see your training, results and bookings here.${canAdmin()?' As an admin you can still use every page from the menu.':''}</div>`;
   const R=myRowResults(me),ws=weekStartOf(t),we=addDays(ws,6),pws=addDays(ws,-7),pwe=addDays(ws,-1);
   const ms=t.slice(0,8)+'01',dom=+t.slice(8),pm=(()=>{const x=pd(ms);x.setMonth(x.getMonth()-1);return x})(),pms=`${pm.getFullYear()}-${pad(pm.getMonth()+1)}-01`,pme=addDays(pms,Math.min(dom,new Date(pm.getFullYear(),pm.getMonth()+1,0).getDate())-1);
@@ -4613,7 +4662,7 @@ function viewHome(){
      :`<div class="empty">Nothing booked yet. <a class="lnk" href="#programs">Book a session</a> or <a class="lnk" href="#openerg">grab an open erg</a>.</div>`}</div>`+homeWorkoutsHtml();
 }
 function bindHome(){
-  const m=$('#main');onClick('#likesSeen',markLikesSeen);
+  const m=$('#main');m.querySelectorAll("[data-member]").forEach(el=>el.onclick=e=>{e.preventDefault();openMember(el.dataset.member)});onClick('#likesSeen',markLikesSeen);
   m.querySelectorAll('[data-htrend]').forEach(el=>el.onclick=()=>{S.homeTrend=el.dataset.htrend;render()});
   {const b=$('#homeLog');if(b)b.onclick=()=>resultForm(null)}
   bindResultButtons(m);

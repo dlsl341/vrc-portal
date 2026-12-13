@@ -32,6 +32,14 @@ service firebase.storage {
                     && request.resource.contentType.matches('video/.*');
       allow delete: if request.auth != null;
     }
+    // Private member files (PCOC card photo / PDF), kept under the uploader's own folder. Only that person can read them directly;
+    // the portal shows them to the member and admins through the download link stored in memberPrivate (self + admins only).
+    match /private/{owner}/{file} {
+      allow read, delete: if request.auth != null && request.auth.uid == owner;
+      allow create: if request.auth != null && request.auth.uid == owner
+                    && request.resource.size < 10 * 1024 * 1024
+                    && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

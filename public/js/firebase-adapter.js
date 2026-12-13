@@ -120,7 +120,10 @@ const assetsApi = Object.freeze({
     const safe = String((opts && opts.name) || 'file').replace(/[^\w.\- ]+/g, '_').slice(-120);
     // coach video clips keep their name under clips/<id>/ (≤100 MB, video/* – storage.rules)
     const folder = opts && opts.folder;
-    const r = ref(storage, folder === 'docs' || folder === 'clips' ? `${folder}/${id}/${safe}` : `photos/${id}.${ext}`);
+    // private files (PCOC card) sit under private/<uid>/ – only that person and admins can read them (storage.rules)
+    const uidNow = auth.currentUser ? auth.currentUser.uid : 'anon';
+    const r = ref(storage, folder === 'private' ? `private/${uidNow}/${id}_${safe}`
+      : folder === 'docs' || folder === 'clips' ? `${folder}/${id}/${safe}` : `photos/${id}.${ext}`);
     try {
       await uploadBytes(r, blob, { contentType: type, cacheControl: 'public,max-age=31536000' });
       const url = await getDownloadURL(r);

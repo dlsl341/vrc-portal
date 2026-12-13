@@ -164,6 +164,7 @@ Admins schedule maintenance jobs (waxing, repairs, re-rigging) under **Fleet ▾
 - add a photo, your sides (stroke / bow / both), experience and a short bio;
 - set your **racing category** and **birth year** (for regatta Masters age bands – other members only see the band, e.g. *Masters D*);
 - update your **contact details, emergency contact and medical notes** – only you and the admins see these;
+- add your **PCOC card** (Pleasure Craft Operator Card): tap **📷 Upload PCOC card** under *PCOC card* and take a photo or pick a picture or PDF (up to 10 MB). Only you and the admins see it. You can add the card number, replace it or remove it at any time. Uploading doesn't make you PCOC registered – **only an admin can approve it**. Until then it says *Waiting for an admin to approve*; once approved it shows **✓ Approved** with the date;
 - see your **member number**, attendance, results and session history;
 - connect **Concept2** and choose your calendar.
 
@@ -257,6 +258,7 @@ Each regatta has tabs:
 - **Edit member → Level** (Novice / Intermediate / Masters…) – programs come from their registrations.
 - **Edit member → Roles**: Rower, **Coach** (check-in, cancel classes, challenges), Cox, **Regatta committee**, **Dockmaster**.
 - Admins can search the directory by **member number**, merge duplicates and unlink accounts.
+- **PCOC cards:** when a member uploads their card, Home shows *N PCOC cards to check* with their names. Open the profile, look at the card and tap **✓ Approve PCOC** (set the date) – that marks them PCOC registered. **Withdraw approval** undoes it. Members can't approve themselves.
 
 - **Coaches:** tick *Coach* under Roles, then tick the programs they coach under **Coaches these programs** (one or several). They can then change bookings in those programs. Class cancelling and check-in work for every session, as before.
 ## admin-registrations | Registering members each season | admin | admin
