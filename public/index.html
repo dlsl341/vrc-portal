@@ -14,6 +14,11 @@ if(/(^|[?&])demo(=|&|$)/.test(location.search.slice(1))){window.__DEMO=true;var 
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ea3c42">
 <meta name="apple-mobile-web-app-title" content="VRC Rowing">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>/* "Install the app": Chrome / Edge / Android fire this once, early – keep it for the Install button */
+window.__bip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;window.dispatchEvent(new Event('vrc-installable'))});</script>
 <meta name="application-name" content="VRC Rowing">
 <script type="module" src="js/firebase-adapter.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,6 +430,7 @@ tr.inact td{opacity:.55}
 .vwrap{position:relative;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;margin:6px 0}.vwrap iframe,.vwrap video{position:absolute;inset:0;width:100%;height:100%;border:0}.vwrap.clip video{object-fit:contain}
 .outb{margin:6px 0 2px;padding:8px 10px;font-size:13px}.outb-alts{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pcoc{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.pcoc-img{max-width:260px;width:100%;border-radius:8px;border:1px solid var(--line);display:block}
+.inst-card{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.inst-steps{padding-left:20px;line-height:1.6}.inst-steps li{margin:4px 0}.inst-ico{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
 .lk-call{display:grid;gap:6px;justify-items:start;border-left:4px solid var(--red)}.lk-call .lk-l{color:inherit;text-decoration:none}.lk-call .lk-l:hover{text-decoration:underline}
 .res-focus{margin-bottom:14px}.res-focus .res{box-shadow:0 0 0 3px #f6c8ca}
 .cnote{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:10px}.cnote.hl{box-shadow:0 0 0 3px #f6c8ca}.cn-h{display:flex;gap:10px;align-items:flex-start}.cn-about{margin:6px 0}.cn-t{font-size:14px}
@@ -522,7 +528,7 @@ body.va .role{background:#2a5d9c;color:#fff}
 <div class="mnav" id="mnav" aria-hidden="true"><div class="mn-scrim" data-close></div>
   <aside class="mn-panel" aria-label="Menu">
     <div class="mn-top"><img src="img/vrc-logo.png" alt="" width="40" height="40"><div><b>VRC Rowing</b><small id="mnRole"></small></div><button type="button" class="mn-x" data-close aria-label="Close menu">×</button></div>
-    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
+    <div class="mn-sec"><a href="#home" data-v="home">Home</a></div><div class="mn-sec"><div class="mn-h">Programs</div><a href="#programs" data-v="programs">Weekly schedule</a><a href="#openerg" data-v="openerg">Open erg</a><a href="#coxswains" data-v="coxswains">Coxswains</a><a href="#coaching" data-v="coaching" data-cs hidden>Coach schedule</a></div><div class="mn-sec"><div class="mn-h">Training</div><a href="#results" data-v="results">Results</a><a href="#leaderboard" data-v="leaderboard">Leaderboard</a><a href="#challenges" data-v="challenges">Club challenges</a><a href="#workouts" data-v="workouts">Weekly workouts</a><a href="#coachfb" data-v="coachfb">Coach feedback</a></div><div class="mn-sec"><div class="mn-h">Fleet</div><a href="#fleet" data-v="fleet">Boats</a><a href="#issues" data-v="issues">Issues<span class="n nb-issues" hidden></span></a><a href="#maintenance" data-v="maintenance">Maintenance</a><a href="#regattas" data-v="regattas" data-reg hidden>Regattas</a></div><div class="mn-sec"><div class="mn-h">Club</div><a href="#members" data-v="members">Members</a><a href="#feedback" data-v="feedback" data-fb hidden>Developer feedback</a><a href="#help" data-v="help">Help & how-to</a><a href="javascript:void 0" data-install hidden>📲 Install the app</a><a href="#admin" data-v="admin" data-admin hidden>Admin<span class="n nb-claims" hidden></span></a></div>
     <div class="mn-sec mn-acct"><a href="#me" data-v="me">My profile</a><button type="button" id="mnSignOut">Sign out</button></div>
   </aside>
 </div>
@@ -699,6 +705,7 @@ window.addEventListener('hashchange',route);
 
 /* ---------- render ---------- */
 function render(){
+  document.querySelectorAll('a[data-install]').forEach(a=>a.hidden=!installOffer());
   if(S.db&&S.me&&!S.va&&(S.guest||S.loaded.members))trackSeen();   // once a day per person+device → seen / usageDays (admin logs)
   if(!S._regSub&&S.db&&!S.guest&&canRegatta()){S._regSub=1;sub('regattas','regattas',true)}
   // coach notes are private: coaches/admins load all, members only those about them (rules require the filter). Wait for roles.
@@ -1437,7 +1444,7 @@ function memberDetail(id,inPage){
    <div class="sec"><h4>Sessions</h4>${acts.length?acts.map(([a,up])=>`<div class="item act"><div><b>${fmtDate(a.date)}</b> ${up?'<span class="pill s-dnr" style="background:#ece8f6;color:#5b4b96">Booked</span>':''}${a.sessionId?(mk=>mk?`<span class="pill att-${mk}">${MARKS[mk][0]} ${MARKS[mk][1]}</span>`:'')(markOf(a.sessionId,a.date,id)):''}${a.walkIn?' <span class="tag">walk-in</span>':''}<div class="when">${a.sessionId?`<span class="lnk" data-gosess="${esc(a.sessionId)}|${a.date}">${esc(a.session)}</span>`:esc(a.session||a.program||'')}</div></div><div>${a.boatId&&S.boats[a.boatId]?`<span class="bchip" data-boat="${esc(a.boatId)}">${esc(a.rig||S.boats[a.boatId].currentRig||'')} ${esc(S.boats[a.boatId].name)}</span>`:a.type==='erg'?'<span class="tag">Erg</span>':esc(a.boatText||'')}</div></div>`).join(''):'<div class="empty">No sessions recorded yet.</div>'}</div>
    <div class="sec"><h4>Boats rowed</h4>${st.topBoats.length?st.topBoats.map(([b,n])=>`<span class="bchip" data-boat="${esc(b)}">${esc(S.boats[b]?S.boats[b].name:b)} <b>${n}</b></span>`).join(''):'<div class="empty">No boat history yet.</div>'}</div>
    ${reported.length?`<div class="sec"><h4>Damage reports filed</h4>${reported.map(([,i])=>`<div class="item"><span class="bchip" data-boat="${esc(i.boatId)}">${esc(S.boats[i.boatId]?S.boats[i.boatId].name:'Boat')}</span> ${esc(i.description)}<div class="when">${fmtDate(i.at)} · ${i.status==='resolved'?'resolved':'open'}</div></div>`).join('')}</div>`:''}
-   <div class="actions">${self?`<button class="btn pri" data-act="editSelf">Edit my details</button>`:''}${canAdmin()?`<button class="btn" data-act="edit">Edit member</button>${m.status!=='inactive'?`<button class="btn" data-act="inactive">Mark inactive</button>`:`<button class="btn" data-act="active">Reactivate</button>`}${m.siteAdmin?(S.me&&m.linkedUser===S.me?'':`<button class="btn" data-act="unadmin">Remove admin</button>`):`<button class="btn" data-act="admin">Make admin</button>`}<button class="btn" data-act="merge">Merge duplicate…</button>${!S.va&&id!==myMemberId()?`<button class="btn" data-act="viewas">👁 View as ${esc((m.firstName||m.displayName||'').split(' ')[0])}</button>`:''}${m.linkedUser?`<button class="btn dan" data-act="unlink">Unlink account</button>`:`<button class="btn" data-act="invite">✉ ${lastInvite(id)?'Resend invitation':'Invite to the portal'}</button>`}`:''}</div>
+   <div class="actions">${self?`<button class="btn pri" data-act="editSelf">Edit my details</button>`:''}${self&&installOffer()?`<button class="btn" data-install>📲 Install the app</button>`:''}${canAdmin()?`<button class="btn" data-act="edit">Edit member</button>${m.status!=='inactive'?`<button class="btn" data-act="inactive">Mark inactive</button>`:`<button class="btn" data-act="active">Reactivate</button>`}${m.siteAdmin?(S.me&&m.linkedUser===S.me?'':`<button class="btn" data-act="unadmin">Remove admin</button>`):`<button class="btn" data-act="admin">Make admin</button>`}<button class="btn" data-act="merge">Merge duplicate…</button>${!S.va&&id!==myMemberId()?`<button class="btn" data-act="viewas">👁 View as ${esc((m.firstName||m.displayName||'').split(' ')[0])}</button>`:''}${m.linkedUser?`<button class="btn dan" data-act="unlink">Unlink account</button>`:`<button class="btn" data-act="invite">✉ ${lastInvite(id)?'Resend invitation':'Invite to the portal'}</button>`}`:''}</div>
    ${canAdmin()&&!m.linkedUser?inviteStatus(id):''}`;
 }
 function bindMemberDetail(root,id){
@@ -4647,7 +4654,7 @@ function viewHome(){
   const up=homeUpcoming(me),cxl=up.filter(x=>x.cancelled);
   const tile=(v,l,d)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${d?`<div class="dl">${d}</div>`:''}</div>`;
   const urgent=urgentAdm+(cxl.length?`<div class="callout bad"><b>Heads up:</b> ${cxl.map(x=>`<a class="lnk" href="${x.href}">${esc(x.title)} on ${esc(dayLabel(x.d))}</a> is cancelled${x.cancelled&&x.cancelled!=='Cancelled'?' ('+esc(x.cancelled)+')':''}`).join('; ')}.</div>`:'');
-  const notes=homeNotesHtml()+homeLikesHtml();
+  const notes=homeNotesHtml()+homeLikesHtml()+installCardHtml();
   return head+(urgent?`<div class="home-alerts">${urgent}</div>`:'')+`<div class="stats">
     ${tile(`${fmtKm(wk.km)}<small> km</small>`,'Rowed this week',deltaTxt(wk.km,pwk.km,'km')+(pwk.km||wk.km?' <span class="tag">vs same point last week</span>':''))}
     ${tile(`${wk.n}`,`Session${wk.n===1?'':'s'} logged this week`,att?`<span class="tag">${att} checked in by a coach</span>`:'')}
@@ -4698,13 +4705,35 @@ function browserName(){const ua=navigator.userAgent||'';return /Edg\//.test(ua)?
 /* A visit = opening the portal, or coming back to it after 30+ minutes away, on one device. Counted per person per day and device:
    usageDays/{date}.users[uid] = {phone:n, desktop:n, tablet:n} (older days may hold just a device name = 1 visit). */
 const VISIT_GAP=30*60e3;
+/* ---------- Install the app (add to home screen) ----------
+   Browsers only install with the person's OK: Chrome/Edge/Android → native prompt from the saved beforeinstallprompt (one tap);
+   iPhone/iPad Safari has no prompt → a 3-step guide (Share → Add to Home Screen → Add); other browsers → short instructions.
+   Hidden once the portal runs from its icon (display-mode standalone). Home card for phones/tablets + anywhere the prompt is
+   available, "Not now" remembered in localStorage vrcInstallHide; ☰ Club ▸ "📲 Install the app" and My profile always. */
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installOffer(){return !isStandalone()&&!window.__DEMO_NOINSTALL&&(!!window.__bip||isIOS()||deviceKind()!=='desktop')}
+function installCardHtml(){if(!installOffer())return '';try{if(localStorage.getItem('vrcInstallHide'))return ''}catch(e){}
+  return `<div class="callout inst-card"><div><b>📲 Put VRC Rowing on your ${deviceKind()==='desktop'?'computer':'home screen'}</b><div class="tag">Opens like an app – one tap, no browser bars.</div></div>
+    <div class="actions" style="margin:0"><button class="btn sm pri" data-install>Install</button><button class="btn sm" id="instHide">Not now</button></div></div>`}
+async function installFlow(){
+  if(window.__bip){const e=window.__bip;window.__bip=null;e.prompt();try{const c=await e.userChoice;toast(c.outcome==='accepted'?'Installing – look for the VRC icon':'No problem – you can install it later from the menu')}catch(x){}render();return}
+  const ios=isIOS(),notSafari=/CriOS|FxiOS|EdgiOS|GSA\//.test(navigator.userAgent);
+  const steps=ios?(notSafari?`<p>On iPhone and iPad, apps can only be added from <b>Safari</b>.</p><ol class="inst-steps"><li>Tap <b>⋯</b> or the share icon and choose <b>Open in Safari</b> (or copy this address into Safari).</li><li>In Safari, tap the <b>Share</b> button <span class="inst-ico">⬆︎</span> at the bottom (top right on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`
+      :`<ol class="inst-steps"><li>Tap the <b>Share</b> button <span class="inst-ico">⬆︎</span> at the bottom of Safari (top right on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> – the VRC icon appears on your home screen.</li></ol>`)
+    :`<ol class="inst-steps"><li>Open your browser’s menu (<b>⋮</b> or <b>⋯</b>).</li><li>Choose <b>Install app</b>, <b>Add to Home screen</b> or <b>Install VRC Rowing</b>.</li><li>Confirm – the VRC icon appears with your apps.</li></ol><p class="tag">Firefox on a computer can’t install web apps – use Chrome, Edge or Safari for that.</p>`;
+  openModal(`<h3>📲 Install the VRC Rowing app</h3>${steps}<p class="tag">After that, open the portal from the icon – you stay signed in.</p><div class="actions"><button class="btn pri" data-close>Got it</button></div>`,()=>{const b=$('#mbox [data-close]');if(b)b.onclick=closeModal})}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-install]');if(t){e.preventDefault();setMenu&&setMenu(false);installFlow()}
+  if(e.target.closest('#instHide')){try{localStorage.setItem('vrcInstallHide','1')}catch(x){}toast('Hidden – it’s still in the menu under Club');render()}});
+addEventListener('vrc-installable',()=>{if(S.db)renderSoon()});
+addEventListener('appinstalled',()=>{toast('Installed – find VRC Rowing with your apps');try{localStorage.setItem('vrcInstallHide','1')}catch(x){}});
 function trackSeen(force){if(!S.me||S.va)return;const k='vrcVisit_'+S.me,now=Date.now();
   if(!force&&S._seenDone)return;S._seenDone=true;
   try{const last=+localStorage.getItem(k)||0;if(now-last<VISIT_GAP)return;localStorage.setItem(k,String(now))}catch(e){}
   const d=today(),dev=deviceKind(),iso=nowIso(),ref=S.db.doc('seen/'+S.me),dref=S.db.doc('usageDays/'+d);
   Promise.all([ref.get(),dref.get()]).then(([x,y])=>{const o=x.exists?x.data():{},cur=((y.exists?y.data():{}).users||{})[S.me];
       const m=typeof cur==='string'?{[cur]:1}:{...(cur||{})};m[dev]=(m[dev]||0)+1;
-      return Promise.all([ref.set({uid:S.me,memberId:myMemberId()||null,first:o.first||iso,last:iso,device:dev,browser:browserName(),devices:{...(o.devices||{}),[dev]:iso},visits:(o.visits||0)+1},{merge:true}),
+      return Promise.all([ref.set({uid:S.me,memberId:myMemberId()||null,first:o.first||iso,last:iso,device:dev,browser:browserName(),devices:{...(o.devices||{}),[dev]:iso},visits:(o.visits||0)+1,...(isStandalone()?{app:iso}:{})},{merge:true}),
         dref.set({date:d,users:{[S.me]:m}},{merge:true})])})
     .catch(()=>{try{localStorage.removeItem(k)}catch(e){}})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.db)trackSeen(true)});   // back after a break = new visit
@@ -4755,7 +4784,7 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
     .filter(r=>(!q||mName(r.id).toLowerCase().includes(q))&&(f.who==='never'?!r.m.linkedUser:f.who==='quiet'?r.m.linkedUser&&(!r.last||vanIso(r.last).slice(0,10)<addDays(t,-29)):true))
     .sort((a,b)=>String(b.last).localeCompare(String(a.last))||mName(a.id).localeCompare(mName(b.id)));
   const tile=(v,l,s)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="dl">${s}</div>`:''}</div>`;
-  return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today',todayVisits?`${todayVisits} visit${todayVisits===1?'':'s'}`:'')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
+  return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today',todayVisits?`${todayVisits} visit${todayVisits===1?'':'s'}`:'')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}${tile(Object.values(L.seen).filter(x=>x.app).length,'Use the installed app','opened it from the home-screen / desktop icon')}</div>
   <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people'}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
     ${(()=>{const f=Object.keys(L.days).sort()[0];return f&&f>addDays(t,-29)?`<p class="tag" style="margin:6px 0 0">Counting started ${esc(fmtDate(f))} – the chart fills in as people use the portal.</p>`:''})()}
     <p class="tag" style="margin:6px 0 0">Visits by device (30 days): 📱 phone ${pct(devs.phone,devT)} · 💻 desktop ${pct(devs.desktop,devT)} · tablet ${pct(devs.tablet,devT)}</p></div>
@@ -4767,7 +4796,7 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
   <div class="sec"><h4><span>Members</span><span class="chips" style="margin:0">${[['all','Everyone'],['quiet','Not seen in 30 days'],['never','Not signed up']].map(([k,l])=>`<button class="chip ${(f.who||'all')===k?'on':''}" data-logwho="${k}">${l}</button>`).join('')}</span></h4>
     <input id="logQ" placeholder="Search a name" value="${esc(f.q||'')}" style="max-width:260px;margin-bottom:8px">
     <div class="mtwrap"><table class="t"><thead><tr><th>Member</th><th>Last seen</th><th class="ra">Days active (30 d)</th><th class="ra">Visits (30 d)</th><th>Devices</th><th>First seen</th></tr></thead><tbody>
-    ${rows.slice(0,300).map(r=>`<tr><td><a class="lnk" data-member="${esc(r.id)}" href="javascript:void 0">${esc(mName(r.id))}</a>${r.m.linkedUser?'':' <span class="tag">not signed up</span>'}</td><td>${r.last?esc(fmtDate(vanIso(r.last).slice(0,10))):'<span class="muted">—</span>'}</td><td class="ra">${r.d30||''}</td><td class="ra">${r.v30||''}</td><td>${(r.devl.length?r.devl:r.dev?[r.dev]:[]).map(x=>({phone:'📱 phone',desktop:'💻 desktop',tablet:'tablet'}[x]||x)).join(' · ')}${r.br?` <span class="tag">${esc(r.br)}</span>`:''}</td><td>${r.first?esc(fmtDate(vanIso(r.first).slice(0,10))):''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nobody matches.</td></tr>'}
+    ${rows.slice(0,300).map(r=>`<tr><td><a class="lnk" data-member="${esc(r.id)}" href="javascript:void 0">${esc(mName(r.id))}</a>${r.m.linkedUser?'':' <span class="tag">not signed up</span>'}</td><td>${r.last?esc(fmtDate(vanIso(r.last).slice(0,10))):'<span class="muted">—</span>'}</td><td class="ra">${r.d30||''}</td><td class="ra">${r.v30||''}</td><td>${(r.devl.length?r.devl:r.dev?[r.dev]:[]).map(x=>({phone:'📱 phone',desktop:'💻 desktop',tablet:'tablet'}[x]||x)).join(' · ')}${r.br?` <span class="tag">${esc(r.br)}</span>`:''}${r.m.linkedUser&&(L.seen[r.m.linkedUser]||{}).app?' <span class="pill s-available" title="Uses the installed app">📲 app</span>':''}</td><td>${r.first?esc(fmtDate(vanIso(r.first).slice(0,10))):''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nobody matches.</td></tr>'}
     </tbody></table></div><p class="tag">Counted from ${esc(fmtDate(Object.keys(L.days).sort()[0]||today()))} onwards. A visit = opening the portal, or coming back after 30 minutes or more, on each device.</p></div>`}
 function logsMsgHtml(L){const f=S.logFilter,q=(f.q||'').toLowerCase();
   const all=L.mail.map(([k,m])=>({k,m,st:msgStatus(m),kind:msgKind(k,m)}));

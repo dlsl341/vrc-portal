@@ -312,6 +312,10 @@ language, and keep the "propose → preview link → merge" workflow.
   asked coach / all coaches of the program), `coachSubTaken` (transaction moves the slot if the requester still holds it),
   `coachScheduleDaily` 08:20 UTC-7 (admin digest of new issues, once each via mailLog `csiss_*`, opt-out `memberPrefs.coachEmails=false`;
   Thursdays `csrem_<week>_<mid>` reminders). Home `csHomeHtml`. Client subs start in `render()` (`S._csSlots`, `S._csStaff`).
+- **Install the app** (manifest.webmanifest + icons; `<head>` iOS meta tags and an inline script that keeps `beforeinstallprompt` in
+  `window.__bip`): `installOffer()` (not standalone and: prompt available, iOS, or a phone/tablet) → Home card `installCardHtml` (notes block,
+  "Not now" = localStorage `vrcInstallHide`), ☰ Club `a[data-install]`, My profile button. `installFlow()`: native prompt when `__bip`,
+  else iOS Safari / other-browser step-by-step modal. `trackSeen` stores `seen.app` when running standalone → usage logs tile + 📲 pill.
 - **Usage & message logs** (`#logs`, `#logs-msg`; admin-only page linked from the Admin page): `trackSeen()` (from `render()` and on
   `visibilitychange`; a **visit** = opening the portal or returning after ≥30 min, per device – localStorage `vrcVisit_<uid>`; not in View as)
   writes `seen/{uid}` {uid, memberId, first, last, device, browser, devices{dev: lastIso}, visits} and

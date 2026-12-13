@@ -35,6 +35,13 @@ Home is your personal dashboard:
 - **Charts** of this week by day and your weekly / monthly trend – hover or tap a bar for the number.
 - **Coming up**: your bookings (including when you're coxing), open erg slots, waitlists and maintenance crews you're on.
 
+## install | Put the portal on your home screen | all | home
+Use the portal like an app – its own icon, opens in one tap, no browser bars, and you stay signed in.
+- **Android phones, and Chrome or Edge on a computer:** tap **📲 Install** on Home (or ☰ **Club ▸ 📲 Install the app**, or **My profile**), then **Install** in the box that pops up.
+- **iPhone / iPad:** open the portal in **Safari**, tap the **Share** button (the square with an arrow), scroll down and tap **Add to Home Screen**, then **Add**. The Install button shows these steps too. (Chrome on iPhone can't add it – open the portal in Safari first.)
+- Don't want the reminder? Tap **Not now** on Home – it stays in the menu.
+- Once you open the portal from the icon, the install reminders disappear.
+
 ## book | Booking a session | all | programs
 1. Go to **Programs ▾ Weekly schedule** and pick a session – use ‹ › to change weeks.
 2. On-water sessions: tap **Book a boat**, then tap **Boat** and type part of its name, a rig like *2x* or a size like *double*. Narrow the list with the filters: **Seats** (1, 2, 4, 8), **Rig** (Sculling or Sweep) and **Cox** (Coxed or No cox) – pick one of each, e.g. Sweep + Coxed for a 4+ – plus two tick boxes: **Rigged that way now** (hides boats that would need a re-rig) and **Fits my weight** (compares *your own* weight on your profile with the boat's weight range). A tick box is on when it's filled in and outlined in navy. The portal remembers your filters for next time, and picks a matching rig when you choose the boat. Boats you've used lately are listed first.

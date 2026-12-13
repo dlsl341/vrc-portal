@@ -108,7 +108,7 @@ test('usage logs: everyone records only their own visit; only admins read', asyn
   await assertSucceeds(setDoc(doc(bob, 'usageDays/2026-12-13'), { users: { bob: 'desktop' } }, { merge: true }));
   await assertFails(setDoc(doc(bob, 'usageDays/2026-12-13'), { users: { alice: 'desktop' } }, { merge: true }));   // someone else's entry
   await assertSucceeds(setDoc(doc(alice, 'usageDays/2026-12-13'), { users: { alice: { phone: 2, desktop: 1 } } }, { merge: true }));   // visits per device
-  await assertSucceeds(setDoc(doc(alice, 'seen/alice'), { devices: { desktop: 'x' }, visits: 3 }, { merge: true }));
+  await assertSucceeds(setDoc(doc(alice, 'seen/alice'), { devices: { desktop: 'x' }, visits: 3, app: 'x' }, { merge: true }));
   await assertFails(getDoc(doc(alice, 'usageDays/2026-12-13')));
   await assertFails(getDoc(doc(alice, 'seen/alice')));
   await assertSucceeds(getDoc(doc(carol, 'usageDays/2026-12-13')));
