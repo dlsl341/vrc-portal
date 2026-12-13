@@ -699,7 +699,7 @@ window.addEventListener('hashchange',route);
 
 /* ---------- render ---------- */
 function render(){
-  if(S.db&&S.me&&!S.va&&(S.guest||S.isAdmin||S.loaded.members))trackSeen();   // once a day per person+device → seen / usageDays (admin logs)
+  if(S.db&&S.me&&!S.va&&(S.guest||S.loaded.members))trackSeen();   // once a day per person+device → seen / usageDays (admin logs)
   if(!S._regSub&&S.db&&!S.guest&&canRegatta()){S._regSub=1;sub('regattas','regattas',true)}
   // coach notes are private: coaches/admins load all, members only those about them (rules require the filter). Wait for roles.
   if(!S._cnSub&&S.db&&!S.guest&&!S.va&&(S.isAdmin||S.loaded.members)){const mm=myMemberId();if(canCoachNotes()){S._cnSub=1;sub('coachNotes','cnotes',true)}else if(mm){S._cnSub=1;sub('coachNotes','cnotes',true,q=>q.where('memberIds','array-contains',mm))}}   // roles come from members, so check on every render
@@ -4695,11 +4695,21 @@ function issueEmailToggle(){const on=((S.mprefs||{})[S.me]||{}).issueEmails!==fa
 function deviceKind(){const w=Math.min(screen.width||innerWidth,screen.height||innerHeight),ua=navigator.userAgent||'';
   return /iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))?'tablet':/Mobi|iPhone|Android/i.test(ua)||w<600?'phone':'desktop'}
 function browserName(){const ua=navigator.userAgent||'';return /Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other'}
-function trackSeen(){if(!S.me||S.va||S._seenDone)return;S._seenDone=true;const d=today(),k='vrcSeen_'+S.me;
-  try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){}
-  const dev=deviceKind(),now=nowIso(),ref=S.db.doc('seen/'+S.me);
-  ref.get().then(x=>ref.set({uid:S.me,memberId:myMemberId()||null,first:(x.exists&&x.data().first)||now,last:now,device:dev,browser:browserName()},{merge:true}))
-    .then(()=>S.db.doc('usageDays/'+d).set({date:d,users:{[S.me]:dev}},{merge:true})).catch(()=>{try{localStorage.removeItem(k)}catch(e){}})}
+/* A visit = opening the portal, or coming back to it after 30+ minutes away, on one device. Counted per person per day and device:
+   usageDays/{date}.users[uid] = {phone:n, desktop:n, tablet:n} (older days may hold just a device name = 1 visit). */
+const VISIT_GAP=30*60e3;
+function trackSeen(force){if(!S.me||S.va)return;const k='vrcVisit_'+S.me,now=Date.now();
+  if(!force&&S._seenDone)return;S._seenDone=true;
+  try{const last=+localStorage.getItem(k)||0;if(now-last<VISIT_GAP)return;localStorage.setItem(k,String(now))}catch(e){}
+  const d=today(),dev=deviceKind(),iso=nowIso(),ref=S.db.doc('seen/'+S.me),dref=S.db.doc('usageDays/'+d);
+  Promise.all([ref.get(),dref.get()]).then(([x,y])=>{const o=x.exists?x.data():{},cur=((y.exists?y.data():{}).users||{})[S.me];
+      const m=typeof cur==='string'?{[cur]:1}:{...(cur||{})};m[dev]=(m[dev]||0)+1;
+      return Promise.all([ref.set({uid:S.me,memberId:myMemberId()||null,first:o.first||iso,last:iso,device:dev,browser:browserName(),devices:{...(o.devices||{}),[dev]:iso},visits:(o.visits||0)+1},{merge:true}),
+        dref.set({date:d,users:{[S.me]:m}},{merge:true})])})
+    .catch(()=>{try{localStorage.removeItem(k)}catch(e){}})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.db)trackSeen(true)});   // back after a break = new visit
+const uVisits=v=>typeof v==='string'?1:Object.values(v||{}).reduce((a,b)=>a+(+b||0),0);
+const uDevs=v=>typeof v==='string'?{[v]:1}:(v||{});
 const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
 const vanIso=iso=>iso?new Date(Date.parse(iso)-7*3600e3).toISOString():'';   // UTC stamp → Vancouver (permanent UTC-7)
 S.logTab='usage';S.logs=null;S.logFilter={status:'all',q:''};
@@ -4731,18 +4741,21 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const daysCols=[...Array(30)].map((_,i)=>{const d=addDays(t,i-29),n=Object.keys((L.days[d]||{}).users||{}).length,mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5,7)-1];
     return {label:(i===0||d.slice(8)==='01'?mon+' ':'')+(+d.slice(8)),sub:fmtDate(d).replace(/, \d{4}$/,''),value:n,hi:d===t}});
-  const devs={phone:0,tablet:0,desktop:0};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.values(d.users||{}).forEach(v=>{devs[v]=(devs[v]||0)+1})});const devT=Object.values(devs).reduce((a,b)=>a+b,0);
+  const devs={phone:0,tablet:0,desktop:0};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.values(d.users||{}).forEach(v=>Object.entries(uDevs(v)).forEach(([k,n])=>{devs[k]=(devs[k]||0)+(+n||0)}))});const devT=Object.values(devs).reduce((a,b)=>a+b,0);
   const daysActive=uid=>Object.values(L.days).filter(d=>d.date>=addDays(t,-29)&&(d.users||{})[uid]).length;
+  const visits30=uid=>Object.values(L.days).reduce((a,d)=>a+(d.date>=addDays(t,-29)?uVisits((d.users||{})[uid]):0),0);
+  const devs30=uid=>{const o={};Object.values(L.days).forEach(d=>{if(d.date>=addDays(t,-29))Object.keys(uDevs((d.users||{})[uid])).forEach(k=>o[k]=1)});return Object.keys(o)};
+  const todayVisits=Object.values((L.days[t]||{}).users||{}).reduce((a,v)=>a+uVisits(v),0);
   const progs=Object.values(S.programs).filter(p=>p.active!==false).map(p=>{const ms=members.filter(([,m])=>(m.programs||[]).includes(p.name));const lk=ms.filter(([,m])=>m.linkedUser);const ac=lk.filter(([,m])=>a30.has(m.linkedUser));return [p,ms.length,lk.length,ac.length]}).filter(x=>x[1]);
   const prefs=Object.values(S.mprefs||{}),calSync=prefs.filter(x=>x.calSync).length,c2=Object.values(S.results).filter(r=>r.source==='concept2').reduce((s,r)=>s.add(r.memberId),new Set()).size;
   const bk30=new Set();Object.values(S.bookings).forEach(b=>{if(b.date>=addDays(t,-29)&&b.date<=t)[...(b.crew||[]),b.cox].forEach(x=>x&&bk30.add(x))});
   const res30=new Set(Object.values(S.results).filter(r=>r.date>=addDays(t,-29)).map(r=>r.memberId));
   const f=S.logFilter,q=(f.q||'').toLowerCase();
-  const rows=members.map(([id,m])=>{const sx=m.linkedUser&&L.seen[m.linkedUser];return {id,m,last:sx&&sx.last||'',first:sx&&sx.first||'',dev:sx&&sx.device||'',br:sx&&sx.browser||'',d30:m.linkedUser?daysActive(m.linkedUser):0}})
+  const rows=members.map(([id,m])=>{const sx=m.linkedUser&&L.seen[m.linkedUser];return {id,m,last:sx&&sx.last||'',first:sx&&sx.first||'',dev:sx&&sx.device||'',br:sx&&sx.browser||'',d30:m.linkedUser?daysActive(m.linkedUser):0,v30:m.linkedUser?visits30(m.linkedUser):0,devl:m.linkedUser?devs30(m.linkedUser):[]}})
     .filter(r=>(!q||mName(r.id).toLowerCase().includes(q))&&(f.who==='never'?!r.m.linkedUser:f.who==='quiet'?r.m.linkedUser&&(!r.last||vanIso(r.last).slice(0,10)<addDays(t,-29)):true))
     .sort((a,b)=>String(b.last).localeCompare(String(a.last))||mName(a.id).localeCompare(mName(b.id)));
   const tile=(v,l,s)=>`<div class="stat nf"><div class="v">${v}</div><div class="l">${l}</div>${s?`<div class="dl">${s}</div>`:''}</div>`;
-  return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today','')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
+  return `<div class="stats">${tile(`${linked.length} / ${members.length}`,'Members signed up to the portal',pct(linked.length,members.length)+' of active members')}${tile(a1.size,'Used it today',todayVisits?`${todayVisits} visit${todayVisits===1?'':'s'}`:'')}${tile(a7.size,'Used it in the last 7 days',pct(a7.size,linked.length)+' of signed-up')}${tile(a30.size,'Used it in the last 30 days',pct(a30.size,linked.length)+' of signed-up')}</div>
   <div class="sec"><h4>People using the portal each day · last 30 days</h4>${daysCols.some(c=>c.value)?columnChart(daysCols,{h:180,unit:'people'}):'<div class="empty">No visits recorded yet – counting starts with this update.</div>'}
     ${(()=>{const f=Object.keys(L.days).sort()[0];return f&&f>addDays(t,-29)?`<p class="tag" style="margin:6px 0 0">Counting started ${esc(fmtDate(f))} – the chart fills in as people use the portal.</p>`:''})()}
     <p class="tag" style="margin:6px 0 0">Visits by device (30 days): 📱 phone ${pct(devs.phone,devT)} · 💻 desktop ${pct(devs.desktop,devT)} · tablet ${pct(devs.tablet,devT)}</p></div>
@@ -4753,9 +4766,9 @@ function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filt
     <dt>Concept2 connected</dt><dd>${c2} people</dd><dt>Calendar auto-sync on</dt><dd>${calSync} people</dd></dl></div></div>
   <div class="sec"><h4><span>Members</span><span class="chips" style="margin:0">${[['all','Everyone'],['quiet','Not seen in 30 days'],['never','Not signed up']].map(([k,l])=>`<button class="chip ${(f.who||'all')===k?'on':''}" data-logwho="${k}">${l}</button>`).join('')}</span></h4>
     <input id="logQ" placeholder="Search a name" value="${esc(f.q||'')}" style="max-width:260px;margin-bottom:8px">
-    <div class="mtwrap"><table class="t"><thead><tr><th>Member</th><th>Last seen</th><th class="ra">Days active (30 d)</th><th>Device</th><th>First seen</th></tr></thead><tbody>
-    ${rows.slice(0,300).map(r=>`<tr><td><a class="lnk" data-member="${esc(r.id)}" href="javascript:void 0">${esc(mName(r.id))}</a>${r.m.linkedUser?'':' <span class="tag">not signed up</span>'}</td><td>${r.last?esc(fmtDate(vanIso(r.last).slice(0,10))):'<span class="muted">—</span>'}</td><td class="ra">${r.d30||''}</td><td>${r.dev?esc(r.dev+(r.br?' · '+r.br:'')):''}</td><td>${r.first?esc(fmtDate(vanIso(r.first).slice(0,10))):''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Nobody matches.</td></tr>'}
-    </tbody></table></div><p class="tag">Visits are counted from ${esc(fmtDate(Object.keys(L.days).sort()[0]||today()))} onwards (once a day per person and device).</p></div>`}
+    <div class="mtwrap"><table class="t"><thead><tr><th>Member</th><th>Last seen</th><th class="ra">Days active (30 d)</th><th class="ra">Visits (30 d)</th><th>Devices</th><th>First seen</th></tr></thead><tbody>
+    ${rows.slice(0,300).map(r=>`<tr><td><a class="lnk" data-member="${esc(r.id)}" href="javascript:void 0">${esc(mName(r.id))}</a>${r.m.linkedUser?'':' <span class="tag">not signed up</span>'}</td><td>${r.last?esc(fmtDate(vanIso(r.last).slice(0,10))):'<span class="muted">—</span>'}</td><td class="ra">${r.d30||''}</td><td class="ra">${r.v30||''}</td><td>${(r.devl.length?r.devl:r.dev?[r.dev]:[]).map(x=>({phone:'📱 phone',desktop:'💻 desktop',tablet:'tablet'}[x]||x)).join(' · ')}${r.br?` <span class="tag">${esc(r.br)}</span>`:''}</td><td>${r.first?esc(fmtDate(vanIso(r.first).slice(0,10))):''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nobody matches.</td></tr>'}
+    </tbody></table></div><p class="tag">Counted from ${esc(fmtDate(Object.keys(L.days).sort()[0]||today()))} onwards. A visit = opening the portal, or coming back after 30 minutes or more, on each device.</p></div>`}
 function logsMsgHtml(L){const f=S.logFilter,q=(f.q||'').toLowerCase();
   const all=L.mail.map(([k,m])=>({k,m,st:msgStatus(m),kind:msgKind(k,m)}));
   const cnt=st=>all.filter(x=>st==='problem'?['failed','partial','stuck'].includes(x.st):x.st===st).length;

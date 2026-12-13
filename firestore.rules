@@ -90,7 +90,7 @@ service cloud.firestore {
     match /seen/{u} {
       allow read: if isAdmin();
       allow create, update: if signedIn() && u == uid()
-        && request.resource.data.keys().hasOnly(['uid', 'memberId', 'first', 'last', 'device', 'browser'])
+        && request.resource.data.keys().hasOnly(['uid', 'memberId', 'first', 'last', 'device', 'browser', 'devices', 'visits'])
         && request.resource.data.uid == uid();
     }
     match /usageDays/{d} {
