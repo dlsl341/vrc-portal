@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart } from '../functions/coachsched.js';
+import { occurrences, availOf, scheduleIssues, needsReminder, slotKey, weekStart, coachFor, isDefaultCoach } from '../functions/coachsched.js';
 
 test('portal and server copies of the coach schedule logic are identical', () => {
   assert.equal(readFileSync(new URL('../functions/coachsched.js', import.meta.url), 'utf8'),
@@ -62,4 +62,21 @@ test('a coach typed on the session or the date counts – no "no coach" warning'
   const occ = { 'm-thu_20261210': { coach: 'Jorgen' } };
   const iss = scheduleIssues({ sessions, occ, slots: {}, avail: {}, subs: {}, nowMs: now, days: 3 });
   assert.deepEqual(iss.filter(i => i.kind === 'nocoach').map(i => i.key), ['n-thu_20261210']);
+});
+
+test('default coach fills every week unless that date was changed', () => {
+  const sessions = { ...S, 'n-tue': { ...S['n-tue'], coachId: 'kim' } };
+  const o = { sid: 'n-tue', key: 'n-tue_20261208' };
+  assert.equal(coachFor(sessions, {}, o), 'kim');
+  assert.equal(isDefaultCoach(sessions, {}, o), true);
+  assert.equal(coachFor(sessions, { 'n-tue_20261208': { coach: 'sub1' } }, o), 'sub1');       // changed for that date
+  assert.equal(coachFor(sessions, { 'n-tue_20261208': { coach: null } }, o), null);           // cleared for that date
+  assert.equal(isDefaultCoach(sessions, { 'n-tue_20261208': { coach: 'sub1' } }, o), false);
+  const now = at('2026-12-07', '09:00');
+  // no "no coach" issue thanks to the default; the default coach marking themselves away is flagged
+  assert.ok(!scheduleIssues({ sessions, occ: {}, slots: {}, avail: {}, subs: {}, nowMs: now, days: 2 }).some(i => i.key === 'n-tue_20261208'));
+  const iss = scheduleIssues({ sessions, occ: {}, slots: {}, avail: { kim: { away: [{ from: '2026-12-08' }] } }, subs: {}, nowMs: now, days: 2 });
+  assert.ok(iss.some(i => i.kind === 'away' && i.key === 'n-tue_20261208' && i.coach === 'kim'));
+  // the default coach doesn't get the "set next week" reminder
+  assert.deepEqual(needsReminder({ coaches: [{ mid: 'kim', programs: ['novice'] }], sessions, occ: {}, slots: {}, avail: {}, ws: '2026-12-07' }), []);
 });

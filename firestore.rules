@@ -140,6 +140,10 @@ service cloud.firestore {
     // ---- Coach schedule (Admin page switch). Assignments are readable by members (the session page shows the coach);
     // availability and sub requests only by coaches and admins.
     function myCoachPrograms() { return get(/databases/$(database)/documents/members/$(myMemberId())).data.get('coachPrograms', []); }
+    // a session's default coach (member id) – used every week unless that date has its own coachSlots doc
+    function sessionDefaultCoach(sid) {
+      return exists(/databases/$(database)/documents/sessions/$(sid)) ? get(/databases/$(database)/documents/sessions/$(sid)).data.get('coachId', null) : null;
+    }
     match /coachSlots/{id} {
       allow read: if canUse();
       allow write: if isAdmin();
@@ -147,8 +151,11 @@ service cloud.firestore {
       allow create, update: if isCoach() && request.resource.data.programId in myCoachPrograms()
         && request.resource.data.keys().hasOnly(['sessionId', 'date', 'programId', 'coach', 'by', 'at', 'updatedAt'])
         && ((request.resource.data.coach == myMemberId()
-              && (resource == null || resource.data.get('coach', null) == null || resource.data.coach == myMemberId()))
-            || (request.resource.data.coach == null && resource != null && resource.data.get('coach', null) == myMemberId()));
+              && ((resource == null && sessionDefaultCoach(request.resource.data.sessionId) in [null, myMemberId()])
+                  || (resource != null && (resource.data.get('coach', null) == null || resource.data.coach == myMemberId()))))
+            || (request.resource.data.coach == null && resource != null && resource.data.get('coach', null) == myMemberId())
+            // the session's default coach stepping down for one date
+            || (request.resource.data.coach == null && resource == null && sessionDefaultCoach(request.resource.data.sessionId) == myMemberId()));
     }
     match /coachAvail/{mid} {
       allow read: if isAdmin() || isCoach();
@@ -157,7 +164,9 @@ service cloud.firestore {
     match /subRequests/{id} {
       allow read: if isAdmin() || isCoach();
       allow create: if isCoach() && request.resource.data.from == myMemberId() && request.resource.data.status == 'open'
-        && get(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId)).data.get('coach', null) == myMemberId();
+        && (exists(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId))
+              ? get(/databases/$(database)/documents/coachSlots/$(request.resource.data.slotId)).data.get('coach', null) == myMemberId()
+              : sessionDefaultCoach(request.resource.data.sessionId) == myMemberId());
       allow update: if isAdmin()
         // the requester can cancel
         || (isCoach() && resource.data.from == myMemberId() && request.resource.data.status == 'cancelled'

@@ -583,4 +583,12 @@ test('coach schedule: coaches sign themselves up, ask for subs and take them; me
   await assertFails(updateDoc(doc(B, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_bob' }));   // can't take your own
   await assertSucceeds(updateDoc(doc(D, 'subRequests/r1'), { status: 'accepted', takenBy: 'm_dan', takenAt: 'now' }));
   await assertFails(getDocs(collection(A, 'subRequests')));
+  // default coach: Bob is the default for s5 – Dan can't sign up over him; Bob can step down for one date and ask for a sub
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'sessions/s5'), { programId: 'masters', weekday: 1, coachId: 'm_bob' }); });
+  const s5 = c => ({ sessionId: 's5', date: '2026-12-08', programId: 'masters', coach: c, by: 'x', updatedAt: 'now' });
+  await assertFails(setDoc(doc(D, 'coachSlots/s5_20261208'), s5('m_dan')));
+  await assertSucceeds(setDoc(doc(B, 'subRequests/r5'), { ...req, slotId: 's5_20261208', sessionId: 's5' }));
+  await assertFails(setDoc(doc(D, 'subRequests/r6'), { ...req, slotId: 's5_20261208', sessionId: 's5', from: 'm_dan' }));
+  await assertSucceeds(setDoc(doc(B, 'coachSlots/s5_20261208'), s5(null)));
+  await assertSucceeds(setDoc(doc(D, 'coachSlots/s5_20261208'), s5('m_dan')));               // now it's open
 });
