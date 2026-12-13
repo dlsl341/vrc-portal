@@ -14,7 +14,8 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
-import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail } from './mail.js';
+import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail, boatOutEmail } from './mail.js';
+import { altBoats, isOut } from './boatalt.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
 import { slotNumber, sessionTypeOf, eventTitle, eventDescription, calTargets } from './calsync.js';
 import { scheduleIssues, needsReminder, weekStart as csWeekStart, addDays as csAddDays } from './coachsched.js';
@@ -857,6 +858,38 @@ export const emailOnBoatHold = onDocumentWritten({ document: 'boatHolds/{id}', r
     const s = sess.exists ? sess.data() : {};
     await sendOnce(`boataway_${event.params.id}_${d.id}_${b.boatId}`, { bcc, label: 'crew' }, boatAwayEmail({ boat: boat.exists ? boat.data().name : 'your boat', regatta: h.name || 'a regatta',
       date: b.date, session: s.title || 'your session', from: h.from, to: h.to, link: `${SITE}/#s-${b.sessionId}-${b.date.replace(/-/g, '')}` }));
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// A boat goes Do Not Row / Long-term repair: message every crew booked in it for a session that hasn't started yet,
+// with free boats of the same rig for that session (not booked, not away at a regatta, not in scheduled maintenance).
+export const emailOnBoatOut = onDocumentUpdated({ document: 'boats/{id}', region: REGION }, async (event) => {
+  const before = event.data.before.data() || {}, boat = event.data.after.data() || {}, id = event.params.id;
+  if (!isOut(boat.status) || isOut(before.status)) return;            // only the change from usable → out of service
+  const now = Date.now() - 7 * 3600e3, today = new Date(now).toISOString().slice(0, 10), hm = new Date(now).toISOString().slice(11, 16);
+  const bk = { docs: (await db.collection('bookings').where('boatId', '==', id).get()).docs.filter(d => (d.data().date || '') >= today) };   // no composite index needed
+  if (!bk.docs.length) return;
+  const boats = Object.fromEntries((await db.collection('boats').get()).docs.map(d => [d.id, d.data()]));
+  for (const d of bk.docs) {
+    const b = d.data(), who = people(b); if (!who.length) continue;
+    const sess = await db.doc('sessions/' + b.sessionId).get(); const s = sess.exists ? sess.data() : {};
+    if (b.date === today && s.start && s.start <= hm) continue;        // already on the water
+    const occ = await db.doc(`occurrences/${b.sessionId}_${b.date.replace(/-/g, '')}`).get();
+    if (occ.exists && occ.data().cancelled) continue;
+    const [same, holds, jobs] = await Promise.all([
+      db.collection('bookings').where('sessionId', '==', b.sessionId).where('date', '==', b.date).get(),
+      db.collection('boatHolds').where('to', '>=', b.date).get(),
+      db.collection('maintJobs').where('date', '==', b.date).get()]);
+    const unavailable = [...same.docs.map(x => x.data().boatId),
+      ...holds.docs.filter(x => (x.data().from || '') <= b.date).flatMap(x => x.data().boatIds || []),
+      ...jobs.docs.map(x => x.data()).filter(j => j.status === 'scheduled' && (!s.start || !j.start || (j.start < (s.end || '23:59') && (j.end || '23:59') > s.start))).map(j => j.boatId)].filter(Boolean);
+    const alts = altBoats({ boats, rig: b.rig || boat.currentRig, seats: boat.seats, unavailable, exclude: id });
+    const bcc = (await Promise.all(who.map(emailForMember))).filter(Boolean); if (!bcc.length) continue;
+    const capt = b.captain ? await db.doc('members/' + b.captain).get() : null;
+    await sendOnce(`boatout_${d.id}_${id}_${event.id}`, { bcc, label: 'crew' }, boatOutEmail({ boat: boat.name || 'your boat', status: boat.status, reason: boat.statusNote || '',
+      session: s.title || 'your session', date: b.date, start: s.start || '', rig: b.rig || boat.currentRig || '', alts,
+      captain: capt && capt.exists ? String(capt.data().displayName || '') : '', link: `${SITE}/#s-${b.sessionId}-${b.date.replace(/-/g, '')}` }));
   }
 });
 

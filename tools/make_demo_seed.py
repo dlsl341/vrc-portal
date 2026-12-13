@@ -108,6 +108,13 @@ for week in (-3, -2, -1, 0, 1):
             put(f'bookings/demo{bk}', {'sessionId': sid, 'date': f'@W{week}:{s["weekday"]}', 'boatId': None, 'rig': '', 'crew': [x], 'cox': None, 'erg': n + 1, 'open': False,
                 'captain': x, 'createdBy': UIDS.get(x, 'demo-x'), 'notes': '', 'at': f'@T-{max(1, -week * 7)}'}); bk += 1
 
+# a boat that went Do Not Row after the demo member booked it for next Saturday – shows the warning + "Switch to" buttons
+_taken = {v['boatId'] for k, v in S.items() if k.startswith('bookings/') and v.get('sessionId') == 'masters-sat-am' and v.get('date') == '@W1:5'}
+_dnr = next(k for k, b in sorted(club) if b['seats'] == 2 and '2x' in b['rigs'] and k not in _taken)
+S['boats/' + _dnr] = {**S['boats/' + _dnr], 'status': 'dnr', 'statusNote': 'Cracked fin box – waiting for the repairer'}
+put(f'bookings/demo{bk}', {'sessionId': 'masters-sat-am', 'date': '@W1:5', 'boatId': _dnr, 'rig': '2x', 'crew': [MEMBER, members[5][0]], 'cox': None,
+    'open': False, 'crewMix': '100% Program Rowers', 'captain': MEMBER, 'createdBy': 'demo-member', 'notes': '', 'at': '@T-1'}); bk += 1
+
 rk = 0
 WORK = [('2k test', 2.0), ('5k steady', 5.0), ('6k steady', 6.0), ('8k UT2', 8.0), ('10k UT2', 10.0), ('3 x 2k', 6.0), ('12k on the water', 12.0), ('16k on the water', 16.0)]
 for mid, dn, fn, ln, prog in members:

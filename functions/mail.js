@@ -175,6 +175,19 @@ ${button(link || SITE + '/#programs', 'Change boat')}`);
   return { subject, html, text: `Hi ${firstName || 'there'},\n\nYou're booked in ${boat} for ${session} on ${dateLabel(date)}, but it will be away at ${regatta} (${dateLabel(from)} – ${dateLabel(to)}). Please open your booking and choose another boat – your spot is kept.\n${link || SITE}` };
 }
 
+export function boatOutEmail({ boat, status, reason, session, date, start, rig, alts = [], captain, link }) {
+  const label = status === 'repair' ? 'in long-term repair' : 'marked Do Not Row';
+  const subject = `Please pick another boat: ${boat} is ${status === 'repair' ? 'in repair' : 'Do Not Row'} (${dateLabel(date)})`;
+  const list = alts.map(a => `${a.name}${a.rerig ? ` (needs re-rig from ${a.currentRig})` : ''}`);
+  const html = frame(`${boat} is out of service`, `<p>Hi there,</p>
+<p>You’re booked in <b>${esc(boat)}</b> for <b>${esc(session)}</b> on ${esc(dateLabel(date))}${start ? ' at ' + esc(fmtHM(start)) : ''}, but the boat has been <b>${esc(label)}</b>${reason ? `: ${esc(reason)}` : ''}.</p>
+${list.length ? `<p>These ${esc(rig)} boats are still free for that session:</p><ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<p>${captain ? `${esc(captain)} (who made the booking)` : 'Whoever made the booking'} or a coach can switch with one tap on the session page. Your seats are kept.</p>`
+    : `<p>No other ${esc(rig)} is free for that session at the moment – please talk to your coach.</p>`}
+${button(link || SITE + '/#programs', 'Open the session')}`);
+  return { subject, html, text: `${boat} is ${label}${reason ? ': ' + reason : ''}.\nYou're booked in it for ${session} on ${dateLabel(date)}.\n${list.length ? `Free ${rig} boats: ${list.join(', ')}. The booker or a coach can switch on the session page – seats are kept.` : `No other ${rig} is free – talk to your coach.`}\n${link || SITE}` };
+}
+
 const hmRange = (a, b) => a ? fmtHM(a) + (b ? '–' + fmtHM(b) : '') : '';
 export function shiftEmail({ firstName, kind, regatta, date, start, end, where, notes, method, note, link }) {
   const cancel = method === 'CANCEL';
