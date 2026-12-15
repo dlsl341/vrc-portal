@@ -22,4 +22,6 @@ test('webhook bodies in different shapes', () => {
   assert.deepEqual(parseWebhook({ type: 'result-added', result: { id: 9, user_id: 77 } }), { type: 'result-added', id: '9', userId: '77', deleted: false });
   assert.deepEqual(parseWebhook({ data: { type: 'result-deleted', result_id: 9 } }), { type: 'result-deleted', id: '9', userId: null, deleted: true });
   assert.equal(parseWebhook('{"type":"result-updated","result":{"id":5,"user_id":3}}').id, '5');
+  // the shape in Concept2's documentation: { data: { type, result: {…} } }, as JSON text too (raw body)
+  assert.deepEqual(parseWebhook('{"data":{"type":"result-added","result":{"id":3367001,"user_id":1,"distance":2000}}}'), { type: 'result-added', id: '3367001', userId: '1', deleted: false });
 });

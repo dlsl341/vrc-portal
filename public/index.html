@@ -666,6 +666,7 @@ async function init(){
   else if(S.me){subDoc('memberPrivate/'+S.me,'mpriv')}
   if(S.me)subDoc('c2Links/'+S.me,'c2');
   if(S.me&&!S.guest){subDoc('slackLinks/'+S.me,'slackLinkDoc');subDoc('slackStatus/state','slackStDoc')}
+  if(S.me&&!S.guest&&S.isAdmin)subDoc('c2Status/state','c2StDoc');
   c2Return();
   render();
 }
@@ -3362,6 +3363,10 @@ function bindNotify(root){
     guarded(()=>S.db.doc('memberPrefs/'+S.me).set({notify:v,updatedAt:nowIso()},{merge:true}),v==='email'?'Messages will come by email':v==='slack'?'Messages will come on Slack – check Slack for a hello':'Messages will come by email and Slack')});
   const t=root.querySelector('#slackTest');if(t)t.onclick=e=>{e.stopPropagation();slackJob('test',t,j=>'✓ Test sent – check Slack'+(j.name?` (${j.name})`:''))};
 }
+function c2AdminHtml(){const st=(S.c2StDoc||{}).state;if(!st)return '';const ago=iso=>{if(!iso)return 'never';const h=(Date.now()-Date.parse(iso))/36e5;return h<1?'under an hour ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' days ago'};
+  return `<div class="sec"><h4><span>Concept2 Logbook</span>${st.fail?'<span class="pill s-repair">Check</span>':'<span class="pill s-available">Working</span>'}</h4>
+    <p class="tag" style="margin:0">${st.connected??'?'} member${st.connected===1?'':'s'} connected · automatic check every 3 hours, last ${esc(ago(st.lastRun))}${st.lastRun?` (${st.added||0} new workout${st.added===1?'':'s'}${st.fail?`, ${st.fail} connection${st.fail===1?'':'s'} failing – those members see “reconnect” on My profile`:''})`:''}.
+    Last instant message from Concept2: ${esc(ago(st.lastWebhook))}${st.lastWebhook&&st.lastWebhookOk===false?' (not understood)':''}.${!st.lastWebhook?' If this stays “never” after members row, check the Webhook URL on log.concept2.com → Developer → API Keys (see the Concept2 setup guide).':''}</p></div>`}
 function slackAdminHtml(){
   const st=slackSt(),P=S.mprefs||{};const n=k=>Object.values(P).filter(p=>p.notify===k).length;
   const errs=Object.keys(P).filter(u=>P[u].notify&&P[u].notify!=='email').length;
@@ -3376,7 +3381,8 @@ function c2Html(){
   if(!canMember()||!myMemberId())return '';
   const l=c2Link();const n=Object.values(S.results).filter(r=>r.source==='concept2'&&r.by===S.me).length;
   return `<div class="sec c2sec"><h4><span>Concept2 Logbook</span>${l?'<span class="pill s-available">Connected</span>':''}</h4>
-   ${l?`<p class="tag" style="margin:0 0 10px">Connected${l.c2Name?` as <b>${esc(l.c2Name)}</b>`:''}. New workouts from ErgData or your PM5 appear in Results automatically. ${n} imported so far${l.lastSync?` · last checked ${fmtDate(l.lastSync.slice(0,10))}`:''}.</p>
+   ${l?`<p class="tag" style="margin:0 0 10px">Connected${l.c2Name?` as <b>${esc(l.c2Name)}</b>`:''}. New workouts from ErgData or your PM5 appear in Results automatically (straight away, and the portal also checks every 3 hours). ${n} imported so far${l.lastSync?` · last checked ${esc(fmtDate(l.lastSync.slice(0,10)))} ${esc(fmtTime(new Date(l.lastSync).toTimeString().slice(0,5)))}`:''}.</p>
+     ${l.lastError?`<div class="callout bad" style="margin:0 0 10px">⚠ Concept2 stopped accepting the portal’s connection${l.lastErrorAt?` (${esc(fmtDate(l.lastErrorAt.slice(0,10)))})`:''}. Tap <b>Disconnect</b>, then <b>Connect Concept2</b> again.</div>`:''}
      <div class="actions" style="margin:0"><button class="btn sm pri" id="c2Sync">Import the last 12 months</button><button class="btn sm" id="c2Off">Disconnect</button></div>`
    :`<p class="tag" style="margin:0 0 10px">Bring your erg workouts in automatically from the Concept2 Logbook (ErgData, PM5). The portal only reads your results – it never changes your Logbook.</p>
      <button class="btn sm pri" id="c2On">Connect Concept2</button>`}</div>`;
@@ -5354,7 +5360,7 @@ function viewAdmin(){
   ${fbAdminHtml()}${csAdminHtml()}${waterAdminHtml()}
   ${feesAdminHtml()}
   ${viewAsAdminHtml()}
-  ${slackAdminHtml()}
+  ${slackAdminHtml()}${c2AdminHtml()}
   <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage & message logs</a></div>
   <div class="sec"><h4>Staff attendance</h4><p class="tag" style="margin:0 0 8px">Sessions and hours each coach, cox and safety-boat driver worked in a period – download a CSV.</p><a class="btn" href="#staff">📋 Staff attendance export</a></div>
   ${mailLogHtml()}
