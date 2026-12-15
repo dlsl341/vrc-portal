@@ -51,6 +51,13 @@ const booking = (over = {}) => ({ sessionId: 's1', date: '2026-11-22', boatId: '
   open: false, captain: 'm_bob', createdBy: 'bob', notes: '', ...over });
 
 // ---- signed out & strangers
+test('Concept2 status: admins read, nobody writes', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'c2Status/state'), { connected: 3 }); });
+  await assertSucceeds(getDoc(doc(as('carol'), 'c2Status/state')));
+  await assertFails(getDoc(doc(as('alice'), 'c2Status/state')));
+  await assertFails(setDoc(doc(as('carol'), 'c2Status/state'), { connected: 9 }));
+});
+
 test('signed-out visitors can read nothing', async () => {
   await assertFails(getDoc(doc(anon(), 'members/m_alice')));
   await assertFails(getDoc(doc(anon(), 'boats/b1')));

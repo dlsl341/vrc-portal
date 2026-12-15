@@ -11,7 +11,7 @@ import { onDocumentCreated, onDocumentUpdated, onDocumentWritten, onDocumentWrit
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import nodemailer from 'nodemailer';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
 import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail, boatOutEmail } from './mail.js';
@@ -153,6 +153,7 @@ async function sync(req, res) {
   if (!uid) return res.status(401).json({ error: 'Please sign in again.' });
   const days = Math.min(Math.max(+((req.body && req.body.days) || 365), 1), 3650);
   const r = await importSince(uid, daysAgo(days));
+  await db.doc('c2Links/' + uid).set({ lastError: null }, { merge: true });
   res.json(r);
 }
 async function disconnect(req, res) {
@@ -166,8 +167,12 @@ async function disconnect(req, res) {
 }
 // Never trust the webhook body: look the result up again with the member's own token.
 async function webhook(req, res) {
-  const ev = parseWebhook(req.body);
-  if (!ev.id) return res.status(200).json({ ok: true, ignored: true });
+  // the body may arrive parsed (JSON) or raw (no / another content type) – use the raw text when it wasn't parsed
+  const parsed = req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body) && Object.keys(req.body).length;
+  const ev = parseWebhook(parsed ? req.body : (req.rawBody ? req.rawBody.toString('utf8') : req.body));
+  await db.doc('c2Status/state').set({ lastWebhook: new Date().toISOString(), webhooks: FieldValue.increment(1),
+    lastWebhookType: ev.type || '', lastWebhookOk: !!ev.id }, { merge: true }).catch(() => {});
+  if (!ev.id) { console.warn('c2 webhook without a result id', String(req.rawBody || '').slice(0, 300)); return res.status(200).json({ ok: true, ignored: true }); }
   let uid = null;
   if (ev.userId) { const u = await db.doc('c2Users/' + ev.userId).get(); if (u.exists) uid = u.data().uid; }
   if (!uid) { const d = await db.doc('results/c2_' + ev.id).get(); if (d.exists) uid = d.data().by; }
@@ -180,6 +185,20 @@ async function webhook(req, res) {
   if (member) await upsertResults(uid, member, [got.data]);
   res.json({ ok: true });
 }
+
+// Safety net: every 3 hours, import the last 3 days for every connected member – workouts still arrive if Concept2's
+// "new result" message (webhook) is missed. A member whose Concept2 login stopped working gets c2Links.lastError (shown on
+// My profile as "reconnect"); totals go to c2Status/state for the Admin page.
+export const c2Catchup = onSchedule({ schedule: 'every 3 hours', region: 'northamerica-northeast1', timeoutSeconds: 540 }, async () => {
+  if (!CLIENT_SECRET) return;
+  const toks = await db.collection('c2Tokens').get(), now = () => new Date().toISOString();
+  let ok = 0, fail = 0, added = 0;
+  for (const d of toks.docs) {
+    try { const r = await importSince(d.id, daysAgo(3)); added += r.added; ok++; await db.doc('c2Links/' + d.id).set({ lastError: null, lastAuto: now() }, { merge: true }); }
+    catch (e) { fail++; console.warn('c2 catch-up', d.id, e && e.message); await db.doc('c2Links/' + d.id).set({ lastError: String((e && e.message) || e).slice(0, 200), lastErrorAt: now() }, { merge: true }); }
+  }
+  await db.doc('c2Status/state').set({ lastRun: now(), connected: toks.size, ok, fail, added }, { merge: true });
+});
 
 /* =================== member emails =================== */
 // Welcome email when an admin approves a profile request (accounts/{uid} is created),

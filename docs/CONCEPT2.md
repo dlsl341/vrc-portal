@@ -32,3 +32,9 @@ then appear on the Results page automatically. The portal only **reads** results
    **Cloud Build Editor**, **Artifact Registry Administrator**, **Service Usage Admin**.
 3. Merge the pull request. The first deploy also switches on the Google Cloud services the function needs.
 4. Add the webhook URL on the Concept2 API Keys page.
+
+## Keeping it up to date
+- **Instant:** Concept2 calls `/c2/webhook` when a result is added, updated or deleted (needs the Webhook URL above on the API Keys page).
+- **Safety net:** `c2Catchup` runs every 3 hours and imports the last 3 days for every connected member, so a missed webhook only delays a workout.
+- **Status:** Admin page → "Concept2 Logbook" shows members connected, the last automatic check, failing connections and when the last
+  webhook arrived. "Last instant message: never" means Concept2 isn't calling the webhook – check the Webhook URL.

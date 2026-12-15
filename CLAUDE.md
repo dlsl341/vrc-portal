@@ -175,6 +175,9 @@ language, and keep the "propose → preview link → merge" workflow.
   server function `functions/index.js` (`/c2/*` via Hosting rewrite) imports results as `results/c2_<id>`
   (`source:'concept2'`) and follows webhooks. Tokens in `c2Tokens`/`c2Users` are server-only. Client
   secret = GitHub secret `C2_CLIENT_SECRET`, written to `functions/.env` at deploy.
+  **Catch-up** `c2Catchup` (every 3 h): `importSince(uid, 3 days)` for every `c2Tokens` doc → `c2Links.lastAuto` / `lastError` (My profile ⚠
+  "reconnect"), totals in `c2Status/state` {lastRun, connected, ok, fail, added, lastWebhook, webhooks, lastWebhookOk} (admin-read; Admin page
+  `c2AdminHtml`). The webhook now parses `req.rawBody` when the body wasn't parsed as JSON and logs every message to c2Status.
 
 - **Member emails** (see `docs/EMAIL.md`): Firestore triggers in `functions/index.js` send a welcome email on
   approval (`accounts/{uid}` created) and a decline note (`claims/{uid}` → rejected) over SMTP (nodemailer;
