@@ -453,7 +453,7 @@ tr.inact td{opacity:.55}
 .ww-mt{flex:1;min-width:140px;font-weight:600}.ww-go{font-size:13px;color:var(--red-d);font-weight:600;white-space:nowrap}.ww-go::after{content:' ›'}.ww-mini[open] .ww-go::after{content:' ▾'}.ww-mini[open] .ww-go{color:var(--ink2)}.ww-mb{padding:0 12px 12px}
 .cn-row{margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.res-cn{margin-left:auto;display:flex;gap:8px;align-items:center}.clipi{font-size:13px;margin:4px 0}
 .cs-day{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 12px;margin-bottom:10px}.cs-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-day .cx-dl+.cs-row{border-top:0}
-.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.sp-f{display:flex;flex-direction:column;gap:10px}.sp-dates{display:flex;gap:12px;flex-wrap:wrap}.sp-dates label{display:flex;gap:6px;align-items:center;font-size:14px}.sp-dates input{width:auto}.sp-t td,.sp-t th{white-space:nowrap}.fleet{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fbf8;font-size:14px}.fleet.short{background:#fff8ec;border-color:#f0c47a}.fleet-l{margin-top:3px}.fleet-p{margin-top:3px;color:var(--warn);font-weight:600}.fleet-ok{margin-top:3px;color:var(--ok);font-weight:600}.sf-rules{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
+.cs-s{min-width:220px;flex:1}.cs-row.past{opacity:.6}.chg-day{margin-bottom:10px}.chg{display:grid;grid-template-columns:52px 150px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.chg-t{color:var(--muted)}.chg-w{font-weight:600;overflow:hidden;text-overflow:ellipsis}.chg-x a{color:inherit}@media(max-width:700px){.chg{grid-template-columns:44px minmax(0,1fr)}.chg-x{grid-column:1/-1}}.sp-f{display:flex;flex-direction:column;gap:10px}.sp-dates{display:flex;gap:12px;flex-wrap:wrap}.sp-dates label{display:flex;gap:6px;align-items:center;font-size:14px}.sp-dates input{width:auto}.sp-t td,.sp-t th{white-space:nowrap}.fleet{margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7fbf8;font-size:14px}.fleet.short{background:#fff8ec;border-color:#f0c47a}.fleet-l{margin-top:3px}.fleet-p{margin-top:3px;color:var(--warn);font-weight:600}.fleet-ok{margin-top:3px;color:var(--ok);font-weight:600}.sf-rules{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.cc-list{max-height:260px;overflow:auto}.cc-more{margin-top:6px}.cc-more summary{cursor:pointer;font-size:13px}.cs-open{color:inherit;text-decoration:none}.cs-open:hover b{text-decoration:underline}.cs-sess{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.cs-typed summary{cursor:pointer;list-style:none}.cs-typed summary::-webkit-details-marker{display:none}.cs-c{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-a{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cs-as{max-width:180px}
 .cs-sub{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.cs-sub:first-of-type{border-top:0}
 .cs-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.cs-wl{font-weight:600;padding:0 8px}.cs-iss ul{margin:6px 0 0;padding-left:18px}
 .shead .stype{margin:2px 0 0;font-size:13px;color:var(--ink2)}.shead .stype .lnk{font-size:12px;margin-left:6px;background:none;border:0;cursor:pointer;padding:0}
@@ -713,6 +713,7 @@ function route(){S.checkin=false;if(S.cb&&!location.hash.startsWith('#'+S.cb.has
   else if(/^help-[a-z0-9-]+$/.test(h)){S.sess=null;S.view='help';S.helpOpen=h.slice(5)}
   else if(/^regatta-[A-Za-z0-9_-]+$/.test(h)){S.sess=null;S.view='regattas';const nid=h.slice(8);if(S.regOpen!==nid)S.regTab='overview';S.regOpen=nid}
   else if(h==='logs-msg'){S.sess=null;S.view='logs';S.logTab='msg'}
+  else if(h==='logs-changes'){S.sess=null;S.view='logs';S.logTab='chg'}
   else{if(h==='challenges')S.chOpen=null;if(h==='regattas')S.regOpen=null;S.sess=null;S.view=['fleet','issues','maintenance','members','me','manage','import','admin','results','leaderboard','openerg','coxswains','home','programs','regattas','feedback','challenges','help','coaching','workouts','coachfb','logs','staff'].includes(h)?h:'home';if(h==='help')S.helpOpen=null}
   if(typeof closeModal==='function')closeModal();render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
@@ -5111,9 +5112,11 @@ const vanIso=iso=>iso?new Date(Date.parse(iso)-7*3600e3).toISOString():'';   // 
 S.logTab='usage';S.logs=null;S.logFilter={status:'all',q:''};
 async function loadLogs(){S.logs={loading:true};renderSoon();
   const from90=addDays(today(),-89),from30=new Date(Date.now()-30*864e5).toISOString();
-  try{const [days,seen,mail]=await Promise.all([S.db.collection('usageDays').where('date','>=',from90).get(),S.db.collection('seen').get(),
-      S.db.collection('mailLog').where('at','>=',from30).orderBy('at','desc').limit(1500).get()]);
-    S.logs={days:Object.fromEntries(days.docs.map(d=>[d.id,d.data()])),seen:Object.fromEntries(seen.docs.map(d=>[d.id,d.data()])),mail:mail.docs.map(d=>[d.id,d.data()]).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))),at:nowIso()}}
+  try{const [days,seen,mail,chg]=await Promise.all([S.db.collection('usageDays').where('date','>=',from90).get(),S.db.collection('seen').get(),
+      S.db.collection('mailLog').where('at','>=',from30).orderBy('at','desc').limit(1500).get(),
+      S.db.collection('changeLog').where('at','>=',from30).orderBy('at','desc').limit(3000).get().catch(()=>({docs:[]}))]);
+    S.logs={days:Object.fromEntries(days.docs.map(d=>[d.id,d.data()])),seen:Object.fromEntries(seen.docs.map(d=>[d.id,d.data()])),mail:mail.docs.map(d=>[d.id,d.data()]).sort((a,b)=>String(b[1].at).localeCompare(String(a[1].at))),
+      changes:chg.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.at).localeCompare(String(a.at))),at:nowIso()}}
   catch(e){S.logs={error:(e&&e.message)||'Could not load the logs.'}}
   renderSoon()}
 const MSG_KINDS={claim:'New join request',welcome:'Welcome',decline:'Request declined',issue:'Damage report',cancel:'Class cancelled',reinstate:'Class back on',invite:'Invitation',
@@ -5124,12 +5127,27 @@ const msgKind=(k,m)=>{const p=(m.kind||String(k).split(/[_-]/)[0]).toLowerCase()
 const msgStatus=m=>m.status==='sending'&&Date.now()-Date.parse(m.at||0)>15*60e3?'stuck':(m.status||'sending');
 const MSG_ST={sent:['Sent','s-available'],failed:['Failed','s-repair'],partial:['Partly sent','s-dnr'],skipped:['Not sent – not set up','s-dnr'],sending:['Sending','s-dnr'],stuck:['Stuck','s-repair']};
 function viewLogs(){const L=S.logs;
-  const tabs=`<div class="chips" style="margin:0 0 12px">${[['usage','👥 Usage & adoption'],['msg','✉ Messages']].map(([k,l])=>`<button class="chip ${S.logTab===k?'on':''}" data-logtab="${k}">${l}</button>`).join('')}
+  const tabs=`<div class="chips" style="margin:0 0 12px">${[['usage','👥 Usage & adoption'],['msg','✉ Messages'],['chg','📝 Changes']].map(([k,l])=>`<button class="chip ${S.logTab===k?'on':''}" data-logtab="${k}">${l}</button>`).join('')}
     <button class="chip" id="logReload" title="Load again">↻ Refresh</button></div>`;
-  const head=`<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Usage & message logs</h2><p class="tag" style="margin:2px 0 0">Admins only${L&&L.at?' · loaded '+esc(fmtTime(vanIso(L.at).slice(11,16))):''}</p></div></div>`;
+  const head=`<div class="page-h"><div><a href="#admin" class="lnk">‹ Admin</a><h2>Usage, messages & changes</h2><p class="tag" style="margin:2px 0 0">Admins only${L&&L.at?' · loaded '+esc(fmtTime(vanIso(L.at).slice(11,16))):''}</p></div></div>`;
   if(!L||L.loading)return head+tabs+'<div class="empty">Loading…</div>';
   if(L.error)return head+tabs+`<div class="callout bad">${esc(L.error)}</div>`;
-  return head+tabs+(S.logTab==='msg'?logsMsgHtml(L):logsUsageHtml(L))}
+  return head+tabs+(S.logTab==='msg'?logsMsgHtml(L):S.logTab==='chg'?logsChgHtml(L):logsUsageHtml(L))}
+/* Changes: who changed what (server-written changeLog – class times, cancellations, lineups, members, registrations, boats, admins…) */
+const CHG_AREAS=[['all','Everything'],['sessions','Sessions & classes'],['bookings','Bookings & lineups'],['members','Members'],['boats','Boats'],['admin','Admins & programs']];
+function logsChgHtml(L){const f=S.logFilter,q=fold(f.q||''),area=f.area||'all';
+  const list=(L.changes||[]).filter(c=>(area==='all'||c.area===area)&&(!f.noAuto||!c.auto)&&(!q||fold(`${c.text} ${c.byName}`).includes(q)));
+  const by={};list.slice(0,800).forEach(c=>{const d=vanIso(c.at).slice(0,10);(by[d]||(by[d]=[])).push(c)});
+  const link=c=>c.sessionId&&c.date?`#s-${esc(c.sessionId)}-${esc(c.date.replace(/-/g,''))}`:c.sessionId?`#s-${esc(c.sessionId)}`:'';
+  return `<div class="sec"><div class="chips scroll" style="margin-bottom:8px">${CHG_AREAS.map(([k,l])=>`<button class="chip ${area===k?'on':''}" data-chgarea="${k}">${l}</button>`).join('')}
+      <button class="chip tog ${f.noAuto?'on':''}" data-chgauto title="Hide changes the portal made by itself (waitlist, coach away, nightly updates)">People only</button></div>
+    <input id="logQ" placeholder="Search what changed or who changed it" value="${esc(f.q||'')}" style="max-width:360px;margin-bottom:8px">
+    ${Object.keys(by).length?Object.entries(by).map(([d,xs])=>`<div class="chg-day"><div class="cx-dl">${esc(fmtDate(d))}</div>${xs.map(c=>`<div class="chg">
+        <span class="chg-t">${esc(fmtTime(vanIso(c.at).slice(11,16)))}</span>
+        <span class="chg-w">${c.auto?'<span class="tag">Portal (automatic)</span>':esc(c.byName||'someone')}</span>
+        <span class="chg-x">${link(c)?`<a href="${link(c)}">${esc(c.text)}</a>`:c.memberId&&S.members[c.memberId]?`<span class="lnk" data-member="${esc(c.memberId)}">${esc(c.text)}</span>`:esc(c.text)}</span></div>`).join('')}</div>`).join('')
+      :'<div class="empty">No changes match.</div>'}
+    <p class="tag">Times are UTC-7 (Vancouver). Shows the last 30 days${list.length>800?' (first 800 – search to narrow down)':''}. Changes are recorded by the server as they're saved, so they can’t be edited or removed.</p></div>`}
 function logsUsageHtml(L){const t=today(),members=Object.entries(S.members).filter(([,m])=>m.status!=='inactive');
   const uidMid={};Object.entries(S.members).forEach(([id,m])=>{if(m.linkedUser)uidMid[m.linkedUser]=id});Object.values(L.seen).forEach(x=>{if(x.memberId&&!uidMid[x.uid])uidMid[x.uid]=x.memberId});
   const active=n=>{const from=addDays(t,-(n-1)),u=new Set();Object.values(L.days).forEach(d=>{if(d.date>=from)Object.keys(d.users||{}).forEach(x=>u.add(x))});return u};
@@ -5187,6 +5205,8 @@ function bindLogs(){const m=$('#main');if(!S.logs)loadLogs();
   m.querySelectorAll('[data-logtab]').forEach(el=>el.onclick=()=>{S.logTab=el.dataset.logtab;S.logFilter={status:'all',q:''};render()});
   m.querySelectorAll('[data-logst]').forEach(el=>el.onclick=()=>{S.logFilter.status=el.dataset.logst;render()});
   m.querySelectorAll('[data-logwho]').forEach(el=>el.onclick=()=>{S.logFilter.who=el.dataset.logwho;render()});
+  m.querySelectorAll('[data-chgarea]').forEach(el=>el.onclick=()=>{S.logFilter.area=el.dataset.chgarea;render()});
+  m.querySelectorAll('[data-chgauto]').forEach(el=>el.onclick=()=>{S.logFilter.noAuto=!S.logFilter.noAuto;render()});
   onClick('#logReload',loadLogs);
   {const q=$('#logQ');if(q)q.oninput=debounce(()=>{S.logFilter.q=q.value;render();const n=$('#logQ');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}
   m.querySelectorAll('[data-member]').forEach(el=>el.onclick=e=>{e.preventDefault();openMember(el.dataset.member)});
@@ -5361,7 +5381,7 @@ function viewAdmin(){
   ${feesAdminHtml()}
   ${viewAsAdminHtml()}
   ${slackAdminHtml()}${c2AdminHtml()}
-  <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage & message logs</a></div>
+  <div class="sec"><h4>Usage & messages</h4><p class="tag" style="margin:0 0 8px">Who’s using the portal, how often, on which devices – and every email / Slack message with whether it went through.</p><a class="btn" href="#logs">📊 Open usage, message & change logs</a></div>
   <div class="sec"><h4>Staff attendance</h4><p class="tag" style="margin:0 0 8px">Sessions and hours each coach, cox and safety-boat driver worked in a period – download a CSV.</p><a class="btn" href="#staff">📋 Staff attendance export</a></div>
   ${mailLogHtml()}
   ${versionHtml()}

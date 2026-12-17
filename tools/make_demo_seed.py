@@ -119,6 +119,25 @@ for i in range(70):
     if st == 'failed': rec['error'] = 'Mailbox unavailable (550)'
     if st == 'partial': rec.update({'slack': n - 1, 'slackFailed': 1, 'error': 'SMTP timeout'})
     put(f'mailLog/demo_{k}_{i}', rec)
+# change log (Usage & logs → Changes): made-up examples of what the server records
+_nm = lambda i: members[i][1]
+_who = [(_nm(0), False), (_nm(1), False), (_nm(2), False), ('Portal (automatic)', True)]
+_chg = [('sessions', 'Changed Masters · Tue erg: time 18:00–19:00 → 18:15–19:15', 'masters-tue-erg', None),
+        ('sessions', 'Cancelled Masters · Sat AM on {d} – Wind', 'masters-sat-am', 'd'),
+        ('sessions', 'Reinstated Novice · Sat on-water on {d}', 'novice-sat', 'd'),
+        ('sessions', 'Masters · Wed erg on {d}: coaches +' + _nm(1), 'masters-wed-erg', 'd'),
+        ('bookings', 'Masters · Sat AM {d}: booked Athens 2004 (4x) – ' + ', '.join(_nm(i) for i in (4, 5, 6)), 'masters-sat-am', 'd'),
+        ('bookings', 'Masters · Sat AM {d} (Inspire (4x)): +' + _nm(7), 'masters-sat-am', 'd'),
+        ('bookings', 'Novice · Sat on-water {d} (Fraser (8+)): Athens 2004 (4x) → Fraser (8+); +' + _nm(8) + ' – “Crews arranged by the coach”', 'novice-sat', 'd'),
+        ('bookings', 'Masters · Tue erg {d}: cancelled erg 7 – ' + _nm(9), 'masters-tue-erg', 'd'),
+        ('members', 'Added member ' + _nm(10), None, None), ('members', 'Changed ' + _nm(11) + ': roles +coach; coaches Novice', None, None),
+        ('members', 'Registered ' + _nm(12) + ' – Masters 2026/27', None, None), ('boats', 'Changed boat Fraser: status available → dnr; note “Cracked rigger”', None, None),
+        ('admin', 'Changed program Novice: on-water limit 3 → 2', None, None)]
+for i in range(45):
+    area, text, sid, dd = random.choice(_chg); back = random.randint(0, 29); who, auto = random.choice(_who)
+    rec = {'at': f'@T-{back}', 'area': area, 'action': 'changed', 'text': text.replace('{d}', 'last week' if back > 6 else 'this week'), 'byName': who, 'auto': auto, 'by': None if auto else 'demo-x'}
+    if sid: rec['sessionId'] = sid
+    put(f'changeLog/demo{i}', rec)
 for mid, uid in UIDS.items(): put('accounts/' + uid, {'memberId': mid, 'at': '@T-60'})
 
 def team_of(prog): return [m for m in members if m[4] == prog]

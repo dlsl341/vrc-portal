@@ -14,6 +14,7 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { mapResult, parseWebhook } from './c2map.js';
+import { describeChange, LOGGED } from './changelog.js';
 import { welcomeEmail, declinedEmail, issueEmail, cancelEmail, claimAdminEmail, waitlistEmail, feeEmail, feeWaivedEmail, feeReportEmail, inviteEmail, boatAwayEmail, regEndedEmail, shiftEmail, deadlineEmail, shiftReminderEmail, bookingChangedEmail, calInviteEmail, weeklyWorkoutEmail, coachNoteEmail, maintReminderEmail, partsEmail, smtpSettings, validEmail, coachSubAskEmail, coachSubTakenEmail, coachDigestEmail, coachReminderEmail, boatOutEmail } from './mail.js';
 import { altBoats, isOut } from './boatalt.js';
 import { shiftIcs, shiftChanges, SHIFT_KINDS } from './ics.js';
@@ -199,6 +200,57 @@ export const c2Catchup = onSchedule({ schedule: 'every 3 hours', region: 'northa
   }
   await db.doc('c2Status/state').set({ lastRun: now(), connected: toks.size, ok, fail, added }, { merge: true });
 });
+
+/* =================== change log =================== */
+// Every change to sessions, class dates, coach/safety lists, bookings, members, registrations, boats, admins and programs
+// becomes one plain-language line in changeLog/{eventId} (admins read it on Usage & logs → Changes). Who: the signed-in
+// person (auth context), or "Portal (automatic)" for server jobs. Names are looked up per id and kept for 10 minutes.
+const clNames = new Map();
+async function clGet(path) {
+  const hit = clNames.get(path);
+  if (hit && Date.now() - hit.at < 10 * 60e3) return hit.v;
+  const d = await db.doc(path).get(), v = d.exists ? d.data() : null;
+  clNames.set(path, { at: Date.now(), v }); if (clNames.size > 3000) clNames.clear();
+  return v;
+}
+async function clContext(before, after, col, id, uid) {
+  const b = before || {}, a = after || {}, members = new Set(), sessions = new Set(), boats = new Set(), programs = new Set(), uids = new Set();
+  for (const x of [b, a]) {
+    [...(x.crew || []), x.cox, x.memberId, x.coach, x.coachId, ...(x.coaches || []), ...(x.safety || []), ...(x.coachIds || []), ...(x.safetyIds || [])].forEach(m => m && members.add(m));
+    if (x.sessionId) sessions.add(x.sessionId); if (x.boatId) boats.add(x.boatId); if (x.programId) programs.add(x.programId);
+    (x.coachPrograms || []).forEach(p => programs.add(p));
+  }
+  if (col === 'admins') uids.add(id); if (uid) uids.add(uid);
+  const M = {}, U = {}, Ss = {}, B = {}, P = {};
+  await Promise.all([...[...members].map(async m => { M[m] = await clGet('members/' + m); }), ...[...sessions].map(async x => { Ss[x] = await clGet('sessions/' + x); }),
+    ...[...boats].map(async x => { B[x] = await clGet('boats/' + x); }), ...[...programs].map(async x => { P[x] = await clGet('programs/' + x); }),
+    ...[...uids].map(async u => { const acc = await clGet('accounts/' + u); const mm = acc && acc.memberId ? await clGet('members/' + acc.memberId) : null;
+      let n = mm && mm.displayName; if (!n) { try { const usr = await getAuth().getUser(u); n = usr.displayName || usr.email; } catch (e) { /* gone */ } }
+      U[u] = n || null; })]);
+  return { name: x => (M[x] && M[x].displayName) || U[x] || (typeof x === 'string' && x.startsWith('m_') ? x.slice(2).replace(/[-_]/g, ' ') : x) || 'someone',
+    session: x => Ss[x], boat: x => B[x] && B[x].name, program: x => P[x] && P[x].name };
+}
+const logChanges = col => onDocumentWrittenWithAuthContext({ document: col + '/{id}', region: REGION }, async (event) => {
+  const before = event.data.before && event.data.before.exists ? event.data.before.data() : null;
+  const after = event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  if (!before && !after) return;
+  const uid = event.authType === 'app_user' && event.authId ? event.authId : null;
+  const ctx = await clContext(before, after, col, event.params.id, uid);
+  const d = describeChange(col, before, after, ctx, event.params.id);
+  if (!d) return;
+  await db.collection('changeLog').doc(String(event.id).replace(/[^\w-]/g, '_')).set({ at: event.time || new Date().toISOString(), col, docId: event.params.id, ...d,
+    by: uid, byName: uid ? ctx.name(uid) : 'Portal (automatic)', auto: !uid });
+});
+export const logSessions = logChanges('sessions');
+export const logOccurrences = logChanges('occurrences');
+export const logCoachSlots = logChanges('coachSlots');
+export const logBookings = logChanges('bookings');
+export const logMembers = logChanges('members');
+export const logRegistrations = logChanges('registrations');
+export const logBoats = logChanges('boats');
+export const logAdmins = logChanges('admins');
+export const logPrograms = logChanges('programs');
+if (LOGGED.length !== 9) console.warn('change log: update the exported triggers');
 
 /* =================== member emails =================== */
 // Welcome email when an admin approves a profile request (accounts/{uid} is created),
