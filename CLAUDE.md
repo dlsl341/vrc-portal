@@ -363,6 +363,12 @@ language, and keep the "propose → preview link → merge" workflow.
   with filters) and Messages (`msgKind` from `kind`/key prefix, `msgStatus` incl. stuck >15 min, filters). `sendOnce` now stores `kind`, `n`
   and logs `mailLog/skip_<key>` {status:'skipped'} when neither SMTP nor Slack is set up. Demo seeds made-up visits + messages
   (`@Y-n` id token = date). Demo/ui-fake `setDoc` merge is now deep, like Firestore.
+- **Change log** (Usage & logs → 📝 Changes, `#logs-changes`, `logsChgHtml`): server triggers `logSessions/logOccurrences/logCoachSlots/logBookings/
+  logMembers/logRegistrations/logBoats/logAdmins/logPrograms` (`onDocumentWrittenWithAuthContext`, who = auth uid → member name, else "Portal
+  (automatic)") → `changeLog/{eventId}` {at, col, docId, area sessions|bookings|members|boats|admin, action, text, sessionId?, date?, memberId?,
+  boatId?, by, byName, auto}. Wording in **`functions/changelog.js` `describeChange`** (pure, tests/changelog.test.mjs; null = nothing worth
+  listing – timestamps, server bookkeeping, nightly member sync). Names looked up per id (`clContext`, 10-min cache). Rules: admins read, nobody writes.
+  The logs page loads 30 days (≤3000). Add a new collection to `LOGGED` + an exported trigger + a describeChange branch.
 - **Join-request email**: trigger `emailAdminsOnClaim` (claims → pending) BCCs admins; opt-out
   `memberPrefs/{uid}.claimEmails = false` (Admin-page toggle).
 

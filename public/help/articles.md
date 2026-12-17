@@ -274,10 +274,11 @@ Each regatta has tabs:
 - **No-show & late-cancel fees** per program, the week's fees (Waive / Re-apply) and **Email me this report now**.
 - **Developer feedback tab** switch to show or hide Feedback from members.
 
-## admin-logs | Usage & message logs | admin | logs
-Admin page → **📊 Open usage & message logs** (admins only).
+## admin-logs | Usage, message & change logs | admin | logs
+Admin page → **📊 Open usage, message & change logs** (admins only).
 - **👥 Usage & adoption** – how many members have signed up to the portal, how many used it today / in the last 7 and 30 days, a day-by-day chart, phone vs desktop, sign-up and activity **by program**, and which features people use (booking, results, Concept2, calendar sync). The member list shows each person's last visit, days active, number of visits and the devices they use; filter **Not seen in 30 days** or **Not signed up** to see who to nudge or invite.
 - **✉ Messages** – every email and Slack message from the last 30 days: type, who it went to, subject, how it was sent and the result (**Sent**, **Failed**, **Partly sent**, **Stuck**, or **Not sent – not set up**), with the error when one failed. Filter to **Failed / stuck** to spot problems.
+- **📝 Changes** – who changed what in the last 30 days, newest first: class times and other session details, cancelled / reinstated classes, coaches and safety boats for a date, boat lineups (booked, cancelled, people added or removed, boat or rig changed, with the coach's note), members added / removed / roles / PCOC, registrations, boat status, new admins and program settings. Filter by area, tap **People only** to hide what the portal did by itself (waitlist, coach away, nightly updates), or search a name. Tap a line to open that session or member. The server records these as they're saved – nobody can edit or delete them. Recording started on the day this was added, so earlier changes aren't there.
 - A **visit** is opening the portal, or coming back to it after 30 minutes or more – counted separately on each device, so using your phone and your desktop on the same day shows as two visits and both devices. (Before Dec 13 only one visit a day was recorded.)
 
 ## admin-members | Adding & inviting members, roles | admin | members
