@@ -230,7 +230,7 @@ async function clContext(before, after, col, id, uid) {
   return { name: x => (M[x] && M[x].displayName) || U[x] || (typeof x === 'string' && x.startsWith('m_') ? x.slice(2).replace(/[-_]/g, ' ') : x) || 'someone',
     session: x => Ss[x], boat: x => B[x] && B[x].name, program: x => P[x] && P[x].name };
 }
-const logChanges = col => onDocumentWrittenWithAuthContext({ document: col + '/{id}', region: REGION }, async (event) => {
+const logChanges = col => onDocumentWrittenWithAuthContext({ document: col + '/{id}', region: 'northamerica-northeast1' }, async (event) => {
   const before = event.data.before && event.data.before.exists ? event.data.before.data() : null;
   const after = event.data.after && event.data.after.exists ? event.data.after.data() : null;
   if (!before && !after) return;
