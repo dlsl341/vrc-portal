@@ -37,3 +37,11 @@ test('members, roles, admins, coaches', () => {
   assert.equal(describeChange('admins', null, { at: 'x' }, ctx, 'u_x').text, 'Made Xena X an admin');
   assert.equal(describeChange('coachSlots', null, { sessionId: 'masters-tue-erg', date: '2026-12-15', coaches: ['m_a'] }, ctx).text, 'Masters · Tue erg on Tue Dec 15: coaches +Ann A');
 });
+
+test('erg reports, fixes, added and retired ergs', () => {
+  assert.equal(describeChange('issues', null, { kind: 'erg', erg: 7, severity: 'unsafe', location: 'Chain or handle', status: 'open' }, ctx).text, 'Reported erg 7 – out of order: Chain or handle');
+  assert.equal(describeChange('issues', { kind: 'erg', erg: 7, severity: 'unsafe', status: 'open' }, { kind: 'erg', erg: 7, severity: 'unsafe', status: 'resolved', resolution: 'New chain' }, ctx).text, 'Fixed erg 7 – New chain');
+  assert.equal(describeChange('ergs', null, { number: 19, model: 'RowErg', status: 'active' }, ctx, '19').text, 'Added erg 19 (RowErg)');
+  assert.equal(describeChange('ergs', { number: 5, status: 'active' }, { number: 5, status: 'retired', retiredWhy: 'Sold' }, ctx, '5').text, 'Retired erg 5 – Sold');
+  assert.equal(describeChange('issues', null, { boatId: 'b1', severity: 'unsafe', status: 'open' }, ctx).text, 'Reported Athens 2004 – unsafe');
+});

@@ -14,7 +14,7 @@ const plusMinus = (ctx, a, b) => { const A = list(a), B = list(b), add = B.filte
 const time = s => s ? `${s.start || '?'}–${s.end || '?'}` : '';
 const sessName = (ctx, sid) => { const s = ctx.session(sid); return (s && s.title) || sid || 'a session'; };
 const AREAS = { sessions: 'sessions', occurrences: 'sessions', coachSlots: 'sessions', bookings: 'bookings', members: 'members', registrations: 'members',
-  admins: 'admin', boats: 'boats', programs: 'admin' };
+  admins: 'admin', boats: 'boats', programs: 'admin', issues: 'boats', ergs: 'boats' };
 export const areaOf = col => AREAS[col] || 'other';
 
 function diffFields(before, after, fields) {
@@ -109,6 +109,26 @@ export function describeChange(col, before, after, ctx, id) {
     return ch.length ? out('changed', `Changed boat ${n}: ${ch.join('; ')}`) : null;
   }
 
+  if (col === 'issues') {
+    const what = a.kind === 'erg' || b.kind === 'erg' ? `erg ${a.erg || b.erg}` : (ctx.boat(a.boatId || b.boatId) || 'a boat');
+    ref.boatId = a.boatId || b.boatId || undefined; if (!ref.boatId) delete ref.boatId;
+    const erg = a.kind === 'erg' || b.kind === 'erg', sev = x => erg ? (x === 'unsafe' ? 'out of order' : 'still usable') : x;
+    if (created) return out('reported', `Reported ${what} – ${sev(a.severity)}${a.location ? `: ${a.location}` : ''}${a.description ? ` (“${a.description}”)` : ''}`);
+    if (deleted) return out('removed', `Deleted a report for ${what}`);
+    if (b.status !== 'resolved' && a.status === 'resolved') return out('resolved', `${erg ? 'Fixed' : 'Resolved'} ${what}${a.resolution ? ` – ${a.resolution}` : ''}`);
+    if (b.severity !== a.severity) return out('changed', `Report for ${what}: ${sev(b.severity)} → ${sev(a.severity)}`);
+    return null;
+  }
+
+  if (col === 'ergs') {
+    const n = a.number || b.number || id;
+    if (!before || (deleted)) return deleted ? out('removed', `Removed erg ${n} from the list`) : out('added', `Added erg ${n}${a.model ? ` (${a.model})` : ''}`);
+    if (b.status !== 'retired' && a.status === 'retired') return out('retired', `Retired erg ${n}${a.retiredWhy ? ` – ${a.retiredWhy}` : ''}`);
+    if (b.status === 'retired' && a.status !== 'retired') return out('changed', `Erg ${n} is back in use`);
+    const ch = diffFields(b, a, [['model', 'model'], ['serial', 'serial'], ['notes', 'notes']]);
+    return ch.length ? out('changed', `Changed erg ${n}: ${ch.join('; ')}`) : null;
+  }
+
   if (col === 'admins') {
     if (created) return out('added', `Made ${ctx.name(id)} an admin`);
     if (deleted) return out('removed', `${ctx.name(id)} is no longer an admin`);
@@ -125,4 +145,4 @@ export function describeChange(col, before, after, ctx, id) {
   }
   return null;
 }
-export const LOGGED = ['sessions', 'occurrences', 'coachSlots', 'bookings', 'members', 'registrations', 'boats', 'admins', 'programs'];
+export const LOGGED = ['sessions', 'occurrences', 'coachSlots', 'bookings', 'members', 'registrations', 'boats', 'admins', 'programs', 'issues', 'ergs'];

@@ -383,6 +383,13 @@ When an admin has turned it on, **Programs ▾ Coach schedule** shows every sess
 
 Every Thursday, coaches who haven't signed up for, or marked, any session for next week get a reminder (not if they're already on one, e.g. every week).
 
+## ergs | Ergs: reporting a broken erg | all | ergs
+**Fleet ▾ Ergs** shows every erg by number: green = working, amber = a problem was reported but it's still usable, red = out of order.
+- **🔧 Report a broken erg** (on the Ergs page, Fleet ▾ Issues, every erg session page and Open erg): pick the erg number, say whether it can still be used, tap what's wrong and add a note or photo. Admins get an email.
+- **Out of order** ergs aren't given out – not in erg sessions, open erg or from the waitlist. If you were booked on one, the portal moves you to a free erg in your group and emails you. If nothing suitable is free, your coach sees a warning.
+- Tap an erg to see its details and any reports.
+- **Admins:** **Mark fixed** puts an erg back into use. **+ Add erg** adds a new machine (number, model, serial, notes); open an erg to **Edit details**, **Retire erg** (never given out again – people booked on it are moved) or **Bring back into use**. Erg sessions offer up to their number of places, so raise *places* on an erg session if it should use a new erg.
+
 ## safety-fleet | Safety fleet (coach boats and safety boats) | all | session
 Every on-water session page shows its **safety fleet**: the coaches (each counts as a coach boat) and the safety-boat drivers.
 - It works out what the session needs from the **boats on the water** (people signed up without a boat count as one boat per four), using the program's rules – e.g. Novice: one launch for every 3 boats and a safety boat whenever boats are out.
