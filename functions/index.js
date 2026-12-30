@@ -24,7 +24,7 @@ import { summarize, effectiveEnd } from './membership.js';
 import { ruleOf, lateCancel, noShows, resolveLate, weekOf, weeklyReport, bcToday, addDays, dow, startMs, closeMs } from './fees.js';
 import { remindersDue } from './maintenance.js';
 import { route, slackText, slackToken, slackApi, lookupByEmail, dm, slackErrorText } from './slack.js';
-import { ergGroupsText, parseErgGroups, pickPromotion, bcTime } from './waitlist.js';
+import { ergGroupsText, parseErgGroups, pickPromotion, bcTime, brokenErgSet, movesOffBroken, openErgMoves } from './waitlist.js';
 
 initializeApp();
 const db = getFirestore();
@@ -250,7 +250,9 @@ export const logRegistrations = logChanges('registrations');
 export const logBoats = logChanges('boats');
 export const logAdmins = logChanges('admins');
 export const logPrograms = logChanges('programs');
-if (LOGGED.length !== 9) console.warn('change log: update the exported triggers');
+export const logIssues = logChanges('issues');
+export const logErgs = logChanges('ergs');
+if (LOGGED.length !== 11) console.warn('change log: update the exported triggers');
 
 /* =================== member emails =================== */
 // Welcome email when an admin approves a profile request (accounts/{uid} is created),
@@ -399,12 +401,12 @@ async function adminEmails(prefKey = 'issueEmails') {
 export const emailAdminsOnIssue = onDocumentCreated({ document: 'issues/{id}', region: REGION }, async (event) => {
   const id = event.params.id, it = event.data && event.data.data();
   if (!it) return;
-  const [boat, acct] = await Promise.all([db.doc('boats/' + it.boatId).get(), it.by ? db.doc('accounts/' + it.by).get() : null]);
+  const [boat, acct] = await Promise.all([it.boatId ? db.doc('boats/' + it.boatId).get() : null, it.by ? db.doc('accounts/' + it.by).get() : null]);
   let reporter = '';
   if (acct && acct.exists) { const m = await db.doc('members/' + acct.data().memberId).get(); reporter = m.exists ? m.data().displayName : ''; }
   const to = await adminEmails();
   if (!to.length) return console.warn('mail: no admin emails for issue', id);
-  const msg = issueEmail({ boatName: boat.exists ? boat.data().name : it.boatId, severity: it.severity, location: it.location, description: it.description, reporter, photos: it.photos || [], at: it.at });
+  const msg = issueEmail({ boatName: it.kind === 'erg' ? `Erg ${it.erg}` : (boat && boat.exists ? boat.data().name : it.boatId), erg: it.kind === 'erg', severity: it.severity, location: it.location, description: it.description, reporter, photos: it.photos || [], at: it.at });
   // one email, admins in BCC so addresses stay private
   await sendOnce('issue_' + id, { bcc: to }, msg);
 });
@@ -696,6 +698,56 @@ export const emailAdminsOnClaim = onDocumentWritten({ document: 'claims/{uid}', 
 // starts, give that erg to the first person waiting in the same group (Masters / Intermediate …)
 // and email them. Waitlist entries live in waitlist/{sid}_{YYYYMMDD}_{memberId} {group, t}.
 const people = b => [...(b.crew || []), b.cox].filter(Boolean);
+// Ergs out of use: reported "can't be used" (issues, kind 'erg') or retired (ergs/{n} status 'retired').
+async function ergsOutOfUse() {
+  const [iss, ergs] = await Promise.all([db.collection('issues').where('kind', '==', 'erg').where('status', '==', 'open').get(), db.collection('ergs').get()]);
+  const out = brokenErgSet(Object.fromEntries(iss.docs.map(d => [d.id, d.data()])));
+  ergs.docs.forEach(d => { if (d.data().status === 'retired') out.add(+(d.data().number || d.id)); });
+  return out;
+}
+// Move everyone booked on erg `n` (sessions not started yet, open erg) to a free erg. Session bookings get an edit note,
+// so emailOnBookingEdit tells them; open-erg bookings get their own message. Nothing free → left as is (coaches see ⚠).
+async function moveOffErg(n, why) {
+  const out = await ergsOutOfUse(); out.add(n);
+  const today = new Date(Date.now() - 7 * 3600e3).toISOString().slice(0, 10), now = Date.now(), stamp = new Date().toISOString();
+  const bk = await db.collection('bookings').where('date', '>=', today).get();
+  const byKey = {};
+  bk.docs.forEach(d => { const b = d.data(); if (b.erg && b.sessionId) (byKey[b.sessionId + '|' + b.date] ||= []).push({ id: d.id, ...b }); });
+  for (const [key, list] of Object.entries(byKey)) {
+    if (!list.some(b => b.erg === n)) continue;
+    const [sid, date] = key.split('|'), sess = await db.doc('sessions/' + sid).get(); if (!sess.exists) continue;
+    const s = sess.data(), occ = await db.doc('occurrences/' + sid + '_' + date.replace(/-/g, '')).get(), o = occ.exists ? occ.data() : {};
+    if (o.cancelled || now >= bcTime(date, s.start).getTime()) continue;
+    const progs = {};
+    for (const b of list) { const mid = (b.crew || []).find(Boolean); if (mid && !progs[mid]) { const m = await db.doc('members/' + mid).get(); progs[mid] = m.exists ? (m.data().programs || []) : []; } }
+    const moves = movesOffBroken({ groups: parseErgGroups(ergGroupsText(sid, s)), cap: o.capacity || s.capacity || 18, broken: out,
+      bookings: list.map(b => ({ id: b.id, erg: b.erg, memberId: (b.crew || []).find(Boolean) })), programsOf: m => progs[m] || [],
+      overflow: now >= bcTime(date, s.ergOpenTime || '12:00').getTime() });
+    for (const mv of moves) if (mv.to) await db.doc('bookings/' + mv.id).update({ erg: mv.to, editedBy: 'portal', editedByName: 'The portal',
+      editNote: `Erg ${mv.from} is ${why} – you've been moved to erg ${mv.to}.`, editedAt: stamp, updatedAt: stamp });
+  }
+  const oe = await db.collection('openErg').where('date', '>=', today).get(), byDate = {};
+  oe.docs.forEach(d => (byDate[d.data().date] ||= []).push({ id: d.id, ...d.data() }));
+  for (const list of Object.values(byDate)) for (const mv of openErgMoves({ list, broken: out })) {
+    const b = list.find(x => x.id === mv.id); if (!mv.to || now >= bcTime(b.date, b.start).getTime()) continue;
+    await db.doc('openErg/' + mv.id).update({ erg: mv.to, movedFrom: mv.from, updatedAt: stamp });
+    const e = b.memberId ? await emailForMember(b.memberId) : null;
+    if (e) await sendOnce(`ergmove_${mv.id}_${mv.from}`, { to: e }, { subject: `Open erg ${b.date}: you're now on erg ${mv.to}`,
+      text: `Erg ${mv.from} is ${why}, so your open-erg booking on ${b.date} (${b.start}–${b.end}) has moved to erg ${mv.to}.\n\n${SITE}/#openerg`,
+      html: `<p>Erg ${mv.from} is ${why}, so your open-erg booking on <b>${b.date}</b> (${b.start}–${b.end}) has moved to <b>erg ${mv.to}</b>.</p><p><a href="${SITE}/#openerg">Open erg</a></p>` });
+  }
+}
+// An erg reported "can't be used", or retired → move people off it.
+export const ergOutMoves = onDocumentWritten({ document: 'issues/{id}', region: REGION }, async (event) => {
+  const b = event.data.before && event.data.before.exists ? event.data.before.data() : null, a = event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  const out = x => x && x.kind === 'erg' && x.status !== 'resolved' && x.severity === 'unsafe';
+  if (out(a) && !out(b)) await moveOffErg(+a.erg, 'out of order');
+});
+export const ergRetireMoves = onDocumentWritten({ document: 'ergs/{id}', region: REGION }, async (event) => {
+  const b = event.data.before && event.data.before.exists ? event.data.before.data() : null, a = event.data.after && event.data.after.exists ? event.data.after.data() : null;
+  if (a && a.status === 'retired' && (!b || b.status !== 'retired')) await moveOffErg(+(a.number || event.params.id), 'no longer in use');
+});
+
 export const ergWaitlistPromote = onDocumentWritten({ document: 'bookings/{id}', region: REGION }, async (event) => {
   const before = (event.data.before && event.data.before.data()) || null, after = (event.data.after && event.data.after.data()) || null;
   if (!before || !before.erg || !before.sessionId || !before.date) return;
@@ -706,6 +758,7 @@ export const ergWaitlistPromote = onDocumentWritten({ document: 'bookings/{id}',
   const s = sess.data(), o = occ.exists ? occ.data() : {};
   if (s.type !== 'erg' || o.cancelled) return;
   if (Date.now() >= bcTime(date, s.start).getTime()) return;               // session already started
+  if ((await ergsOutOfUse()).has(erg)) return;                              // broken / retired erg – nobody gets it
   const groups = parseErgGroups(ergGroupsText(sid, s));
   const overflow = Date.now() >= bcTime(date, s.ergOpenTime || '12:00').getTime();
   const cap = o.capacity || s.capacity || 0;

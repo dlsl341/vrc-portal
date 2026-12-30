@@ -51,6 +51,14 @@ const booking = (over = {}) => ({ sessionId: 's1', date: '2026-11-22', boatId: '
   open: false, captain: 'm_bob', createdBy: 'bob', notes: '', ...over });
 
 // ---- signed out & strangers
+test('ergs: everyone reads, admins add / retire; members report a broken erg', async () => {
+  await assertSucceeds(setDoc(doc(as('carol'), 'ergs/19'), { number: 19, status: 'active', model: 'RowErg' }));
+  await assertSucceeds(getDoc(doc(as('alice'), 'ergs/19')));
+  await assertFails(setDoc(doc(as('alice'), 'ergs/7'), { number: 7, status: 'retired' }));
+  await assertSucceeds(addDoc(collection(as('alice'), 'issues'), { kind: 'erg', erg: 7, severity: 'unsafe', location: 'Chain or handle', description: '', photos: [], status: 'open', by: 'alice', at: 'now' }));
+  await assertFails(addDoc(collection(as('alice'), 'issues'), { kind: 'erg', erg: 7, severity: 'unsafe', status: 'resolved', by: 'alice', at: 'now' }));
+});
+
 test('change log: admins read, nobody writes', async () => {
   await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'changeLog/e1'), { text: 'Cancelled …' }); });
   await assertSucceeds(getDoc(doc(as('carol'), 'changeLog/e1')));

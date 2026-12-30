@@ -119,6 +119,12 @@ for i in range(70):
     if st == 'failed': rec['error'] = 'Mailbox unavailable (550)'
     if st == 'partial': rec.update({'slack': n - 1, 'slackFailed': 1, 'error': 'SMTP timeout'})
     put(f'mailLog/demo_{k}_{i}', rec)
+# erg room: erg 7 out of order, erg 12 still usable with a niggle, an extra erg 19 added
+put('issues/demo-erg7', {'kind': 'erg', 'erg': 7, 'severity': 'unsafe', 'location': 'Monitor / PM5 won’t turn on', 'description': 'Screen stays blank after new batteries',
+                         'photos': [], 'status': 'open', 'by': UIDS.get(members[5][0], 'demo-x'), 'at': '@T-1'})
+put('issues/demo-erg12', {'kind': 'erg', 'erg': 12, 'severity': 'attention', 'location': 'Seat or rail', 'description': 'Seat squeaks', 'photos': [], 'status': 'open',
+                          'by': UIDS.get(members[6][0], 'demo-x'), 'at': '@T-3'})
+put('ergs/19', {'number': 19, 'model': 'Concept2 RowErg (PM5)', 'status': 'active', 'notes': 'Donated December 2026', 'addedAt': '@T-5'})
 # change log (Usage & logs → Changes): made-up examples of what the server records
 _nm = lambda i: members[i][1]
 _who = [(_nm(0), False), (_nm(1), False), (_nm(2), False), ('Portal (automatic)', True)]

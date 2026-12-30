@@ -133,6 +133,14 @@ language, and keep the "propose → preview link → merge" workflow.
   and "Dockmaster" (`dockItems`: boats, oar sets, blades, spare riggers, private gear → `regattas.dock{key:{out,back}}`).
   `privateGear/{id}` {regattaId, memberId, by, item, qty, notes} – members add their own from the member regatta page.
   Role `dockmaster` = same rights as the committee. Fleet page has a "📅 Boats away" 12-week timeline from `boatHolds`.
+- **Ergs** (`#ergs`, Fleet ▾ Ergs): numbers 1–18 by default (`ERG_DEFAULT`) + `ergs/{n}` {number, model, serial, notes, status active|retired,
+  addedAt, retiredAt, retiredWhy} (admins write, all read). Broken = open `issues` {kind:'erg', erg:n, severity 'unsafe' (out of order) |
+  'attention' (still usable), location = problem from `ERG_PROBLEMS`}. `ergsOut()` (broken ∪ retired) filters `ergChoices` (wraps `ergChoicesAll`)
+  and `oeErgsFree` (now `activeErgs()`); `ergOutLine()` on erg session pages + Open erg; global `[data-ergrep]` → `ergIssueForm`; `ergDrawer`,
+  `ergMachineForm`, `ergRetireForm`, `ergFixForm`. Server: `ergsOutOfUse()`, `ergOutMoves` (issue → out of order) / `ergRetireMoves` (retired) →
+  `moveOffErg`: session bookings moved by `movesOffBroken` (own block → unreserved → after open time any non-"only"; edit note → crew email via
+  `emailOnBookingEdit`), open erg by `openErgMoves` (+ email); `ergWaitlistPromote` never hands out an erg out of use; `emailAdminsOnIssue`
+  handles ergs (`issueEmail({erg})`). Pure logic + tests in functions/waitlist.js. Change log covers `issues` + `ergs`.
 - **Boat photos** (Fleet → admin "📷 Boat photos"): boats have `manufacturer` (shown as **Make**) + optional `model`, `photo`
   (own photo URL), `photoCredit`. Shared photos in `boatModels/{bmKey(make,model,seats)}` {make, model, seats, photo, credit}
   (key = slugs `make_model|any_seats`; admins write). `boatPhoto(b)`: own photo → make+model+seats → make+seats (any model)

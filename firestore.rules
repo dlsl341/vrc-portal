@@ -222,6 +222,8 @@ service cloud.firestore {
     match /crews/{id}       { allow read: if canUse(); allow write: if isAdmin(); }
 
     // ---- things members add ----
+    // the erg room: numbers added beyond 1–18, model / serial, retired ergs (admins); everyone signed in reads
+    match /ergs/{id} { allow read: if canUse(); allow write: if isAdmin(); }
     match /issues/{id} {
       allow read: if canUse();
       allow create: if isAdmin() || (isMember() && request.resource.data.by == uid()
