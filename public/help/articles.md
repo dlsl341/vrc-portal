@@ -143,8 +143,8 @@ Every club boat has a **maintenance team** for the season, plus teams for blades
 
 There's **nothing extra to log** – the results you log (and Concept2 workouts) count automatically. Some challenges need you to tap **Join the challenge** first. Each one shows this week vs. the whole challenge, program standings and the latest pieces.
 
-## fleet | Boats, rigging and boats away | all | fleet
-- **Fleet ▾ Boats** shows every boat with its status, seats and rigs. **Blue** rig chips are sculling (1x, 2x, 4x…), **amber** are sweep (2-, 4+, 8+…); the tag shows how it's rigged right now. Filter by status or Sculling / Sweep.
+## fleet | Shells (boats), rigging and boats away | all | fleet
+- **Fleet ▾ Shells** shows every boat with its status, seats and rigs. **Blue** rig chips are sculling (1x, 2x, 4x…), **amber** are sweep (2-, 4+, 8+…); the tag shows how it's rigged right now. Filter by status or Sculling / Sweep.
 - **Boat out of service:** if a boat you've booked is marked **Do Not Row** or **Long-term repair**, everyone in the crew gets a message with the reason and the boats with the same rig that are still free for that session. Home shows *⚠ Do Not Row, pick another boat*, and the session page lists the free boats – the person who made the booking or a coach taps one to switch. Your seats are kept.
 - **📅 Boats away** shows which boats are going to regattas over the next 12 weeks. Boats away can't be booked – if you'd already booked one you'll get an email asking you to pick another.
 - A boat's page (tap the boat) shows a **photo** of that kind of boat (for example a Fluid Design double or a Hudson eight). If the photo is of the model in general, it says "Typical …". Boats without a photo show a drawn outline of their rig, with a rigger on each side for sculling and one side per seat for sweep.
@@ -308,7 +308,7 @@ Members can only book programs they're registered in. **Admin page → Program r
 **Programs ▾ Weekly schedule → Manage programs** to add or edit programs (colour, how many days ahead sign-ups open, boat required, PCOC) and their weekly sessions (day, time, type, capacity, who's eligible, coach). Use **Edit this date** to change one date's coach or capacity. Erg sessions have **erg blocks** (e.g. `Masters 1-11; Intermediate 12-17; Para 18 only`) and the time they open to everyone.
 
 ## admin-boat-photos | Boat photos | admin | fleet
-- On **Fleet ▾ Boats**, **📷 Boat photos** lists every make, model and size in the fleet. Use **📷 Add photo** on a row to give all those boats one shared photo, e.g. all Hudson eights. Add a credit line if the photo comes from the builder.
+- On **Fleet ▾ Shells**, **📷 Boat photos** lists every make, model and size in the fleet. Use **📷 Add photo** on a row to give all those boats one shared photo, e.g. all Hudson eights. Add a credit line if the photo comes from the builder.
 - Boats with no make are listed underneath. Type the make (and the model if you know it), then **Save makes**. You can also do this under **Edit** on a boat.
 - On a boat's page, **📷 Photo of this boat** gives that one boat its own photo, which replaces the shared one.
 - Use the club's own photos, or a builder's picture you have permission to use. Many builders say yes if you ask. The portal won't copy photos from websites for you.
